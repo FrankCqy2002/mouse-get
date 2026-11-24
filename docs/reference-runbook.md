@@ -1,0 +1,172 @@
+# Build and run the 282-cluster mouse GET
+
+The prepared **validation pilot** is `data/reference-audit/mouse-get-reference-pilot.tar.gz` on the preprocessing host. It contains `mm10-reference/` with three ATAC contexts and `mm10-expression/` with paired RNA. It can be staged immediately. For an atlas-scale run, build the joint native peak BED and freeze the pseudobulk manifest first. The [scientific workflow](reference-workflow.md) specifies the human controls, QC and comparisons.
+
+## 1. Select coordinates and biological units on the preprocessing host
+
+Run from the mouse-get checkout. Use a fresh working directory for each build. The BPCells reader from the neighboring aging environment reads the original insertion stores. GET itself is needed on the training host and for the human parity check.
+
+```bash
+DEV=$(realpath ../mouse_development)
+AGING=$(realpath ../mouse_aging)
+PY="$AGING/script/.venv/bin/python"
+export PYTHONPATH="$PWD/src${PYTHONPATH:+:$PYTHONPATH}"
+W="$PWD/data/reference-build"
+mkdir -p "$W"
+git clone https://github.com/GET-Foundation/get_model "$W/get_model"
+git -C "$W/get_model" checkout --detach fb05735325350d83c104b5020e50b8ae8ebf13cb
+ORDER="$W/get_model/tutorials/human_motif_cluster_id"
+DEV_BED="$DEV/processed/p53_atac_v14_atlas_union_cpm1_in3_2026-11-23/candidate_sources/atlas_L3.bed"
+GFF="$AGING/raw/reference/gencode.vM25.basic.annotation.gff3.gz"
+DEV_RNA="$DEV/processed/p53_rna_2026-11-23"
+"$PY" -m mouse_get catalog --development-root "$DEV" --aging-root "$AGING" \
+  --aging-level main --aging-tissue Liver --min-cells 601 --output "$W/catalog.tsv"
+```
+
+To reproduce the three-context pilot, retain developmental fibroblasts and hepatocytes and pooled liver hepatocytes in aging. The example samples a contiguous block of native peaks per chromosome so that complete 200-peak windows exist. For a production run, supply the reviewed manifest, explicit RNA pairing TSV and frozen common BED in place of these small files.
+
+```bash
+awk -F '\t' 'NR==1 || ($2=="development" && ($4=="Fibroblasts" || $4=="Hepatocytes")) || ($1=="aging/Liver/Hepatocytes")' \
+  "$W/catalog.tsv" > "$W/contexts.tsv"
+awk -F '\t' 'BEGIN{OFS="\t"} ($1=="chr1" || $1=="chr10" || $1=="chr11") && ++n[$1]<=1000 {print $1,$2,$3}' \
+  "$DEV_BED" > "$W/peaks.bed"
+printf 'context_id\th5ad\trna_main_type\naging/Liver/Hepatocytes\t%s\tHepatocytes\n' \
+  "$AGING/rna_seq/h5ad/GSE247719_PanSci_04_Liver_adata.h5ad" > "$W/aging_pairs.tsv"
+```
+
+For the production union, set `AGING_BED` to the verified uncompressed, genome-wide mm10 aging peak calls. Retain the original intervals and a mapping to the union. This recipe accepts BED3+ files. Confirm the assembly of each input independently before running it.
+
+```bash
+set -o pipefail
+awk 'BEGIN{OFS="\t"} $1 ~ /^chr([1-9]|1[0-9]|X)$/ {print $1,$2,$3,FILENAME}' \
+  "$DEV_BED" "$AGING_BED" | LC_ALL=C sort -k1,1 -k2,2n -k3,3n -k4,4 -u > "$W/native-sources.bed"
+bedtools merge -i "$W/native-sources.bed" -d -1 > "$W/joint-peaks.bed"
+bedtools intersect -wa -wb -a "$W/joint-peaks.bed" -b "$W/native-sources.bed" > "$W/joint-members.tsv"
+```
+
+Use `--peaks "$W/joint-peaks.bed"` below. Compare merged widths, source-specific coverage and chained-overlap outliers before accepting this BED. If using per-context narrowPeak files, retain their original identifiers and source filenames through the same merge.
+
+## 2. Score motifs and pool ATAC
+
+For production, stage the complete compressed BED and tabix index locally. The mm10 release lists approximately 8.9 GB for the BED. The index belongs beside it. Use the **archetype** track, version 1.0. The exporter checks the exact upstream order file hash. It assumes the supplied BED and track belong to the declared assembly. [Vierstra release](https://resources.altius.org/~jvierstra/projects/motif-clustering/releases/v1.0/)
+
+```bash
+BASE=https://resources.altius.org/~jvierstra/projects/motif-clustering/releases/v1.0
+TRACK="$W/mm10.archetype_motifs.v1.0.bed.gz"
+curl -fL --retry 3 "$BASE/mm10.archetype_motifs.v1.0.bed.gz" -o "$TRACK"
+curl -fL --retry 3 "$BASE/mm10.archetype_motifs.v1.0.bed.gz.tbi" -o "$TRACK.tbi"
+"$PY" -m mouse_get.reference --assembly mm10 --peaks "$W/peaks.bed" \
+  --track "$TRACK" --cluster-order "$ORDER" --contexts "$W/contexts.tsv" \
+  --out "$W/mm10-reference"
+```
+
+For the pilot only, the exact same scores can be obtained by fetching one bounding interval per chromosome with tabix remote access. Execute this in place of the two full-track download lines, then run the same exporter with the resulting indexed file. The bounds file is named with a .bed suffix so tabix interprets it as zero-based, half-open BED. Keep the source URL, bounds and index together with the export.
+
+```bash
+set -o pipefail
+TRACK="$W/mm10.pilot.archetypes.bed.gz"
+awk 'BEGIN{OFS="\t"} {if (!($1 in lo) || $2<lo[$1]) lo[$1]=$2; if ($3>hi[$1]) hi[$1]=$3} END{for (c in lo) print c,lo[c],hi[c]}' \
+  "$W/peaks.bed" | sort -k1,1V > "$W/bounds.bed"
+(cd "$W" && tabix -R bounds.bed "$BASE/mm10.archetype_motifs.v1.0.bed.gz") | bgzip -c > "$TRACK"
+tabix -p bed "$TRACK"
+```
+
+Within each new output directory, `regions.zarr/data` is the raw score matrix. `peak_names` and `motif_names` label both axes. `atpm/<encoded-context>` is the peak-aligned ATAC vector. `contexts.tsv` records the number of component stores, summed in-peak insertions, positive peak counts and the encoding for context IDs. `provenance.json` records file hashes. For storage planning, the uncompressed raw motif matrix is 1,128 bytes per peak independent of the number of contexts.
+
+## 3. Build strand labels and validate input parity
+
+```bash
+"$PY" -m mouse_get.reference_rna --reference "$W/mm10-reference" \
+  --contexts "$W/contexts.tsv" --gff "$GFF" \
+  --development-expression "$DEV_RNA/expression_summary.h5" \
+  --development-mapping "$DEV_RNA/rna_to_atac_mapping.tsv" \
+  --aging-pairs "$W/aging_pairs.tsv" --reduction mean --out "$W/mm10-expression"
+tar -czf "$W/mouse-get-reference.tar.gz" -C "$W" mm10-reference mm10-expression
+```
+
+The supervised store contains matched contexts, `expression_positive`, `expression_negative`, two-column `tss` arrays and a one-to-many peak/gene table. The input `contexts.tsv` must be identical between the two export commands. Pass just the development pair of arguments or just `--aging-pairs` to produce cohort-specific stores. Build an additional output with `--reduction sum` for the paper's collision rule.
+
+The included coordinate fixtures reproduce the independent score check. Run once for mm10 and once for hg38 by setting `ASM` and `CHECK_TRACK` to the corresponding local indexed release. The helper needs the upstream tutorial dependencies including gcell and PyRanges, plus command-line bedtools and tabix. It runs in a temporary directory because the upstream functions use fixed output filenames.
+
+```bash
+ASM=mm10
+CHECK_TRACK="$TRACK"
+"$PY" -m mouse_get.reference --assembly "$ASM" --peaks "tests/reference/$ASM.bed" \
+  --track "$CHECK_TRACK" --cluster-order "$ORDER" --out "$W/$ASM-fixture"
+"$PY" scripts/check_reference_motifs.py --assembly "$ASM" --get-source "$W/get_model" \
+  --peaks "tests/reference/$ASM.bed" --track "$CHECK_TRACK" --store "$W/$ASM-fixture"
+```
+
+## 4. Stage and inspect on Colab
+
+From the checkout, transfer the source and the prepared Zarr stores. This keeps the private GitHub repository and raw atlas files on the host. For the pilot, the first archive path below already exists locally. Replace it with the production archive when that build passes QC. [Colab CLI](https://github.com/googlecolab/google-colab-cli)
+
+```bash
+uv tool install google-colab-cli
+colab new -s mouse-get-ref --gpu L4
+colab drivemount -s mouse-get-ref
+git archive --format=tar.gz -o /tmp/mouse-get-reference-source.tar.gz HEAD
+colab upload -s mouse-get-ref /tmp/mouse-get-reference-source.tar.gz /content/source.tar.gz
+colab upload -s mouse-get-ref data/reference-audit/mouse-get-reference-pilot.tar.gz /content/inputs.tar.gz
+colab exec -s mouse-get-ref --timeout 0 <<'PY'
+%%bash
+set -eu
+mkdir -p /content/mouse-get /content/inputs
+tar -xzf /content/source.tar.gz -C /content/mouse-get
+tar -xzf /content/inputs.tar.gz -C /content/inputs
+python -m pip install -e '/content/mouse-get[reference]' 'get_model @ git+https://github.com/GET-Foundation/get_model.git@fb05735325350d83c104b5020e50b8ae8ebf13cb'
+python -m mouse_get.reference_run --stage pretrain --store /content/inputs/mm10-reference
+python -m mouse_get.reference_run --stage pretrain --store /content/inputs/mm10-reference --forward
+python -m mouse_get.reference_run --stage finetune --store /content/inputs/mm10-expression --forward
+PY
+```
+
+The default command inspects train and validation windows with the real loader. `--forward` additionally instantiates the full upstream head on CPU and checks its predictions, targets and loss without taking an optimizer step. The pretraining-only store may emit upstream warnings about placeholder expression. Its masked pretraining objective reads motif and ATAC inputs. Fine-tuning requires real expression arrays. Local CPU checks have run successfully. A hosted Colab GPU session has not been run here. For reproducibility retain the installed environment with `python -m pip freeze` alongside each run.
+
+## 5. Submit training when ready
+
+The following commands start optimization only when you run them. They are examples for a user-submitted production run. On the pilot they primarily exercise the mechanics. The default profile uses binary ATAC, tutorial sampling and context-wide motif scaling. The example selects the paper sampler and train-chromosome motif scaling for a held-out-locus experiment. Use the same choices for both stages.
+
+```bash
+colab exec -s mouse-get-ref --timeout 0 <<'PY'
+%%bash
+set -eu
+OUT=/content/drive/MyDrive/mouse-get-runs
+python -m mouse_get.reference_run --fit --stage pretrain --store /content/inputs/mm10-reference \
+  --name pretrain-batac --output "$OUT" --sampling paper --scaling train --batch-size 2 --fp16
+PY
+```
+
+Use `best.ckpt` from that mouse run for the next stage. The fine-tuning launcher accepts checkpoints tagged by the mouse pretraining launcher and verifies the feature order, assembly, sampling, scaling and split. It copies the shared projection, encoder and CLS parameters. Use `--contexts` with URL-encoded keys from the store's `contexts.tsv`. Below is an aging-only example. For development, select its matched keys and use a separate run name.
+
+```bash
+colab exec -s mouse-get-ref --timeout 0 <<'PY'
+%%bash
+set -eu
+OUT=/content/drive/MyDrive/mouse-get-runs
+python -m mouse_get.reference_run --fit --stage finetune --store /content/inputs/mm10-expression \
+  --contexts 'aging%2FLiver%2FHepatocytes' --name aging-batac --output "$OUT" \
+  --mouse-checkpoint "$OUT/mouse-get/pretrain-batac/checkpoints/best.ckpt" \
+  --sampling paper --scaling train --batch-size 2 --fp16
+PY
+```
+
+The launcher saves `best.ckpt` by validation loss and `last.ckpt` for interruption recovery. To continue the same submission, repeat its original arguments and add `--resume /path/to/last.ckpt`. Match epoch budget, precision, batch size and contexts when resuming. The reference fit uses one GPU. Set `--epochs` explicitly for a compute-matched pilot. Set `--quantitative` consistently in both stages for the quantitative ATAC comparison.
+
+## 6. Score the reserved chromosome
+
+Select the checkpoint on chr10, then run the final chr11 evaluation. On the same Colab session:
+
+```bash
+colab exec -s mouse-get-ref --timeout 0 <<'PY'
+%%bash
+set -eu
+OUT=/content/drive/MyDrive/mouse-get-runs
+python -m mouse_get.reference_run --stage finetune --store /content/inputs/mm10-expression \
+  --contexts 'aging%2FLiver%2FHepatocytes' --name aging-batac --output "$OUT" \
+  --evaluate-checkpoint "$OUT/mouse-get/aging-batac/checkpoints/best.ckpt" \
+  --sampling paper --scaling train --batch-size 2
+PY
+```
+
+The evaluator writes `held-out/promoters.tsv` and `metrics.tsv` under the run directory. It averages repeated predictions for the same context, peak and strand before calculating correlations and R². For masked reconstruction, use `--stage pretrain`, the ATAC store and its matching checkpoint to produce per-feature `reconstruction.tsv`. Use identical test masks, seeds and evaluation unit across arms. Cross-cell-type, gene-level, bootstrap and assay comparisons follow the analysis plan. Use `colab stop -s mouse-get-ref` after downloading outputs or checking that they are persisted in Drive.

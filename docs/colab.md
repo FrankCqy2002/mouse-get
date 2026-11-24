@@ -1,4 +1,6 @@
-# Submit with Google Colab CLI
+# Submit the individual-PWM baseline with Colab CLI
+
+For the 282-cluster GET model, use the [reference runbook](reference-runbook.md). This page reproduces the earlier 1,245-PWM experiment.
 
 The prepared panel archive is `data/colab_panel.tar.gz` in the preprocessing workspace. It contains `atlas/` and `rna/`. Transfer it directly from that host or copy it to the machine where you use the CLI. For a larger input set, follow the [data preparation guide](data.md).
 

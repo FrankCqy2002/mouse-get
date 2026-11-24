@@ -1,4 +1,6 @@
-# Prepare the mouse inputs
+# Prepare the individual-PWM baseline
+
+For the 282-cluster GET model, use the [reference runbook](reference-runbook.md). This page reproduces the earlier 1,245-PWM experiment.
 
 Run preparation on the machine with the original projects, an indexed UCSC mm10 FASTA, and the existing BPCells Python reader. The two local stores were produced on mm10 (GRCm38), with chromosomes chr1–chr19 and chrX. The RNA annotation here is [GENCODE M25](https://www.gencodegenes.org/mouse/release_M25.html). Use plain FASTA with a `.fai` or BGZF FASTA with both `.fai` and `.gzi`.
 

@@ -1,20 +1,13 @@
 # Mouse GET
 
-Mouse GET adapts the region-based [General Expression Transformer](https://github.com/GET-Foundation/get_model) workflow to the local mouse development and aging atlases. It builds mm10 region features from mouse transcription factor PWMs and pooled ATAC counts, initializes a PyTorch transformer from random weights, and pretrains it by reconstructing masked regions. After pretraining, separate gene-expression heads can be fitted for development and aging using the mouse checkpoint.
+The primary workflow uses native mouse ATAC peaks on mm10, the 282 similarity-clustered motif features from human GET, and the original GET region transformer. The motif occurrences, accessibility measurements and expression labels come from mouse. Pretraining starts with random weights.
 
-Start with the [Google Colab CLI runbook](docs/colab.md) to submit the prepared panel. The [data preparation guide](docs/data.md) covers source files, context selection, RNA alignment, and rebuilding the bundle.
+- [Human-to-mouse workflow and comparison plan](docs/reference-workflow.md) traces the published study, the original preprocessing repository, the current PBMC tutorial and the decisions for these two mouse atlases.
+- [Build the reference inputs and run on Google Colab CLI](docs/reference-runbook.md) covers motif scoring, accessibility, strand-specific labels, validation and the commands for later training.
+- The local validation pilot covers 3,000 native peaks and three mouse contexts. Both upstream model heads passed CPU forward checks. The genome-wide development-and-aging consensus peak catalog is a separate production input.
 
-| Command | Purpose |
-| --- | --- |
-| `mouse-get catalog` | Build an ATAC manifest from the two local projects |
-| `mouse-get prepare` | Export candidate regions, HOCOMOCO features, and ATAC to a portable bundle |
-| `mouse-get prepare-rna` | Align expression targets to the bundle |
-| `mouse-get pretrain` | Learn a mouse encoder from random initialization |
-| `mouse-get finetune` | Initialize from a mouse encoder and fit the expression model |
-| `mouse-get predict` | Export held-out expression predictions as TSV |
+## Earlier individual-PWM experiment
 
-Install the training CLI with `python -m pip install -e '.[train]'` on Python 3.10 or newer. Each command has `--help`. The training and inference stages use PyTorch and run on Linux CPU or CUDA. BPCells and genome references are needed on the preprocessing host.
+The `mouse-get prepare`, `mouse-get pretrain` and `scripts/submit_colab.sh` entry points implement the earlier compact transformer with 1,245 HOCOMOCO v14 PWM features, fixed intervals and separate expression heads. Use these to reproduce that exploratory baseline. The reference implementation uses the `mouse_get.reference*` modules in the runbook. [Baseline data guide](docs/data.md) · [Baseline Colab guide](docs/colab.md)
 
-The architecture follows the masked region objective and shared expression encoder of upstream GET, with a mouse motif vocabulary, quantitative accessibility, explicit position inputs, and smaller default dimensions for Colab. The model and bundle use their own formats and have no dependency on human checkpoints. The upstream reference is [GET at revision fb05735](https://github.com/GET-Foundation/get_model/tree/fb05735325350d83c104b5020e50b8ae8ebf13cb). The original method is described in [Fu et al., Nature](https://doi.org/10.1038/s41586-024-08391-z).
-
-The repository contains the workflow. Prepared arrays and checkpoints are local artifacts.
+The repository contains the code, test intervals and documentation. The mouse stores and prepared arrays stay on the preprocessing host. The original model and its usage terms are available from the authors. [GET repository](https://github.com/GET-Foundation/get_model) · [Fu et al., Nature](https://doi.org/10.1038/s41586-024-08391-z)
