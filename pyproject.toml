@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mouse-get"
+version = "0.1.0"
+description = "GET-style masked pretraining and expression prediction for mm10 mouse atlases"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.26,<3", "pandas>=2.1,<4"]
+
+[project.optional-dependencies]
+prepare = ["h5py>=3.10", "scipy>=1.11", "pysam>=0.22", "MOODS-python>=1.9.4.1"]
+train = ["torch>=2.5"]
+
+[project.scripts]
+mouse-get = "mouse_get.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
