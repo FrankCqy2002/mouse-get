@@ -15,6 +15,19 @@ from .prepare import COORDS, file_hash
 ORDER_SHA256 = "1bdeb91ec6b12aabcc3258eb237bb01f23175a02d64957c9927fad7f594225b9"
 
 
+UNION_BED = Path(__file__).with_name("resources") / "mm10-development-aging.bed.gz"
+UNION_SUMMARY = UNION_BED.with_name("mm10-development-aging.json")
+
+
+def validate_union_subset(peaks, union):
+    if not ((peaks.start % 500 == 0) & (peaks.end - peaks.start == 500)).all():
+        raise ValueError("Mouse atlas exports require chromosome-aligned 500-bp tiles")
+    for chrom, group in peaks.groupby("chrom", sort=False):
+        starts = union.loc[union.chrom.eq(chrom), "start"]
+        if not group.start.isin(starts).all():
+            raise ValueError(f"Tiles outside the development–aging union on {chrom}")
+
+
 def read_peaks(path, assembly):
     chroms = MM10_CHROMS if assembly == "mm10" else [f"chr{i}" for i in range(1, 23)] + ["chrX"]
     peaks = pd.read_csv(path, sep="\t", usecols=[0, 1, 2], header=None, names=COORDS, comment="#",
@@ -100,7 +113,8 @@ def main():
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--assembly", choices=["mm10", "hg38"], required=True)
-    for key in ["peaks", "track", "cluster-order", "out"]:
+    parser.add_argument("--peaks", type=Path, help="Defaults to the full mm10 development–aging union")
+    for key in ["track", "cluster-order", "out"]:
         parser.add_argument("--" + key, type=Path, required=True)
     parser.add_argument("--contexts", type=Path, help="Optional mouse-get catalog TSV for mm10 ATAC")
     args = parser.parse_args()
@@ -109,7 +123,16 @@ def main():
     if args.contexts and args.assembly != "mm10":
         parser.error("The BPCells adapter reads mm10 stores")
     names = args.cluster_order.read_text().splitlines()
-    peaks = read_peaks(args.peaks, args.assembly)
+    if args.peaks is None and args.assembly != "mm10":
+        parser.error("Specify --peaks for hg38")
+    peak_path = args.peaks or UNION_BED
+    peaks = read_peaks(peak_path, args.assembly)
+    manifest = read_tsv(args.contexts) if args.contexts else None
+    atlas_contexts = manifest is not None and bool({"development", "aging"} & set(manifest.cohort))
+    canonical = peak_path.resolve() == UNION_BED.resolve()
+    if atlas_contexts and not canonical:
+        validate_union_subset(peaks, read_peaks(UNION_BED, "mm10"))
+    union_hash = json.loads(UNION_SUMMARY.read_text())["joint_bed_sha256"] if atlas_contexts or canonical else None
     with staged_directory(args.out) as stage:
         root = zarr.open_group(str(stage / "regions.zarr"), mode="w", zarr_format=2)
         matrix = root.create_array("data", shape=(len(peaks), len(names)), dtype="float32",
@@ -118,8 +141,7 @@ def main():
         root.create_array("peak_names", data=np.asarray(keys, dtype=str))
         root.create_array("motif_names", data=np.asarray(names, dtype=str))
         write_scores(args.track, peaks, names, matrix)
-        if args.contexts:
-            manifest = read_tsv(args.contexts)
+        if manifest is not None:
             if manifest.empty or manifest.store.duplicated().any() or manifest.context_id.eq("").any():
                 raise ValueError("Provide distinct BPCells store paths and valid context IDs")
             atac = root.create_group("atpm")
@@ -138,7 +160,8 @@ def main():
                                                   "accessible_peaks"]), stage / "contexts.tsv")
         write_json(stage / "provenance.json", {
             "assembly": args.assembly, "n_peaks": len(peaks), "n_archetypes": len(names),
-            "cluster_order_sha256": ORDER_SHA256, "peaks_sha256": file_hash(args.peaks),
+            "cluster_order_sha256": ORDER_SHA256, "peaks_sha256": file_hash(peak_path),
+            "atlas_union_sha256": union_hash,
             "track_file": args.track.name, "track_sha256": file_hash(args.track),
             "contexts_sha256": file_hash(args.contexts) if args.contexts else None,
             "accessibility": "pooled BPCells insertions, PBMC transform over input peak set",

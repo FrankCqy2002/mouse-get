@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import zarr
 
-from .reference import ORDER_SHA256
+from .reference import ORDER_SHA256, UNION_SUMMARY
 
 
 def get_dataset(args, keys, split):
@@ -122,6 +122,7 @@ def run_model(args, keys, provenance):
     with open_dict(cfg.training):
         cfg.training.checkpoint_monitor = "val_loss"
     spec = dict(assembly="mm10", stage=args.stage, order=ORDER_SHA256, contexts=keys,
+                peak_union=provenance.get("atlas_union_sha256"),
                 cohort_input=provenance, quantitative=args.quantitative, scaling=args.scaling,
                 val_chrom=args.val_chrom, test_chrom=args.test_chrom, sampling=args.sampling, seed=args.seed,
                 batch_size=args.batch_size, fp16=args.fp16, epochs=cfg.training.epochs)
@@ -142,7 +143,7 @@ def run_model(args, keys, provenance):
         from .reference_eval import evaluate
         ckpt = torch.load(args.evaluate_checkpoint, weights_only=False, map_location="cpu")
         previous = ckpt.get("mouse_get_spec", {})
-        fields = ("assembly", "stage", "order", "quantitative", "scaling", "sampling", "val_chrom", "test_chrom")
+        fields = ("assembly", "stage", "order", "peak_union", "quantitative", "scaling", "sampling", "val_chrom", "test_chrom")
         if any(previous.get(field) != spec[field] for field in fields):
             raise ValueError("Held-out evaluation settings differ from the mouse checkpoint")
         model.load_state_dict(ckpt["state_dict"], strict=True)
@@ -153,7 +154,7 @@ def run_model(args, keys, provenance):
         # Lightning checkpoints may include Python config objects. Use trusted, local runs.
         ckpt = torch.load(args.mouse_checkpoint, weights_only=False, map_location="cpu")
         previous = ckpt.get("mouse_get_spec", {})
-        required = dict(assembly="mm10", stage="pretrain", order=ORDER_SHA256,
+        required = dict(assembly="mm10", stage="pretrain", order=ORDER_SHA256, peak_union=spec["peak_union"],
                         quantitative=args.quantitative, val_chrom=args.val_chrom,
                         test_chrom=args.test_chrom, scaling=args.scaling, sampling=args.sampling)
         if any(previous.get(k) != v for k, v in required.items()):
@@ -236,6 +237,10 @@ def main():
     chromosomes = {name.split(":")[0] for name in root["peak_names"][:]}
     if not {a.val_chrom, a.test_chrom}.issubset(chromosomes):
         p.error("The store must include the chosen validation and test chromosomes")
+    cohorts = {key.split("%2F")[0] for key in keys}
+    if a.fit and {"development", "aging"} <= cohorts:
+        if provenance.get("atlas_union_sha256") != json.loads(UNION_SUMMARY.read_text())["joint_bed_sha256"]:
+            p.error("Re-export the mixed-cohort store from the development–aging union before training")
     if a.fit or a.forward or a.evaluate_checkpoint:
         run_model(a, keys, provenance)
     else:

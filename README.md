@@ -1,10 +1,10 @@
 # Mouse GET
 
-The primary workflow uses native mouse ATAC peaks on mm10, the 282 similarity-clustered motif features from human GET, and the original GET region transformer. The motif occurrences, accessibility measurements and expression labels come from mouse. Pretraining starts with random weights.
+The primary workflow uses non-overlapping 500-bp mm10 tiles covering peaks from both mouse ATAC atlases, the 282 similarity-clustered motif features from human GET, and the original GET region transformer. The motif occurrences, accessibility measurements and expression labels come from mouse. Pretraining starts with random weights.
 
 - [Human-to-mouse workflow and comparison plan](docs/reference-workflow.md) traces the published study, the original preprocessing repository, the current PBMC tutorial and the decisions for these two mouse atlases.
 - [Build the reference inputs and run on Google Colab CLI](docs/reference-runbook.md) covers motif scoring, accessibility, strand-specific labels, validation and the commands for later training.
-- The local validation pilot covers 3,000 native peaks and three mouse contexts. Both upstream model heads passed CPU forward checks. The genome-wide development-and-aging consensus peak catalog is a separate production input.
+- The [genome-wide tile BED](src/mouse_get/resources/mm10-development-aging.bed.gz) contains 2,624,993 regions shared as coordinates across both datasets. The local validation pilot covers 3,000 of these tiles and three mouse contexts. [Peak counts and checksums](src/mouse_get/resources/mm10-development-aging.json)
 
 ## Earlier individual-PWM experiment
 

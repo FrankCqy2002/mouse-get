@@ -1,6 +1,6 @@
 # Build and run the 282-cluster mouse GET
 
-The prepared **validation pilot** is `data/reference-audit/mouse-get-reference-pilot.tar.gz` on the preprocessing host. It contains `mm10-reference/` with three ATAC contexts and `mm10-expression/` with paired RNA. It can be staged immediately. For an atlas-scale run, build the joint native peak BED and freeze the pseudobulk manifest first. The [scientific workflow](reference-workflow.md) specifies the human controls, QC and comparisons.
+The prepared **validation pilot** is `data/atlas-tiles-500/mouse-get-reference-pilot.tar.gz` on the preprocessing host. It contains `mm10-reference/` with three ATAC contexts and `mm10-expression/` with paired RNA. It can be staged immediately. The genome-wide [500-bp tile BED](../src/mouse_get/resources/mm10-development-aging.bed.gz) is included in the repository. Full-scale motif and pseudobulk matrices must be exported before an atlas-scale submission. The [scientific workflow](reference-workflow.md) specifies the human controls, QC and comparisons.
 
 ## 1. Select coordinates and biological units on the preprocessing host
 
@@ -20,31 +20,36 @@ DEV_BED="$DEV/processed/p53_atac_v14_atlas_union_cpm1_in3_2026-11-23/candidate_s
 GFF="$AGING/raw/reference/gencode.vM25.basic.annotation.gff3.gz"
 DEV_RNA="$DEV/processed/p53_rna_2026-11-23"
 "$PY" -m mouse_get catalog --development-root "$DEV" --aging-root "$AGING" \
-  --aging-level main --aging-tissue Liver --min-cells 601 --output "$W/catalog.tsv"
+  --aging-level main --min-cells 601 --output "$W/catalog.tsv"
+TILES="$PWD/src/mouse_get/resources/mm10-development-aging.bed.gz"
+PEAKS="$TILES"
+cp "$W/catalog.tsv" "$W/contexts.tsv"
 ```
 
-To reproduce the three-context pilot, retain developmental fibroblasts and hepatocytes and pooled liver hepatocytes in aging. The example samples a contiguous block of native peaks per chromosome so that complete 200-peak windows exist. For a production run, supply the reviewed manifest, explicit RNA pairing TSV and frozen common BED in place of these small files.
+The default settings above use all eligible development and aging groups and the complete tile BED. For paired RNA, create an aging context-to-RNA manifest for the matched groups (see step 3). For a **pilot build only**, run the following block. It selects three contexts and the first 1,000 atlas tiles on each of chr1, chr10 and chr11.
 
 ```bash
 awk -F '\t' 'NR==1 || ($2=="development" && ($4=="Fibroblasts" || $4=="Hepatocytes")) || ($1=="aging/Liver/Hepatocytes")' \
   "$W/catalog.tsv" > "$W/contexts.tsv"
-awk -F '\t' 'BEGIN{OFS="\t"} ($1=="chr1" || $1=="chr10" || $1=="chr11") && ++n[$1]<=1000 {print $1,$2,$3}' \
-  "$DEV_BED" > "$W/peaks.bed"
+gzip -dc "$TILES" | awk '($1=="chr1" || $1=="chr10" || $1=="chr11") && ++n[$1]<=1000' > "$W/pilot.bed"
+PEAKS="$W/pilot.bed"
 printf 'context_id\th5ad\trna_main_type\naging/Liver/Hepatocytes\t%s\tHepatocytes\n' \
   "$AGING/rna_seq/h5ad/GSE247719_PanSci_04_Liver_adata.h5ad" > "$W/aging_pairs.tsv"
 ```
 
-For the production union, set `AGING_BED` to the verified uncompressed, genome-wide mm10 aging peak calls. Retain the original intervals and a mapping to the union. This recipe accepts BED3+ files. Confirm the assembly of each input independently before running it.
+### Reproduce the genome-wide tile BED
+
+The developmental input contains the atlas authors’ L3 calls. The aging study publishes one universal peak set across tissues. Its GEO peak-count H5AD files carry chromosome, start and end in `var`. The liver and lung files produced byte-identical sorted coordinate exports. The following uses the neighboring aging project's HTTP range reader to fetch just the feature coordinates. A local H5AD path also works. [Aging atlas](https://pmc.ncbi.nlm.nih.gov/articles/PMC13711641/) · [Development atlas](https://pmc.ncbi.nlm.nih.gov/articles/PMC13081831/)
 
 ```bash
-set -o pipefail
-awk 'BEGIN{OFS="\t"} $1 ~ /^chr([1-9]|1[0-9]|X)$/ {print $1,$2,$3,FILENAME}' \
-  "$DEV_BED" "$AGING_BED" | LC_ALL=C sort -k1,1 -k2,2n -k3,3n -k4,4 -u > "$W/native-sources.bed"
-bedtools merge -i "$W/native-sources.bed" -d -1 > "$W/joint-peaks.bed"
-bedtools intersect -wa -wb -a "$W/joint-peaks.bed" -b "$W/native-sources.bed" > "$W/joint-members.tsv"
+AGING_URL=$(awk '/GSM8774005_Liver_peak_count.h5ad$/' "$AGING/raw/manifests/h5ad_urls.txt")
+PYTHONPATH="$AGING/script:$PYTHONPATH" "$PY" scripts/extract_aging_peaks.py "$AGING_URL" "$W/aging.bed"
+"$PY" scripts/build_peak_union.py --development "$DEV_BED" --aging "$W/aging.bed" \
+  --chrom-sizes "$DEV/raw/reference/mm10.chrom.sizes" --out "$W/mm10-union"
+gzip -dc "$TILES" | cmp - "$W/mm10-union/joint-peaks.bed"
 ```
 
-Use `--peaks "$W/joint-peaks.bed"` below. Compare merged widths, source-specific coverage and chained-overlap outliers before accepting this BED. If using per-context narrowPeak files, retain their original identifiers and source filenames through the same merge.
+The build maps every native interval to all chromosome-anchored 500-bp tiles it overlaps, deduplicates tile coordinates, and exports the sorted BED. `native-members.tsv.gz` links each atlas interval to its tile rows. `regions.tsv.gz` reports source support per tile and `summary.json` records input hashes, widths and counts. Every called base on chr1–chr19 and chrX is covered. Each selected tile contributes its full 500 bp to motif and ATAC quantification, including flanking bases in partially covered tiles.
 
 ## 2. Score motifs and pool ATAC
 
@@ -55,7 +60,7 @@ BASE=https://resources.altius.org/~jvierstra/projects/motif-clustering/releases/
 TRACK="$W/mm10.archetype_motifs.v1.0.bed.gz"
 curl -fL --retry 3 "$BASE/mm10.archetype_motifs.v1.0.bed.gz" -o "$TRACK"
 curl -fL --retry 3 "$BASE/mm10.archetype_motifs.v1.0.bed.gz.tbi" -o "$TRACK.tbi"
-"$PY" -m mouse_get.reference --assembly mm10 --peaks "$W/peaks.bed" \
+"$PY" -m mouse_get.reference --assembly mm10 --peaks "$PEAKS" \
   --track "$TRACK" --cluster-order "$ORDER" --contexts "$W/contexts.tsv" \
   --out "$W/mm10-reference"
 ```
@@ -66,7 +71,7 @@ For the pilot only, the exact same scores can be obtained by fetching one boundi
 set -o pipefail
 TRACK="$W/mm10.pilot.archetypes.bed.gz"
 awk 'BEGIN{OFS="\t"} {if (!($1 in lo) || $2<lo[$1]) lo[$1]=$2; if ($3>hi[$1]) hi[$1]=$3} END{for (c in lo) print c,lo[c],hi[c]}' \
-  "$W/peaks.bed" | sort -k1,1V > "$W/bounds.bed"
+  "$PEAKS" | sort -k1,1V > "$W/bounds.bed"
 (cd "$W" && tabix -R bounds.bed "$BASE/mm10.archetype_motifs.v1.0.bed.gz") | bgzip -c > "$TRACK"
 tabix -p bed "$TRACK"
 ```
@@ -107,7 +112,7 @@ colab new -s mouse-get-ref --gpu L4
 colab drivemount -s mouse-get-ref
 git archive --format=tar.gz -o /tmp/mouse-get-reference-source.tar.gz HEAD
 colab upload -s mouse-get-ref /tmp/mouse-get-reference-source.tar.gz /content/source.tar.gz
-colab upload -s mouse-get-ref data/reference-audit/mouse-get-reference-pilot.tar.gz /content/inputs.tar.gz
+colab upload -s mouse-get-ref data/atlas-tiles-500/mouse-get-reference-pilot.tar.gz /content/inputs.tar.gz
 colab exec -s mouse-get-ref --timeout 0 <<'PY'
 %%bash
 set -eu

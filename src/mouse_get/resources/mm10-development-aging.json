@@ -1,0 +1,57 @@
+{
+  "assembly": "mm10",
+  "coordinate_system": "zero-based half-open",
+  "method": "Non-overlapping mm10 grid tiles [500*k, 500*(k+1)) with at least one called base in either atlas",
+  "joint_bed_sha256": "644822341b38e0baf5b3e53bc65c4a9255b121be6916f054d8e2668a95ebe34a",
+  "sources": {
+    "development": {
+      "file": "atlas_L3.bed",
+      "sha256": "18729249055ace664c30046a30ed6c74edc86721b28ec5b2ac467860c11865bb",
+      "excluded_nonprimary": 0,
+      "width_bp": {
+        "regions": 793790,
+        "min": 200,
+        "p25": 307.0,
+        "median": 511.0,
+        "p75": 929.0,
+        "p95": 1910.0,
+        "p99": 2778.0,
+        "max": 6786,
+        "over_5000_bp": 48
+      }
+    },
+    "aging": {
+      "file": "aging-Liver.bed",
+      "sha256": "ae65430a4ee03c105f5e65aa06f6aeaaad79b87ca96e4cd820053a1bc578970c",
+      "excluded_nonprimary": 141,
+      "width_bp": {
+        "regions": 1340936,
+        "min": 501,
+        "p25": 501.0,
+        "median": 501.0,
+        "p75": 501.0,
+        "p95": 501.0,
+        "p99": 501.0,
+        "max": 501,
+        "over_5000_bp": 0
+      }
+    }
+  },
+  "union_width_bp": {
+    "regions": 2624993,
+    "min": 500,
+    "p25": 500.0,
+    "median": 500.0,
+    "p75": 500.0,
+    "p95": 500.0,
+    "p99": 500.0,
+    "max": 500,
+    "over_5000_bp": 0
+  },
+  "origin_counts": {
+    "both": 1452396,
+    "aging_only": 856086,
+    "development_only": 316511
+  },
+  "tile_bases": 1312496500
+}
