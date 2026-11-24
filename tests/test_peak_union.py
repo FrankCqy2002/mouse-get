@@ -1,26 +1,30 @@
-from pathlib import Path
-import tempfile
 import unittest
 
+import numpy as np
 import pandas as pd
 
-from mouse_get.io import MM10_CHROMS
-from scripts.build_peak_union import read_native, union_peaks
+from mouse_get.reference import validate_union_subset
+from scripts.build_peak_union import select_peaks
+from scripts.development_centers import strongest_center
 
 
-class AtlasTileTest(unittest.TestCase):
-    def test_union_is_on_grid_and_retains_one_base_overlaps(self):
-        sizes = pd.Series(2100, index=MM10_CHROMS)
-        with tempfile.TemporaryDirectory() as temp:
-            bed = Path(temp) / "source.bed"
-            bed.write_text("chr1\t250\t1000\nchr10\t1500\t2000\n")
-            dev, _ = read_native(bed, "development", sizes)
-            bed.write_text("chr1\t999\t1001\n")
-            aging, _ = read_native(bed, "aging", sizes)
-            tiles, support, membership = union_peaks(pd.concat([dev, aging]), sizes)
-            self.assertEqual(list(tiles.itertuples(index=False, name=None)),
-                             [("chr1", 0, 500), ("chr1", 500, 1000), ("chr1", 1000, 1500),
-                              ("chr10", 1500, 2000)])
-            self.assertEqual(list(support.development), [1, 1, 0, 1])
-            self.assertEqual(list(support.aging), [0, 1, 1, 0])
-            self.assertEqual(len(membership), 5)
+class PublishedAtlasUnionTest(unittest.TestCase):
+    def test_direct_overlap_and_exact_boundary(self):
+        aging = pd.DataFrame({"center": [1021]})
+        dev = pd.DataFrame({"center": [1490, 1521, 2600, 2610]})
+        actual = select_peaks(aging, dev, 10_000)
+        self.assertEqual(actual.winning_center.tolist(), [1021,1021,1521,2600,2600])
+        self.assertEqual(actual.kept.tolist(), [True,False,True,True,False])
+
+    def test_local_signal_ties_and_edges(self):
+        counts = np.zeros(1000, dtype=int)
+        counts[60:260] = 10
+        self.assertEqual(strongest_center(counts), (160,2000))
+        self.assertEqual(strongest_center(np.zeros(501, dtype=int)), (250,0))
+        self.assertEqual(strongest_center(np.ones(199, dtype=int)), (99,199))
+
+    def test_subset_accepts_off_grid_atlas_coordinates(self):
+        peaks = pd.DataFrame({"chrom":["chr1"],"start":[421],"end":[921]})
+        validate_union_subset(peaks, peaks)
+        with self.assertRaises(ValueError):
+            validate_union_subset(peaks.assign(start=422,end=922), peaks)

@@ -20,12 +20,12 @@ UNION_SUMMARY = UNION_BED.with_name("mm10-development-aging.json")
 
 
 def validate_union_subset(peaks, union):
-    if not ((peaks.start % 500 == 0) & (peaks.end - peaks.start == 500)).all():
-        raise ValueError("Mouse atlas exports require chromosome-aligned 500-bp tiles")
+    if not (peaks.end - peaks.start).eq(500).all():
+        raise ValueError("Mouse atlas exports require 500-bp windows centered on the joint atlas coordinates")
     for chrom, group in peaks.groupby("chrom", sort=False):
         starts = union.loc[union.chrom.eq(chrom), "start"]
         if not group.start.isin(starts).all():
-            raise ValueError(f"Tiles outside the development–aging union on {chrom}")
+            raise ValueError(f"Peaks outside the development–aging union on {chrom}")
 
 
 def read_peaks(path, assembly):

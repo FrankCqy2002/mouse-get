@@ -1,6 +1,6 @@
 # Build and run the 282-cluster mouse GET
 
-The prepared **validation pilot** is `data/atlas-tiles-500/mouse-get-reference-pilot.tar.gz` on the preprocessing host. It contains `mm10-reference/` with three ATAC contexts and `mm10-expression/` with paired RNA. It can be staged immediately. The genome-wide [500-bp tile BED](../src/mouse_get/resources/mm10-development-aging.bed.gz) is included in the repository. Full-scale motif and pseudobulk matrices must be exported before an atlas-scale submission. The [scientific workflow](reference-workflow.md) specifies the human controls, QC and comparisons.
+The prepared **validation pilot** is `data/published-peaks-500/mouse-get-reference-pilot.tar.gz` on the preprocessing host. It contains `mm10-reference/` with three ATAC contexts and `mm10-expression/` with paired RNA. It can be staged immediately. The genome-wide [500-bp peak BED](../src/mouse_get/resources/mm10-development-aging.bed.gz) is included in the repository. Full-scale motif and pseudobulk matrices must be exported before an atlas-scale submission. The [scientific workflow](reference-workflow.md) specifies the human controls, QC and comparisons.
 
 ## 1. Select coordinates and biological units on the preprocessing host
 
@@ -16,40 +16,44 @@ mkdir -p "$W"
 git clone https://github.com/GET-Foundation/get_model "$W/get_model"
 git -C "$W/get_model" checkout --detach fb05735325350d83c104b5020e50b8ae8ebf13cb
 ORDER="$W/get_model/tutorials/human_motif_cluster_id"
-DEV_BED="$DEV/processed/p53_atac_v14_atlas_union_cpm1_in3_2026-11-23/candidate_sources/atlas_L3.bed"
+DEV_CSV="$DEV/raw/metadata/df_peak_by_L3_cell_type.csv"
 GFF="$AGING/raw/reference/gencode.vM25.basic.annotation.gff3.gz"
 DEV_RNA="$DEV/processed/p53_rna_2026-11-23"
 "$PY" -m mouse_get catalog --development-root "$DEV" --aging-root "$AGING" \
   --aging-level main --min-cells 601 --output "$W/catalog.tsv"
-TILES="$PWD/src/mouse_get/resources/mm10-development-aging.bed.gz"
-PEAKS="$TILES"
+ATLAS_BED="$PWD/src/mouse_get/resources/mm10-development-aging.bed.gz"
+PEAKS="$ATLAS_BED"
 cp "$W/catalog.tsv" "$W/contexts.tsv"
 ```
 
-The default settings above use all eligible development and aging groups and the complete tile BED. For paired RNA, create an aging context-to-RNA manifest for the matched groups (see step 3). For a **pilot build only**, run the following block. It selects three contexts and the first 1,000 atlas tiles on each of chr1, chr10 and chr11.
+The default settings above use all eligible development and aging groups and the complete joint BED. For paired RNA, create an aging context-to-RNA manifest for the matched groups (see step 3). For a **pilot build only**, run the following block. It selects three contexts and the first 1,000 joint peaks on each of chr1, chr10 and chr11.
 
 ```bash
 awk -F '\t' 'NR==1 || ($2=="development" && ($4=="Fibroblasts" || $4=="Hepatocytes")) || ($1=="aging/Liver/Hepatocytes")' \
   "$W/catalog.tsv" > "$W/contexts.tsv"
-gzip -dc "$TILES" | awk '($1=="chr1" || $1=="chr10" || $1=="chr11") && ++n[$1]<=1000' > "$W/pilot.bed"
+gzip -dc "$ATLAS_BED" | awk '($1=="chr1" || $1=="chr10" || $1=="chr11") && ++n[$1]<=1000' > "$W/pilot.bed"
 PEAKS="$W/pilot.bed"
 printf 'context_id\th5ad\trna_main_type\naging/Liver/Hepatocytes\t%s\tHepatocytes\n' \
   "$AGING/rna_seq/h5ad/GSE247719_PanSci_04_Liver_adata.h5ad" > "$W/aging_pairs.tsv"
 ```
 
-### Reproduce the genome-wide tile BED
+### Reproduce the genome-wide peak BED
 
 The developmental input contains the atlas authors’ L3 calls. The aging study publishes one universal peak set across tissues. Its GEO peak-count H5AD files carry chromosome, start and end in `var`. The liver and lung files produced byte-identical sorted coordinate exports. The following uses the neighboring aging project's HTTP range reader to fetch just the feature coordinates. A local H5AD path also works. [Aging atlas](https://pmc.ncbi.nlm.nih.gov/articles/PMC13711641/) · [Development atlas](https://pmc.ncbi.nlm.nih.gov/articles/PMC13081831/)
 
 ```bash
 AGING_URL=$(awk '/GSM8774005_Liver_peak_count.h5ad$/' "$AGING/raw/manifests/h5ad_urls.txt")
 PYTHONPATH="$AGING/script:$PYTHONPATH" "$PY" scripts/extract_aging_peaks.py "$AGING_URL" "$W/aging.bed"
-"$PY" scripts/build_peak_union.py --development "$DEV_BED" --aging "$W/aging.bed" \
+"$PY" scripts/development_centers.py --development "$DEV" --workers 4 --out "$W/development-centers"
+"$PY" scripts/build_peak_union.py --development "$DEV_CSV" --development-centers "$W/development-centers" \
+  --aging "$W/aging.bed" \
   --chrom-sizes "$DEV/raw/reference/mm10.chrom.sizes" --out "$W/mm10-union"
-gzip -dc "$TILES" | cmp - "$W/mm10-union/joint-peaks.bed"
+gzip -dc "$ATLAS_BED" | cmp - "$W/mm10-union/joint-peaks.bed"
 ```
 
-The build maps every native interval to all chromosome-anchored 500-bp tiles it overlaps, deduplicates tile coordinates, and exports the sorted BED. `native-members.tsv.gz` links each atlas interval to its tile rows. `regions.tsv.gz` reports source support per tile and `summary.json` records input hashes, widths and counts. Every called base on chr1–chr19 and chrX is covered. Each selected tile contributes its full 500 bp to motif and ATAC quantification, including flanking bases in partially covered tiles.
+The aging atlas supplies a summit for every published interval through its 501-bp definition. The development table supplies merged L3 boundaries. The center-estimation step reads all 140 existing L3 insertion stores and finds the most accessible 200-bp window within each published interval. It uses raw insertion counts pooled across L3 groups. This gives abundant cell types more weight. Ties go to the window nearest the native midpoint, then to the left. This same rule centers a zero-signal interval at its midpoint. The build summary reports how many intervals had zero signal. A broad developmental call contributes one candidate. The union preserves published aging summits first. Remaining development candidates are processed in descending insertion score, with genomic coordinates breaking ties. A candidate survives if its 500-bp window overlaps no previously accepted window. Touching boundaries are allowed. The source tables lack comparable MACS p-values for a pooled rank across studies. [Aging peak-calling Methods](https://pmc.ncbi.nlm.nih.gov/articles/PMC13711641/) · [Development L3 calls](https://chengxiangqiu.github.io/jax-atac-website/)
+
+The final BED uses `[center − 250, center + 250)` on chr1–chr19 and chrX. `native-members.tsv.gz` records the native coordinates, proposed center, score where measured, and one directly overlapping retained representative for every candidate. `summary.json` records source hashes, counts, and the hash of the uncompressed BED. The added-development count measures coordinate contributions. Accessibility in both cohorts is quantified independently on every retained row. Each L3 store’s completion receipt is fingerprinted in the developmental provenance. Existing motif, ATAC and RNA arrays on older grid coordinates require a fresh export. The launcher checks the union hash before mixed-cohort training.
 
 ## 2. Score motifs and pool ATAC
 
@@ -112,7 +116,7 @@ colab new -s mouse-get-ref --gpu L4
 colab drivemount -s mouse-get-ref
 git archive --format=tar.gz -o /tmp/mouse-get-reference-source.tar.gz HEAD
 colab upload -s mouse-get-ref /tmp/mouse-get-reference-source.tar.gz /content/source.tar.gz
-colab upload -s mouse-get-ref data/atlas-tiles-500/mouse-get-reference-pilot.tar.gz /content/inputs.tar.gz
+colab upload -s mouse-get-ref data/published-peaks-500/mouse-get-reference-pilot.tar.gz /content/inputs.tar.gz
 colab exec -s mouse-get-ref --timeout 0 <<'PY'
 %%bash
 set -eu

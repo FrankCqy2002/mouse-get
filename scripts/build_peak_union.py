@@ -1,5 +1,7 @@
 """Build a common mm10 BED for both atlases and audit the widths and source intervals."""
 import argparse
+import gzip
+import json
 from pathlib import Path
 
 import numpy as np
@@ -36,59 +38,86 @@ def width_stats(table):
             "p99": float(q[.99]), "max": int(width.max()), "over_5000_bp": int((width > 5000).sum())}
 
 
-def union_peaks(members, sizes):
-    members = members.rename(columns={"start": "native_start", "end": "native_end"}).copy()
-    # BED is half-open. A peak ending on a tile boundary does not touch the next tile.
-    first = members.native_start.to_numpy() // 500
-    last = (members.native_end.to_numpy() - 1) // 500
-    native_bases = members.native_end.to_numpy() - members.native_start.to_numpy()
-    ntiles = last - first + 1
-    owners = np.repeat(np.arange(len(members)), ntiles)
-    offsets = np.arange(len(owners)) - np.repeat(np.cumsum(ntiles) - ntiles, ntiles)
-    members = members.iloc[owners].reset_index(drop=True)
-    members["start"] = (first[owners] + offsets) * 500
-    members["end"] = members.start + 500
-    limit = sizes.loc[list(MM10_CHROMS)].to_numpy()[members.chrom.cat.codes]
-    if (members.end > limit).any():
-        raise ValueError("A called base lies in a chromosome-end remainder shorter than a 500-bp tile")
-    members = members.sort_values(BED + ["source", "native_start", "native_end"], ignore_index=True)
-    members["union_row"] = (~members.duplicated(BED)).cumsum() - 1
-    union = members.drop_duplicates(BED).set_index("union_row")[BED]
-    support = members.groupby(["union_row", "source"], observed=True).size().unstack(fill_value=0)
-    support.columns = support.columns.astype(str)
-    overlap_bp = np.minimum(members.native_end, members.end) - np.maximum(members.native_start, members.start)
-    if (overlap_bp <= 0).any() or int(overlap_bp.sum()) != int(native_bases.sum()):
-        raise ValueError("Tile membership does not cover the native calls")
-    return union, support, members
+def select_peaks(aging, development, size):
+    """Greedily keep published aging summits, followed by signal-ranked development centers."""
+    native = pd.concat([aging, development], ignore_index=True)
+    centers = native.center.to_numpy(dtype=np.int64)
+    if ((centers < 250) | (centers + 250 > size)).any():
+        raise ValueError("A centered 500-bp window would cross a chromosome boundary")
+    bins = {}
+    owners = []
+    for center in centers:
+        key = int(center)//500
+        hits = [bins[k] for k in (key-1,key,key+1) if k in bins and abs(center - bins[k]) < 500]
+        if hits:
+            # Every discarded row has a direct overlapping representative.
+            winner = min(hits, key=lambda s: (abs(center-s), s))
+        else:
+            winner = int(center)
+            bins[key] = winner
+        owners.append(winner)
+    native["winning_center"] = owners
+    native["kept"] = ~native.duplicated("winning_center")
+    if not native.iloc[:len(aging)].kept.all():
+        raise ValueError("Expected a non-overlapping published aging consensus")
+    return native
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    for name in ["development", "aging", "chrom-sizes", "out"]:
+    for name in ["development", "development-centers", "aging", "chrom-sizes", "out"]:
         p.add_argument("--" + name, type=Path, required=True)
     a = p.parse_args()
     sizes = pd.read_csv(a.chrom_sizes, sep="\t", names=["chrom", "size"]).set_index("chrom")["size"]
-    tables, sources = [], {}
-    for name, path in [("development", a.development), ("aging", a.aging)]:
-        table, omitted = read_native(path, name, sizes)
-        tables.append(table)
-        sources[name] = {"file": path.name, "sha256": file_hash(path), "excluded_nonprimary": omitted,
-                         "width_bp": width_stats(table)}
-    union, support, members = union_peaks(pd.concat(tables, ignore_index=True), sizes)
-    both = support.development.gt(0) & support.aging.gt(0)
-    category = np.select([both, support.development.gt(0)], ["both", "development_only"], default="aging_only")
+    dev = pd.read_csv(a.development, usecols=["chr","start","end"]).rename(columns={"chr":"chrom"})
+    omitted_dev = int((~dev.chrom.isin(MM10_CHROMS)).sum())
+    dev = dev[dev.chrom.isin(MM10_CHROMS)].copy()
+    age, omitted_age = read_native(a.aging, "aging", sizes)
+    if not (age.end-age.start).eq(501).all():
+        raise ValueError("Expected the summit-centered 501-bp aging atlas intervals")
+    age["center"] = age.start + 250
+    age["signal"] = pd.array([pd.NA]*len(age), dtype="Int64")
+    provenance = json.loads((a.development_centers/"sources.json").read_text())
+    if provenance["source_sha256"] != file_hash(a.development):
+        raise ValueError("Center estimates belong to a different developmental atlas")
+    summary = dict(assembly="mm10", width_bp=500, coordinate_system="zero-based half-open",
+                   method="Published two-atlas union. Preserve aging MACS3 summits, then greedily retain development centers ranked by peak 200-bp pooled insertion count.",
+                   overlap_policy="Direct overlap of half-open 500-bp windows. Age anchors first. Development ties: smaller center, native start, then native end.",
+                   center_ties="Highest 200-bp insertion sum, closest window to native midpoint, then leftmost. Zero signal uses the same tie rule.",
+                   sources={"development": dict(file=a.development.name, sha256=file_hash(a.development),
+                          excluded_nonprimary=omitted_dev, width_bp=width_stats(dev), center_estimation=provenance),
+                            "aging": dict(file=a.aging.name, sha256=file_hash(a.aging),
+                          excluded_nonprimary=omitted_age, width_bp=width_stats(age))})
+    total_age = total_dev = shared = no_signal = 0
     with staged_directory(a.out) as out:
-        bed = out / "joint-peaks.bed"
-        union.to_csv(bed, sep="\t", index=False, header=False)
-        members.to_csv(out / "native-members.tsv.gz", index=False, sep="\t", compression="gzip")
-        union.join(support).assign(origin=category).to_csv(out / "regions.tsv.gz", sep="\t")
-        report = {"assembly": "mm10", "coordinate_system": "zero-based half-open",
-                  "method": "Non-overlapping mm10 grid tiles [500*k, 500*(k+1)) with at least one called base in either atlas",
-                  "joint_bed_sha256": file_hash(bed), "sources": sources, "union_width_bp": width_stats(union),
-                  "origin_counts": pd.Series(category).value_counts().to_dict(),
-                  "tile_bases": int(len(union) * 500)}
-        write_json(out / "summary.json", report)
-        print(report, flush=True)
+        bed = out/"joint-peaks.bed"
+        with bed.open("w") as coord, gzip.open(out/"native-members.tsv.gz", "wt") as members:
+            members.write("chrom\tstart\tend\tsource\tcenter\tsignal\twinning_center\tkept\n")
+            for c in MM10_CHROMS:
+                g = pd.read_csv(a.development_centers/f"{c}.tsv", sep="\t", names=BED+["center","signal"])
+                expected = dev.loc[dev.chrom.eq(c), BED].sort_values(BED).reset_index(drop=True)
+                if not g[BED].equals(expected) or expected.duplicated().any():
+                    raise ValueError(f"Development centers do not match native calls on {c}")
+                if ((g.start<0) | (g.end>sizes[c]) | (g.center<g.start) | (g.center>=g.end) | (g.signal<0)).any():
+                    raise ValueError(f"Invalid development call on {c}")
+                g["source"] = "development"
+                no_signal += int(g.signal.eq(0).sum())
+                g = g.sort_values(["signal","center","start","end"], ascending=[False,True,True,True])
+                a_chr = age[age.chrom.eq(c)].sort_values("center")
+                rows = select_peaks(a_chr, g, sizes[c])
+                rows[BED+["source","center","signal","winning_center","kept"]].to_csv(
+                    members, sep="\t", index=False, header=False, na_rep=".")
+                keep = rows.loc[rows.kept].sort_values("center")
+                coords = pd.DataFrame(dict(chrom=c, start=keep.center-250, end=keep.center+250))
+                coords.to_csv(coord, sep="\t", index=False, header=False)
+                total_age += len(a_chr)
+                total_dev += len(keep)-len(a_chr)
+                shared += len(set(rows.loc[rows.source.eq("development"),"winning_center"]) & set(a_chr.center))
+        summary.update(joint_bed_sha256=file_hash(bed), peaks=total_age+total_dev,
+                       aging_summits=total_age, added_development_centers=total_dev,
+                       aging_summits_assigned_development_calls=shared, development_zero_signal=no_signal)
+        write_json(out/"summary.json", summary)
+        print(f"{total_age:,} aging + {total_dev:,} development = {total_age+total_dev:,} peaks")
 
 
 if __name__ == "__main__":
