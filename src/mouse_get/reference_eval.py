@@ -7,7 +7,7 @@ import pandas as pd
 from .io import staged_directory, write_tsv
 
 
-def evaluate(model, ds, args):
+def evaluate(model, ds, args, batch_size):
     import torch
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model.to(device).eval()
@@ -17,8 +17,8 @@ def evaluate(model, ds, args):
     promoters = {}
     np.random.seed(args.seed)
     with torch.inference_mode():
-        for start in range(0, len(ds), args.batch_size):
-            items = [ds[i] for i in range(start, min(start + args.batch_size, len(ds)))]
+        for start in range(0, len(ds), batch_size):
+            items = [ds[i] for i in range(start, min(start + batch_size, len(ds)))]
             n = len(items)
             # The original pretraining head squeezes the batch axis for a singleton.
             batch = torch.utils.data.default_collate(items if n > 1 else items + items)

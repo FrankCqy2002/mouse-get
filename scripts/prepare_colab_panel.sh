@@ -28,9 +28,9 @@ dev_rna="$development/processed/p53_rna_2026-11-23"
 liver_rna="$aging/rna_seq/h5ad/GSE247719_PanSci_04_Liver_adata.h5ad"
 
 "$mouse_python" -m mouse_get catalog --development-root "$development" --aging-root "$aging" \
-  --aging-tissue Heart Lung Kidney Muscle Pancreas BoneMarrow --max-contexts-per-cohort 16 \
+  --aging-level subtype --min-cells 100 --aging-tissue Heart Lung Kidney Muscle Pancreas BoneMarrow --max-contexts-per-cohort 16 \
   --output "$stage/subtypes.tsv"
-"$mouse_python" -m mouse_get catalog --aging-root "$aging" --aging-level main --aging-tissue Liver \
+"$mouse_python" -m mouse_get catalog --aging-root "$aging" --aging-level main --min-cells 100 --aging-tissue Liver \
   --max-contexts-per-cohort 4 --output "$stage/liver_main_types.tsv"
 
 "$mouse_python" - "$stage" "$liver_rna" <<'PY'

@@ -1,0 +1,100 @@
+{
+  "pretrain": {
+    "checkpoint": "s3://2023-get-xf2217/get_demo/checkpoints/regulatory_inference_checkpoint_fetal_adult/pretrain_fetal_adult/checkpoint-799.pth",
+    "metadata_sha256": "5bf4f91b6c3e8fc2a6098a289649feaf5480fa31b2d3900d86b18a3dc40cf0c9",
+    "saved_epoch": 799,
+    "args": {
+      "model": "pretrain_geneformer_base",
+      "input_dim": 283,
+      "num_region_per_sample": 200,
+      "mask_ratio": 0.5,
+      "use_natac": true,
+      "data_type": "fetal_adult,lymph,pbmc,GBM,k562,TCGA,TFAtlas",
+      "epochs": 1600,
+      "warmup_epochs": 40,
+      "warmup_steps": -1,
+      "warmup_lr": 1e-06,
+      "lr": 0.00015,
+      "min_lr": 1e-05,
+      "opt": "adamw",
+      "opt_eps": 1e-08,
+      "opt_betas": [
+        0.9,
+        0.95
+      ],
+      "weight_decay": 0.05,
+      "weight_decay_end": 0.05,
+      "clip_grad": null,
+      "drop_path": 0.0,
+      "batch_size": 16,
+      "world_size": 16,
+      "seed": 0
+    }
+  },
+  "finetune": {
+    "checkpoint": "s3://2023-get-xf2217/get_demo/checkpoints/regulatory_inference_checkpoint_fetal_adult/finetune_fetal_adult_leaveout_astrocyte/checkpoint-best.pth",
+    "metadata_sha256": "f69c94c9db56b62cbe5778ea4021a86e952da419c51fe0920a1ef18c2ea336aa",
+    "saved_epoch": "best",
+    "args": {
+      "model": "geneformer_base",
+      "input_dim": 283,
+      "num_region_per_sample": 200,
+      "use_natac": true,
+      "data_type": "fetal_adult",
+      "epochs": 100,
+      "warmup_epochs": 5,
+      "warmup_steps": -1,
+      "warmup_lr": 1e-06,
+      "lr": 0.001,
+      "min_lr": 1e-06,
+      "opt": "adamw",
+      "opt_eps": 1e-08,
+      "opt_betas": [
+        0.9,
+        0.999
+      ],
+      "weight_decay": 0.05,
+      "weight_decay_end": 0.05,
+      "clip_grad": null,
+      "layer_decay": 0.75,
+      "drop_path": 0.1,
+      "batch_size": 64,
+      "world_size": 4,
+      "update_freq": 1,
+      "seed": 0
+    }
+  },
+  "finetune_quantitative": {
+    "checkpoint": "s3://2023-get-xf2217/get_demo/checkpoints/regulatory_inference_checkpoint_fetal_adult/finetune_fetal_adult_leaveout_astrocyte_watac_noTCGA_r200/checkpoint-best.pth",
+    "metadata_sha256": "e4e728b446b87a48bd44e67c09fa202af0ee32f972b1f8c77e53a38ef302801c",
+    "saved_epoch": "best",
+    "args": {
+      "model": "geneformer_base",
+      "input_dim": 283,
+      "num_region_per_sample": 200,
+      "use_natac": false,
+      "data_type": "fetal_adult,lymph,pbmc,GBM,k562,TFAtlas",
+      "epochs": 100,
+      "warmup_epochs": 5,
+      "warmup_steps": -1,
+      "warmup_lr": 1e-06,
+      "lr": 0.001,
+      "min_lr": 1e-06,
+      "opt": "adamw",
+      "opt_eps": 1e-08,
+      "opt_betas": [
+        0.9,
+        0.999
+      ],
+      "weight_decay": 0.05,
+      "weight_decay_end": 0.05,
+      "clip_grad": null,
+      "layer_decay": 0.75,
+      "drop_path": 0.1,
+      "batch_size": 16,
+      "world_size": 16,
+      "update_freq": 1,
+      "seed": 0
+    }
+  }
+}

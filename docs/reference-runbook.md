@@ -20,13 +20,13 @@ DEV_CSV="$DEV/raw/metadata/df_peak_by_L3_cell_type.csv"
 GFF="$AGING/raw/reference/gencode.vM25.basic.annotation.gff3.gz"
 DEV_RNA="$DEV/processed/p53_rna_2026-11-23"
 "$PY" -m mouse_get catalog --development-root "$DEV" --aging-root "$AGING" \
-  --aging-level main --min-cells 601 --output "$W/catalog.tsv"
+  --output "$W/catalog.tsv"
 ATLAS_BED="$PWD/src/mouse_get/resources/mm10-development-aging.bed.gz"
 PEAKS="$ATLAS_BED"
 cp "$W/catalog.tsv" "$W/contexts.tsv"
 ```
 
-The default settings above use all eligible development and aging groups and the complete joint BED. For paired RNA, create an aging context-to-RNA manifest for the matched groups (see step 3). For a **pilot build only**, run the following block. It selects three contexts and the first 1,000 joint peaks on each of chr1, chr10 and chr11.
+The catalog defaults to tissue-specific aging L2 and developmental L3 and requires at least 601 observed ATAC cells after pooling. It writes `catalog.tsv` with the contributing stores and `catalog.coverage.tsv` with every annotated group, its expected and observed cells, available store count and inclusion flag. The host inventory yields 342 aging and 136 development contexts for export on the complete joint BED. The manifest uses `level=main` for aging L2 so existing RNA maps and context IDs stay compatible. [Aging L2 coverage by tissue and cell type](aging-l2-coverage.tsv) For paired RNA, create an aging context-to-RNA manifest for the matched groups (see step 3). For a **pilot build only**, run the following block. It selects three contexts and the first 1,000 joint peaks on each of chr1, chr10 and chr11.
 
 ```bash
 awk -F '\t' 'NR==1 || ($2=="development" && ($4=="Fibroblasts" || $4=="Hepatocytes")) || ($1=="aging/Liver/Hepatocytes")' \
@@ -132,9 +132,15 @@ PY
 
 The default command inspects train and validation windows with the real loader. `--forward` additionally instantiates the full upstream head on CPU and checks its predictions, targets and loss without taking an optimizer step. The pretraining-only store may emit upstream warnings about placeholder expression. Its masked pretraining objective reads motif and ATAC inputs. Fine-tuning requires real expression arrays. Local CPU checks have run successfully. A hosted Colab GPU session has not been run here. For reproducibility retain the installed environment with `python -m pip freeze` alongside each run.
 
+With GET installed and the pilot extracted, this check independently enumerates GET's windows for both stages and compares their indices and motif scaling across the train, validation and test chromosomes. It also checks the optimizer configuration without fitting a model. Run from the source checkout.
+
+```bash
+MOUSE_GET_REFERENCE_PILOT=/content/inputs python -m unittest discover -s tests -p test_reference_windows.py
+```
+
 ## 5. Submit training when ready
 
-The following commands start optimization only when you run them. They are examples for a user-submitted production run. On the pilot they primarily exercise the mechanics. The default profile uses binary ATAC, tutorial sampling and context-wide motif scaling. The example selects the paper sampler and train-chromosome motif scaling for a held-out-locus experiment. Use the same choices for both stages.
+These commands start optimization when submitted. They use GET’s native Zarr windows, the saved human atlas optimizer arguments and one GPU. The launcher prints the resolved settings before inspection or training and includes them in mouse checkpoints. For atlas-scale training, stage the full exported Zarr stores in place of the three-context validation pilot. [Parameter sources and schedules](reference-workflow.md#training-arguments-and-their-sources)
 
 ```bash
 colab exec -s mouse-get-ref --timeout 0 <<'PY'
@@ -142,11 +148,11 @@ colab exec -s mouse-get-ref --timeout 0 <<'PY'
 set -eu
 OUT=/content/drive/MyDrive/mouse-get-runs
 python -m mouse_get.reference_run --fit --stage pretrain --store /content/inputs/mm10-reference \
-  --name pretrain-batac --output "$OUT" --sampling paper --scaling train --batch-size 2 --fp16
+  --name pretrain-batac --output "$OUT"
 PY
 ```
 
-Use `best.ckpt` from that mouse run for the next stage. The fine-tuning launcher accepts checkpoints tagged by the mouse pretraining launcher and verifies the feature order, assembly, sampling, scaling and split. It copies the shared projection, encoder and CLS parameters. Use `--contexts` with URL-encoded keys from the store's `contexts.tsv`. Below is an aging-only example. For development, select its matched keys and use a separate run name.
+Use `last.ckpt` from the completed 800-epoch mouse pretraining run to match the released human checkpoint milestone. The fine-tuning launcher accepts checkpoints tagged by the mouse pretraining launcher and checks the upstream revision, feature order, peak union, accessibility mode, window size, sampling step and chromosome split. It copies the shared projection, encoder and CLS parameters. Use `--contexts` with URL-encoded keys from the store's `contexts.tsv`. Below is an aging-only example. For development, select its matched keys and use a separate run name.
 
 ```bash
 colab exec -s mouse-get-ref --timeout 0 <<'PY'
@@ -155,12 +161,11 @@ set -eu
 OUT=/content/drive/MyDrive/mouse-get-runs
 python -m mouse_get.reference_run --fit --stage finetune --store /content/inputs/mm10-expression \
   --contexts 'aging%2FLiver%2FHepatocytes' --name aging-batac --output "$OUT" \
-  --mouse-checkpoint "$OUT/mouse-get/pretrain-batac/checkpoints/best.ckpt" \
-  --sampling paper --scaling train --batch-size 2 --fp16
+  --mouse-checkpoint "$OUT/mouse-get/pretrain-batac/checkpoints/last.ckpt"
 PY
 ```
 
-The launcher saves `best.ckpt` by validation loss and `last.ckpt` for interruption recovery. To continue the same submission, repeat its original arguments and add `--resume /path/to/last.ckpt`. Match epoch budget, precision, batch size and contexts when resuming. The reference fit uses one GPU. Set `--epochs` explicitly for a compute-matched pilot. Set `--quantitative` consistently in both stages for the quantitative ATAC comparison.
+The launcher saves `best.ckpt` by validation loss and `last.ckpt` for interruption recovery. To continue the same submission, repeat its original arguments and add `--resume /path/to/last.ckpt`. Match epoch budget, precision, batch size and contexts when resuming. The reference fit uses one GPU. Use `--epochs` to stop earlier along the same archived LR schedule. The default PC microbatch is eight. An explicit `--batch-size` must divide the global batch of 256. The launcher adjusts accumulation automatically. Set `--quantitative` consistently in both stages for the quantitative ATAC comparison.
 
 ## 6. Score the reserved chromosome
 
@@ -173,8 +178,7 @@ set -eu
 OUT=/content/drive/MyDrive/mouse-get-runs
 python -m mouse_get.reference_run --stage finetune --store /content/inputs/mm10-expression \
   --contexts 'aging%2FLiver%2FHepatocytes' --name aging-batac --output "$OUT" \
-  --evaluate-checkpoint "$OUT/mouse-get/aging-batac/checkpoints/best.ckpt" \
-  --sampling paper --scaling train --batch-size 2
+  --evaluate-checkpoint "$OUT/mouse-get/aging-batac/checkpoints/best.ckpt"
 PY
 ```
 

@@ -14,43 +14,70 @@ COORDS = ["chrom", "start", "end"]
 
 
 def catalog(args):
-    rows = []
-    if args.development_root:
-        root = args.development_root.resolve()
-        source = read_tsv(root / "processed/metadata/level3_catalog.tsv")
-        for item in source.itertuples(index=False):
-            rows.append((f"development/{item.subtype_uid}", "development", "", item.celltype_L3,
-                         "L3", str(root / "processed/bpcells" / item.subtype_uid), item.expected_cells))
-    if args.aging_root:
-        root = args.aging_root.resolve()
-        source = read_tsv(root / "processed/metadata/subtype_catalog.tsv")
-        source = source[source["selected"].astype(str).str.lower().eq("true")]
-        if args.aging_tissue:
-            source = source[source["source_tissue"].isin(args.aging_tissue)]
-        for item in source.itertuples(index=False):
-            if args.aging_level == "main":
-                label = item.Main_cell_type
-                key = f"{item.source_tissue}/{label}"
+    tables = []
+    for cohort in ("development", "aging"):
+        root = getattr(args, f"{cohort}_root")
+        if root is None:
+            continue
+        root = root.resolve() / "processed"
+        if cohort == "development":
+            source = read_tsv(root / "metadata/level3_catalog.tsv")
+            qc = read_tsv(root / "reports/level3_qc.tsv")
+            source = source.assign(context_id="development/" + source.subtype_uid, tissue="",
+                                   label=source.celltype_L3, level="L3")
+        else:
+            source = read_tsv(root / "metadata/subtype_catalog.tsv").rename(columns={"cells": "expected_cells"})
+            qc = read_tsv(root / "reports/subtype_qc.tsv").rename(columns={"n_cells": "observed_cells"})
+            if args.aging_tissue:
+                source = source[source.source_tissue.isin(args.aging_tissue)]
+            if args.aging_level == "subtype":
+                key, label, level = source.subtype_uid, source.Subcluster_id, "subtype"
             else:
-                label = item.Subcluster_id
-                key = item.subtype_uid
-            rows.append((f"aging/{key}", "aging", item.source_tissue, label, args.aging_level,
-                         str(root / "processed/bpcells" / item.subtype_uid), item.cells))
-    table = pd.DataFrame(rows, columns=CONTEXT_FIELDS + ["store", "expected_cells"])
-    chosen = (
-        table.groupby(["cohort", "context_id"], as_index=False)["expected_cells"].sum()
-        .sort_values(["cohort", "expected_cells", "context_id"], ascending=[True, False, True])
-    )
-    chosen = chosen[chosen.expected_cells >= args.min_cells]
+                key = source.source_tissue + "/" + source.Main_cell_type
+                label, level = source.Main_cell_type, "main"
+            source = source.assign(context_id="aging/" + key, tissue=source.source_tissue,
+                                   label=label, level=level)
+        # Include every annotated group in the audit, even when no ATAC store was built.
+        qc = qc.loc[qc.verified.astype(str).str.lower().eq("true"),
+                    ["subtype_uid", "expected_cells", "observed_cells"]]
+        stores = source.merge(qc, how="left", on="subtype_uid", validate="one_to_one",
+                              suffixes=("", "_qc"))
+        measured = stores.observed_cells.notna()
+        if (stores.loc[measured, "expected_cells"] != stores.loc[measured, "expected_cells_qc"]).any():
+            raise ValueError(f"{cohort} QC and annotation cell counts disagree")
+        stores["store"] = [str(root / "bpcells" / uid) for uid in stores.subtype_uid]
+        for path in stores.loc[measured, "store"]:
+            if not Path(path).is_dir():
+                raise FileNotFoundError(f"Verified {cohort} store is missing: {path}")
+        stores["cohort"] = cohort
+        stores["observed_cells"] = stores.observed_cells.fillna(0).astype("int64")
+        if ((stores.observed_cells < 0) | (stores.observed_cells > stores.expected_cells)).any():
+            raise ValueError(f"Invalid observed cell counts in {cohort} QC")
+        tables.append(stores[CONTEXT_FIELDS + ["store", "expected_cells", "observed_cells"]])
+    if not tables:
+        raise ValueError("Provide at least one ATAC data root")
+    table = pd.concat(tables, ignore_index=True)
+    above_cutoff = table.observed_cells >= args.min_cells
+    coverage = (table.assign(available=table.observed_cells.gt(0), above_cutoff=above_cutoff,
+                             cells_above_cutoff=table.observed_cells.where(above_cutoff, 0))
+                .groupby(CONTEXT_FIELDS, as_index=False)
+                .agg(annotated_stores=("store", "size"), available_stores=("available", "sum"),
+                     stores_passing_alone=("above_cutoff", "sum"),
+                     cells_in_stores_passing_alone=("cells_above_cutoff", "sum"),
+                     expected_cells=("expected_cells", "sum"), observed_cells=("observed_cells", "sum"))
+                .sort_values(["cohort", "observed_cells", "context_id"], ascending=[True, False, True]))
+    eligible = coverage[coverage.observed_cells >= args.min_cells]
     if args.max_contexts_per_cohort:
-        chosen = chosen.groupby("cohort", sort=False).head(args.max_contexts_per_cohort)
-    table = table[table.context_id.isin(chosen.context_id)].sort_values(["context_id", "store"])
-    requested = {name for name in ("development", "aging") if getattr(args, f"{name}_root")}
-    if set(table.cohort) != requested or not requested:
-        raise ValueError("Provide a data root for each desired cohort and check the context filters")
+        eligible = eligible.groupby("cohort", sort=False).head(args.max_contexts_per_cohort)
+    coverage["included"] = coverage.context_id.isin(eligible.context_id)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    write_tsv(table, args.output)
-    print(table.groupby("cohort").context_id.nunique().to_string())
+    write_tsv(coverage, args.output.with_suffix(".coverage.tsv"))
+    if set(eligible.cohort) != {name for name in ("development", "aging") if getattr(args, f"{name}_root")}:
+        raise ValueError("No eligible contexts for a requested cohort. Check the coverage report and filters.")
+    selected = table[table.context_id.isin(eligible.context_id) & table.observed_cells.gt(0)]
+    write_tsv(selected.sort_values(["context_id", "store"]), args.output)
+    print(eligible.groupby("cohort").agg(contexts=("context_id", "size"),
+                                         observed_cells=("observed_cells", "sum")).to_string())
 
 
 def read_genes(path, sizes):

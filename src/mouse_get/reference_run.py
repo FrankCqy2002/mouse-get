@@ -11,18 +11,69 @@ import zarr
 from .reference import ORDER_SHA256, UNION_SUMMARY
 
 
-def get_dataset(args, keys, split):
+UPSTREAM_REVISION = "fb05735325350d83c104b5020e50b8ae8ebf13cb"
+ATLAS_ARGS = json.loads((Path(__file__).with_name("resources") / "human-get-region-args.json").read_text())
+
+
+def reference_config(args, keys):
+    from get_model.config.config import load_config
+    from omegaconf import open_dict
+
+    pretrain = args.stage == "pretrain"
+    cfg = load_config("pretrain_tutorial" if pretrain else "finetune_tutorial_pbmc")
+    record = ATLAS_ARGS["finetune_quantitative" if args.quantitative and not pretrain else args.stage]
+    human = record["args"]
+    cfg.dataset.num_region_per_sample = human["num_region_per_sample"]
+    cfg.dataset.quantitative_atac = args.quantitative or not human["use_natac"]
+    if pretrain:
+        cfg.dataset.mask_ratio = human["mask_ratio"]
+    cfg.model.cfg.encoder.drop_path_rate = human["drop_path"]
+    if args.seed is None:
+        args.seed = human["seed"]
+    if args.batch_size is not None:
+        cfg.machine.batch_size = args.batch_size
+    global_batch = human["batch_size"] * human["world_size"] * human.get("update_freq", 1)
+    if global_batch % cfg.machine.batch_size:
+        raise ValueError(f"Choose a microbatch that divides the archived global batch of {global_batch}")
+    cfg.training.accumulate_grad_batches = global_batch // cfg.machine.batch_size
+    stop_epoch = record["saved_epoch"] + 1 if pretrain else human["epochs"]
+    cfg.training.epochs = stop_epoch if args.epochs is None else args.epochs
+    if not 1 <= cfg.training.epochs <= human["epochs"]:
+        raise ValueError(f"Stop epoch must be between 1 and the archived schedule length of {human['epochs']}")
+    cfg.training.warmup_epochs = human["warmup_epochs"]
+    cfg.training.clip_grad = human["clip_grad"]
+    for name in ("opt", "opt_eps", "opt_betas", "lr", "min_lr", "weight_decay"):
+        cfg.optimizer[name] = human[name]
+    if args.fp16:
+        cfg.training.use_fp16 = True
+
+    cfg.stage, cfg.assembly = "fit", "mm10"
+    cfg.dataset.zarr_path = str(args.store / "regions.zarr")
+    cfg.dataset.celltypes = ",".join(keys)
+    # Generate the upstream candidates once per split with the same RNG seed,
+    # then retain only whole windows on the mouse chromosomes assigned to it.
+    cfg.dataset.leave_out_chromosomes, cfg.dataset.leave_out_celltypes = None, None
+    cfg.finetune.checkpoint = cfg.finetune.resume_ckpt = cfg.finetune.lora_checkpoint = None
+    cfg.finetune.use_lora = False
+    cfg.finetune.additional_checkpoints, cfg.finetune.patterns_to_freeze = [], []
+    cfg.run.project_name, cfg.run.run_name, cfg.run.use_wandb = "mouse-get", args.name, False
+    cfg.machine.output_dir = str(args.output.resolve())
+    cfg.log_image, cfg.eval_tss = False, not pretrain
+    with open_dict(cfg.training):
+        cfg.training.checkpoint_monitor = "val_loss"
+        cfg.training.schedule_epochs = human["epochs"]
+        cfg.training.layer_decay = human.get("layer_decay", 1.0)
+        cfg.training.warmup_steps = human["warmup_steps"]
+    return cfg
+
+
+def get_dataset(args, cfg, split):
     from get_model.dataset.zarr_dataset import RegionMotifDataset
 
-    # Upstream jitters window starts during construction. Reuse the same windows per seed.
     state = np.random.get_state()
     np.random.seed(args.seed)
     try:
-        ds = RegionMotifDataset(
-            zarr_path=str(args.store / "regions.zarr"), celltypes=",".join(keys),
-            num_region_per_sample=200, sampling_step=100, drop_zero_atpm=True,
-            quantitative_atac=args.quantitative, mask_ratio=0.5 if args.stage == "pretrain" else 0,
-        )
+        ds = RegionMotifDataset(**cfg.dataset, is_train=split == "train")
     finally:
         np.random.set_state(state)
     allowed = {}
@@ -31,30 +82,22 @@ def get_dataset(args, keys, split):
         training = (chrom != args.val_chrom) & (chrom != args.test_chrom)
         held_out = args.test_chrom if split == "test" else args.val_chrom
         allowed[key] = (chrom, training if split == "train" else chrom == held_out)
-        if args.scaling == "train" and not np.any(training):
-            raise ValueError(f"No training peaks for normalization in {key}")
-        scale = (rm.data[training] if args.scaling == "train" else rm.data).max(axis=0)
-        # A cluster absent from the fitting set contributes zero in every split.
-        rm._normalized_data = np.divide(rm.data, scale, out=np.zeros_like(rm.data), where=scale > 0)
-        np.minimum(rm._normalized_data, 1, out=rm._normalized_data)
+        if len(chrom):
+            # GET's division is undefined only for a motif absent from a whole context.
+            absent = rm.data.max(axis=0) == 0
+            if absent.any():
+                with np.errstate(invalid="ignore"):
+                    rm.normalized_data[:, absent] = 0
         if args.stage == "finetune" and not hasattr(rm, "expression_positive"):
             raise ValueError(f"Missing observed expression in {key}")
-    candidates = ds.sample_indices
-    if args.sampling == "paper":
-        stride = 200 if args.stage == "pretrain" else 100
-        candidates = []
-        for key, (chrom, _) in allowed.items():
-            boundaries = np.r_[0, np.flatnonzero(chrom[1:] != chrom[:-1]) + 1, len(chrom)]
-            for left, right in zip(boundaries[:-1], boundaries[1:]):
-                candidates.extend((key, start, start + 200) for start in range(left, right - 199, stride))
     keep = []
-    for key, start, stop in candidates:
+    for key, start, stop in ds.sample_indices:
         chrom, eligible = allowed[key]
         if eligible[start] and chrom[start] == chrom[stop - 1]:
             keep.append((key, start, stop))
     ds.sample_indices = keep
     if args.stage == "finetune" and split == "val":
-        batches_end = len(keep) - len(keep) % args.batch_size
+        batches_end = len(keep) - len(keep) % cfg.machine.batch_size
         usable = False
         for context, start, stop in keep[:batches_end]:
             rm = ds.region_motifs[context]
@@ -64,8 +107,8 @@ def get_dataset(args, keys, split):
                 break
         if not usable:
             raise ValueError("No expressed validation TSS in a complete batch for checkpoint selection")
-    if not keep or (split != "test" and len(keep) < args.batch_size):
-        raise ValueError(f"{split} has {len(keep)} eligible windows for batch size {args.batch_size}")
+    if not keep or (split != "test" and len(keep) < cfg.machine.batch_size):
+        raise ValueError(f"{split} has {len(keep)} eligible windows for batch size {cfg.machine.batch_size}")
     return ds
 
 
@@ -77,64 +120,86 @@ def inspect(ds, stage):
     for i in first.values():
         item = ds[i]
         x = item["region_motif"]
-        if x.shape != (200, 283) or not np.isfinite(x).all():
-            raise ValueError("Expected a finite 200 × 283 GET input")
+        if x.shape != (ds.num_region_per_sample, 283) or not np.isfinite(x).all():
+            raise ValueError("Invalid GET motif and accessibility input")
         y = item["exp_label"]
-        if y.shape != (200, 2) or not np.isfinite(y).all():
+        if y.shape != (ds.num_region_per_sample, 2) or not np.isfinite(y).all():
             raise ValueError("Expected finite strand labels")
         if stage == "finetune" and item["mask"].shape != y.shape:
             raise ValueError("TSS flags must align to both strand labels")
     return counts
 
 
-def run_model(args, keys, provenance):
+def experiment_spec(args, cfg, keys, provenance):
+    from omegaconf import OmegaConf
+
+    dataset = cfg.dataset
+    record = ATLAS_ARGS["finetune_quantitative" if args.stage == "finetune" and args.quantitative else args.stage]
+    return dict(assembly=cfg.assembly, stage=args.stage, upstream_revision=UPSTREAM_REVISION,
+                atlas_metadata_sha256=record["metadata_sha256"], drop_path=cfg.model.cfg.encoder.drop_path_rate,
+                model=cfg.model._target_, order=ORDER_SHA256, contexts=keys,
+                peak_union=provenance.get("atlas_union_sha256"), cohort_input=provenance,
+                quantitative=dataset.quantitative_atac, num_region_per_sample=dataset.num_region_per_sample,
+                sampling_step=dataset.sampling_step, mask_ratio=dataset.mask_ratio, seed=args.seed,
+                val_chrom=args.val_chrom, test_chrom=args.test_chrom, batch_size=cfg.machine.batch_size,
+                num_workers=cfg.machine.num_workers, num_devices=cfg.machine.num_devices,
+                optimizer=OmegaConf.to_container(cfg.optimizer, resolve=True),
+                training=OmegaConf.to_container(cfg.training, resolve=True))
+
+
+def atlas_optimizer(model, cfg, n_windows):
+    """Use GET's optimizer and cosine scheduler on single-GPU optimizer updates."""
+    from get_model.optim import create_optimizer, LayerDecayValueAssigner
+    from get_model.utils import cosine_scheduler
+    from torch.optim.lr_scheduler import LambdaLR
+
+    depth = cfg.model.cfg.encoder.num_layers
+    decay = cfg.training.layer_decay
+    layers = LayerDecayValueAssigner([decay ** (depth + 1 - i) for i in range(depth + 2)])
+    optimizer = create_optimizer(cfg.optimizer, model, skip_list=model.no_weight_decay(),
+                                 get_num_layer=layers.get_layer_id if decay != 1 else None,
+                                 get_layer_scale=layers.get_scale if decay != 1 else None)
+    # The released dataloader drops the last incomplete microbatch. Lightning
+    # also updates on the final accumulation group when the epoch ends early.
+    microbatches = n_windows // cfg.machine.batch_size
+    accumulate = cfg.training.accumulate_grad_batches
+    updates = (microbatches + accumulate - 1) // accumulate
+    if updates == 0:
+        raise ValueError("The training set must contain at least one full microbatch")
+    schedule = cosine_scheduler(cfg.optimizer.lr, cfg.optimizer.min_lr, cfg.training.schedule_epochs,
+                                updates, warmup_epochs=cfg.training.warmup_epochs,
+                                warmup_steps=cfg.training.warmup_steps)
+    # Historical GET applies the parameter group's lr_scale to each step.
+    for group in optimizer.param_groups:
+        group["lr"] *= group["lr_scale"]
+    scheduler = LambdaLR(optimizer, lambda step: schedule[min(step, len(schedule) - 1)] / cfg.optimizer.lr)
+    return [optimizer], [{"scheduler": scheduler, "interval": "step", "frequency": 1}]
+
+
+def run_model(args, cfg, spec):
     import lightning as L
     import torch
-    from get_model.config.config import load_config
     from get_model.run import run_shared
     from get_model.run_region import RegionLitModel, RegionZarrDataModule
-    from omegaconf import open_dict
 
     if args.fit and not torch.cuda.is_available():
         raise ValueError("The reference submission profile requires a CUDA runtime")
     L.seed_everything(args.seed, workers=True)
     pretrain = args.stage == "pretrain"
-    cfg = load_config("pretrain_tutorial" if pretrain else "finetune_tutorial_pbmc")
-    cfg.stage, cfg.assembly = "fit", "mm10"
-    cfg.dataset.zarr_path = str(args.store / "regions.zarr")
-    cfg.dataset.celltypes = ",".join(keys)
-    cfg.dataset.quantitative_atac = args.quantitative
-    cfg.dataset.num_region_per_sample, cfg.dataset.sampling_step = 200, 100
-    cfg.dataset.mask_ratio = .5 if pretrain else 0
-    cfg.dataset.leave_out_chromosomes, cfg.dataset.leave_out_celltypes = None, None
-    cfg.model.cfg.num_regions = 200
-    cfg.finetune.checkpoint = cfg.finetune.resume_ckpt = cfg.finetune.lora_checkpoint = None
-    cfg.finetune.use_lora = False
-    cfg.finetune.additional_checkpoints, cfg.finetune.patterns_to_freeze = [], []
-    cfg.run.project_name, cfg.run.run_name, cfg.run.use_wandb = "mouse-get", args.name, False
-    cfg.machine.output_dir, cfg.machine.num_devices = str(args.output.resolve()), 1
-    cfg.machine.batch_size, cfg.machine.num_workers = args.batch_size, 1
-    cfg.training.epochs = args.epochs or (800 if pretrain else 100)
-    cfg.training.warmup_epochs, cfg.training.val_check_interval = 1, 1.0
-    cfg.training.use_fp16, cfg.training.accumulate_grad_batches = args.fp16, 1
-    cfg.optimizer.lr, cfg.optimizer.min_lr, cfg.optimizer.weight_decay = 1e-3, 1e-6, .05
-    cfg.log_image, cfg.eval_tss = False, not pretrain
-    with open_dict(cfg.training):
-        cfg.training.checkpoint_monitor = "val_loss"
-    spec = dict(assembly="mm10", stage=args.stage, order=ORDER_SHA256, contexts=keys,
-                peak_union=provenance.get("atlas_union_sha256"),
-                cohort_input=provenance, quantitative=args.quantitative, scaling=args.scaling,
-                val_chrom=args.val_chrom, test_chrom=args.test_chrom, sampling=args.sampling, seed=args.seed,
-                batch_size=args.batch_size, fp16=args.fp16, epochs=cfg.training.epochs)
+    shared_settings = ("assembly", "order", "peak_union", "upstream_revision", "quantitative",
+                       "num_region_per_sample", "sampling_step", "val_chrom", "test_chrom")
 
     class MouseModel(RegionLitModel):
+        def configure_optimizers(self):
+            return atlas_optimizer(self.model, self.cfg, len(self.dm.dataset_train))
+
         def on_save_checkpoint(self, checkpoint):
             super().on_save_checkpoint(checkpoint)
             checkpoint["mouse_get_spec"] = spec
 
     class MouseData(RegionZarrDataModule):
         def build_training_dataset(self, is_train=True):
-            ds = get_dataset(args, keys, "train" if is_train else "val")
+            ds = get_dataset(args, cfg, "train" if is_train else "val")
             inspect(ds, args.stage)
             return ds
 
@@ -143,21 +208,18 @@ def run_model(args, keys, provenance):
         from .reference_eval import evaluate
         ckpt = torch.load(args.evaluate_checkpoint, weights_only=False, map_location="cpu")
         previous = ckpt.get("mouse_get_spec", {})
-        fields = ("assembly", "stage", "order", "peak_union", "quantitative", "scaling", "sampling", "val_chrom", "test_chrom")
+        fields = shared_settings + ("stage", "mask_ratio", "cohort_input", "seed")
         if any(previous.get(field) != spec[field] for field in fields):
             raise ValueError("Held-out evaluation settings differ from the mouse checkpoint")
         model.load_state_dict(ckpt["state_dict"], strict=True)
         del ckpt
-        ds = get_dataset(args, keys, "test")
-        return evaluate(model.model, ds, args)
+        ds = get_dataset(args, cfg, "test")
+        return evaluate(model.model, ds, args, cfg.machine.batch_size)
     if not pretrain and args.mouse_checkpoint:
         # Lightning checkpoints may include Python config objects. Use trusted, local runs.
         ckpt = torch.load(args.mouse_checkpoint, weights_only=False, map_location="cpu")
         previous = ckpt.get("mouse_get_spec", {})
-        required = dict(assembly="mm10", stage="pretrain", order=ORDER_SHA256, peak_union=spec["peak_union"],
-                        quantitative=args.quantitative, val_chrom=args.val_chrom,
-                        test_chrom=args.test_chrom, scaling=args.scaling, sampling=args.sampling)
-        if any(previous.get(k) != v for k, v in required.items()):
+        if previous.get("stage") != "pretrain" or any(previous.get(k) != spec[k] for k in shared_settings):
             raise ValueError("Expected a mouse pretraining checkpoint with matching feature and split settings")
         shared = {k: ckpt["state_dict"]["model." + k] for k in model.model.state_dict()
                   if k == "cls_token" or k.startswith(("region_embed.", "encoder."))}
@@ -174,7 +236,7 @@ def run_model(args, keys, provenance):
     if args.fit:
         return run_shared(cfg, model, dm)
     ds = dm.build_training_dataset(is_train=True)
-    batch = torch.utils.data.default_collate([ds[i] for i in range(args.batch_size)])
+    batch = torch.utils.data.default_collate([ds[i] for i in range(cfg.machine.batch_size)])
     model.eval()
     with torch.inference_mode():
         predicted = model.model(**model.model.get_input(batch))
@@ -195,31 +257,27 @@ def main():
     p.add_argument("--contexts", help="Comma-separated Zarr keys, default all")
     p.add_argument("--val-chrom", default="chr10")
     p.add_argument("--test-chrom", default="chr11", help="Reserved in both stages")
-    p.add_argument("--scaling", choices=["context", "train"], default="context",
-                   help="Use all accessible peaks like GET, or estimate maxima on training chromosomes")
-    p.add_argument("--sampling", choices=["tutorial", "paper"], default="tutorial",
-                   help="GET jittered windows or the paper's deterministic stage-specific strides")
     mode = p.add_mutually_exclusive_group()
     mode.add_argument("--evaluate-checkpoint", type=Path, help="Score the reserved test chromosome")
     mode.add_argument("--forward", action="store_true", help="Also run a CPU inference-only model and target check")
-    p.add_argument("--seed", type=int, default=42)
-    p.add_argument("--batch-size", type=int, default=2)
+    p.add_argument("--seed", type=int, help="Override the seed from the archived GET run")
+    p.add_argument("--batch-size", type=int, help="Override the upstream machine batch size")
     p.add_argument("--quantitative", action="store_true")
     p.add_argument("--fp16", action="store_true")
     mode.add_argument("--fit", action="store_true", help="Start training (default only checks the dataset)")
-    p.add_argument("--epochs", type=int)
+    p.add_argument("--epochs", type=int, help="Stop after this many epochs of the archived schedule")
     p.add_argument("--mouse-checkpoint", type=Path)
     p.add_argument("--resume", type=Path, help="Resume the same tagged mouse run from a Lightning checkpoint")
     p.add_argument("--output", type=Path, default=Path("runs"))
     p.add_argument("--name", default="reference")
     a = p.parse_args()
-    if a.val_chrom == a.test_chrom or a.batch_size < 2 or (a.epochs is not None and a.epochs < 2):
-        p.error("Use distinct held-out chromosomes, batch size >=2 and epochs >=2")
+    if a.val_chrom == a.test_chrom or (a.batch_size is not None and a.batch_size < 2):
+        p.error("Use distinct held-out chromosomes and a batch size of at least two")
     if a.resume and not a.fit:
         p.error("Use --resume only to continue a fit")
     if a.stage == "pretrain" and a.mouse_checkpoint:
         p.error("Pretraining starts from random initialization")
-    if a.fit and a.stage == "finetune" and not a.mouse_checkpoint:
+    if a.fit and a.stage == "finetune" and not (a.mouse_checkpoint or a.resume):
         p.error("Supply --mouse-checkpoint for expression fine-tuning")
     if a.fit and not a.resume and (a.output / "mouse-get" / a.name / "checkpoints").exists():
         p.error("Choose a new run name or resume the matching mouse checkpoint")
@@ -241,11 +299,14 @@ def main():
     if a.fit and {"development", "aging"} <= cohorts:
         if provenance.get("atlas_union_sha256") != json.loads(UNION_SUMMARY.read_text())["joint_bed_sha256"]:
             p.error("Re-export the mixed-cohort store from the development–aging union before training")
+    cfg = reference_config(a, keys)
+    spec = experiment_spec(a, cfg, keys, provenance)
+    print(json.dumps(spec, sort_keys=True), flush=True)
     if a.fit or a.forward or a.evaluate_checkpoint:
-        run_model(a, keys, provenance)
+        run_model(a, cfg, spec)
     else:
         for split in ["train", "val"]:
-            ds = get_dataset(a, keys, split)
+            ds = get_dataset(a, cfg, split)
             print(split, dict(inspect(ds, a.stage)))
             del ds
 

@@ -1,0 +1,537 @@
+tissue	label	annotated_stores	available_stores	expected_cells	observed_cells	included	stores_passing_alone	cells_in_stores_passing_alone
+BAT	Adipocytes	1	0	5536	0	False	0	0
+BAT	Adipose stem and progenitor cells	7	7	6971	6870	True	3	6054
+BAT	Basal epithelial cells	1	0	112	0	False	0	0
+BAT	Brown adipocytes	7	7	85726	85263	True	7	85263
+BAT	Lymphoid cells_B cells	3	3	817	813	True	1	634
+BAT	Lymphoid cells_NK cells	1	0	274	0	False	0	0
+BAT	Lymphoid cells_Plasma cells	1	0	111	0	False	0	0
+BAT	Lymphoid cells_T cells	7	7	1068	1057	True	0	0
+BAT	Muscle satellite cells	1	0	34	0	False	0	0
+BAT	Myeloid cells_Basophils	1	0	3	0	False	0	0
+BAT	Myeloid cells_Dendritic cells	5	5	1142	1082	True	0	0
+BAT	Myeloid cells_Eosinophils	1	0	274	0	False	0	0
+BAT	Myeloid cells_Macrophages	6	6	4197	4128	True	3	3479
+BAT	Myeloid cells_Monocytes	2	2	125	124	False	0	0
+BAT	Myeloid cells_Neutrophils	1	0	99	0	False	0	0
+BAT	Neural cells	4	4	799	717	True	0	0
+BAT	Pericytes	1	0	6507	0	False	0	0
+BAT	Skeletal muscle cells	3	3	626	617	True	0	0
+BAT	Smooth muscle cells	2	2	473	462	False	0	0
+BAT	Vascular endothelial cells	4	4	17300	16931	True	3	16686
+BoneMarrow	Adipocytes	1	0	47	0	False	0	0
+BoneMarrow	Erythroid cells_Mature erythroblasts	2	2	17044	17033	True	1	16749
+BoneMarrow	Erythroid cells_Proerythroblasts	4	4	65890	65351	True	4	65351
+BoneMarrow	Erythroid cells_Progenitors	3	3	2851	2818	True	3	2818
+BoneMarrow	Fibroblasts	6	6	8615	8368	True	4	7584
+BoneMarrow	Hematopoietic stem and progenitor cells	6	6	8899	8803	True	6	8803
+BoneMarrow	Lymphoid cells_B cells immature B	3	3	37129	36773	True	3	36773
+BoneMarrow	Lymphoid cells_B cells preB	4	4	19843	19539	True	3	19318
+BoneMarrow	Lymphoid cells_B cells proB	4	4	5347	5241	True	3	4804
+BoneMarrow	Lymphoid cells_ILC2	1	0	844	0	False	0	0
+BoneMarrow	Lymphoid cells_NK cells	3	3	4443	4389	True	3	4389
+BoneMarrow	Lymphoid cells_Plasma cells	6	6	3175	3140	True	2	1886
+BoneMarrow	Lymphoid cells_T cells	9	9	14757	14603	True	6	13771
+BoneMarrow	Myeloid cells_Basophils	2	2	3793	3783	True	2	3783
+BoneMarrow	Myeloid cells_Dendritic cells	7	7	15372	15127	True	6	15044
+BoneMarrow	Myeloid cells_Eosinophils	3	3	2066	2057	True	2	1551
+BoneMarrow	Myeloid cells_Granulocyte progenitors	1	0	11029	0	False	0	0
+BoneMarrow	Myeloid cells_Granulocytes	3	3	119775	119660	True	3	119660
+BoneMarrow	Myeloid cells_Macrophages	7	7	14505	14239	True	5	13780
+BoneMarrow	Myeloid cells_Monocytes	1	0	4221	0	False	0	0
+BoneMarrow	Myeloid cells_Promonocytes	5	5	50024	49567	True	5	49567
+BoneMarrow	Vascular endothelial cells	3	3	4583	4547	True	1	4035
+Cecum	Adipocytes	1	0	166	0	False	0	0
+Cecum	Cecal epithelial cells	4	4	154928	152572	True	4	152572
+Cecum	Enteric glia	2	2	506	494	False	0	0
+Cecum	Enteric neurons	1	0	111	0	False	0	0
+Cecum	Enteroendocrine cells	5	5	841	835	True	0	0
+Cecum	Fibroblasts	6	6	9004	8831	True	5	8414
+Cecum	Goblet cells	3	3	8925	8726	True	3	8726
+Cecum	Interstitial cells of Cajal	1	0	623	0	False	0	0
+Cecum	Lymphatic endothelial cells	1	0	1083	0	False	0	0
+Cecum	Lymphoid cells_B cells	4	4	16366	15977	True	4	15977
+Cecum	Lymphoid cells_ILC2	1	0	348	0	False	0	0
+Cecum	Lymphoid cells_ILC3	1	0	1331	0	False	0	0
+Cecum	Lymphoid cells_NK cells	2	2	517	511	False	0	0
+Cecum	Lymphoid cells_Plasma cells	2	2	2992	2918	True	1	2565
+Cecum	Lymphoid cells_T cells	9	9	7593	7435	True	5	5533
+Cecum	Mesothelial cells	1	0	234	0	False	0	0
+Cecum	Myeloid cells_Dendritic cells	5	5	2070	2025	True	1	862
+Cecum	Myeloid cells_Eosinophils	1	0	735	0	False	0	0
+Cecum	Myeloid cells_Macrophages	6	6	11721	11473	True	4	10611
+Cecum	Myeloid cells_Mast cells	1	0	37	0	False	0	0
+Cecum	Myeloid cells_Monocytes	3	3	932	922	True	0	0
+Cecum	Myeloid cells_Neutrophils	2	2	101	101	False	0	0
+Cecum	Pericytes	4	4	627	619	True	0	0
+Cecum	Smooth muscle cells	6	6	8367	8220	True	5	7641
+Cecum	Vascular endothelial cells	3	3	1682	1652	True	1	938
+Colon	Adipocytes	1	0	547	0	False	0	0
+Colon	Colonic epithelial cells	19	19	200771	185386	True	19	185386
+Colon	Enteric glia	2	2	2328	2185	True	2	2185
+Colon	Enteric neurons	5	5	918	841	True	0	0
+Colon	Enteroendocrine cells	9	9	4567	3689	True	2	1265
+Colon	Fibroblasts	10	10	28077	26093	True	10	26093
+Colon	Follicular dendritic cells	2	2	767	733	True	0	0
+Colon	Goblet cells	8	8	121589	113526	True	8	113526
+Colon	Interstitial cells of Cajal	2	2	2615	2484	True	2	2484
+Colon	Lymphatic endothelial cells	1	0	3003	0	False	0	0
+Colon	Lymphoid cells_B cells	4	4	12838	12287	True	3	12124
+Colon	Lymphoid cells_ILC1	1	0	334	0	False	0	0
+Colon	Lymphoid cells_ILC2	3	3	1097	1008	True	1	706
+Colon	Lymphoid cells_ILC3	1	0	1983	0	False	0	0
+Colon	Lymphoid cells_NK cells	1	0	483	0	False	0	0
+Colon	Lymphoid cells_Plasma cells	3	3	8108	6786	True	2	6482
+Colon	Lymphoid cells_T cells	9	9	7757	7355	True	6	6157
+Colon	Mesothelial cells	1	0	351	0	False	0	0
+Colon	Myeloid cells_Dendritic cells	5	5	3155	2865	True	2	1930
+Colon	Myeloid cells_Eosinophils	1	0	630	0	False	0	0
+Colon	Myeloid cells_Macrophages	5	5	24709	23762	True	5	23762
+Colon	Myeloid cells_Mast cells	1	0	18	0	False	0	0
+Colon	Myeloid cells_Monocytes	3	3	845	686	True	0	0
+Colon	Myeloid cells_Neutrophils	1	0	81	0	False	0	0
+Colon	Pericytes	5	5	1754	1654	True	0	0
+Colon	Smooth muscle cells	9	9	14782	14256	True	8	13675
+Colon	Tuft cells	2	2	617	423	False	0	0
+Colon	Vascular endothelial cells	3	3	7702	7391	True	3	7391
+Esophagus	Adipocytes	2	2	646	646	True	0	0
+Esophagus	Enteric glia	3	3	756	756	True	0	0
+Esophagus	Esophageal epithelial cells	5	5	14476	14469	True	5	14469
+Esophagus	Fibroblasts	9	9	5217	5217	True	3	3607
+Esophagus	Gland mucous secreting cells	3	3	480	480	False	0	0
+Esophagus	Hepatocytes	1	0	86	0	False	0	0
+Esophagus	Lymphatic endothelial cells	1	0	569	0	False	0	0
+Esophagus	Lymphoid cells_B cells	2	2	1353	1352	True	1	887
+Esophagus	Lymphoid cells_ILC2	1	0	118	0	False	0	0
+Esophagus	Lymphoid cells_NK cells	1	0	52	0	False	0	0
+Esophagus	Lymphoid cells_Plasma cells	1	0	213	0	False	0	0
+Esophagus	Lymphoid cells_T cells	4	4	402	402	False	0	0
+Esophagus	Mesothelial cells	1	0	658	0	False	0	0
+Esophagus	Myeloid cells_Macrophages	5	5	2772	2772	True	1	1629
+Esophagus	Pericytes	3	3	602	602	True	0	0
+Esophagus	Satellite cells	1	0	616	0	False	0	0
+Esophagus	Skeletal muscle cells	6	6	9683	9680	True	2	8531
+Esophagus	Smooth muscle cells	3	3	2162	2162	True	1	1701
+Esophagus	Vascular endothelial cells	4	4	1248	1248	True	0	0
+Eye	Adipocytes	1	0	342	0	False	0	0
+Eye	Amacrine cells	34	34	56851	55951	True	28	53196
+Eye	Ciliary body cells	3	3	13350	13183	True	2	12935
+Eye	Ciliary body epithelial cells	2	2	1242	1222	True	1	678
+Eye	Cone bipolar cells	13	13	49637	48708	True	13	48708
+Eye	Cone photoreceptor cells	4	4	33412	32874	True	4	32874
+Eye	Corneal epithelial cells	3	3	4568	4484	True	3	4484
+Eye	Dilator muscle cells	2	2	8505	8430	True	1	8094
+Eye	Fibroblasts	12	12	26347	26052	True	9	24898
+Eye	GABAergic amacrine cells_Chat	2	2	6775	6655	True	2	6655
+Eye	Glycinergic amacrine cells	1	0	12434	0	False	0	0
+Eye	Glycinergic amacrine cells_Prdm13	12	12	35653	35007	True	12	35007
+Eye	Iris pigment epithelial cells	2	2	2081	2055	True	1	1574
+Eye	Lens epithelial cells	1	0	470	0	False	0	0
+Eye	Lens fiber cells	3	3	2708	2668	True	1	2062
+Eye	Lymphatic endothelial cells	2	2	687	676	True	0	0
+Eye	Lymphoid cells_B cells	1	0	346	0	False	0	0
+Eye	Lymphoid cells_ILC3	1	0	106	0	False	0	0
+Eye	Lymphoid cells_NK cells	1	0	121	0	False	0	0
+Eye	Lymphoid cells_T cells	2	2	558	550	False	0	0
+Eye	Melanocytes	2	2	8663	8567	True	2	8567
+Eye	Muller glia cells	3	3	30185	29741	True	1	28959
+Eye	Myeloid cells_Basophils	1	0	3	0	False	0	0
+Eye	Myeloid cells_Dendritic cells	3	3	198	195	False	0	0
+Eye	Myeloid cells_Macrophages	4	4	4867	4793	True	2	4261
+Eye	Myeloid cells_Microglia	2	2	1055	1040	True	1	952
+Eye	Myeloid cells_Monocytes	1	0	308	0	False	0	0
+Eye	Myeloid cells_Neutrophils	1	0	36	0	False	0	0
+Eye	Pericytes	4	4	1789	1766	True	1	958
+Eye	Retinal ganglion cells	18	18	18207	18061	True	12	15467
+Eye	Retinal horizontal cells	1	0	5327	0	False	0	0
+Eye	Retinal pigment epithelial cells	1	0	10149	0	False	0	0
+Eye	Rod bipolar cells	1	0	17813	0	False	0	0
+Eye	Rod photoreceptor cells	3	3	236491	232013	True	3	232013
+Eye	Schwann cells_myelinating	1	0	556	0	False	0	0
+Eye	Schwann cells_nonmyelinating	2	2	861	847	True	1	776
+Eye	Sphincter muscle cells	3	3	2543	2516	True	2	1939
+Eye	Vascular endothelial cells	6	6	7662	7564	True	3	6542
+Heart	Adipocytes	1	0	202	0	False	0	0
+Heart	Atrial cardiomyocytes	3	3	1904	1886	True	1	1094
+Heart	Brown adipocytes	1	0	63	0	False	0	0
+Heart	Endocardial endothelial cells	3	3	1596	1567	True	1	1442
+Heart	Erythroid cells	1	0	15	0	False	0	0
+Heart	Fibroblasts	5	5	24026	23837	True	5	23837
+Heart	Lymphatic endothelial cells	1	0	808	0	False	0	0
+Heart	Lymphoid cells_B cells	5	5	2208	2192	True	1	1740
+Heart	Lymphoid cells_ILC1	1	0	50	0	False	0	0
+Heart	Lymphoid cells_ILC2	1	0	174	0	False	0	0
+Heart	Lymphoid cells_NK cells	1	0	256	0	False	0	0
+Heart	Lymphoid cells_T cells	5	5	1292	1280	True	1	625
+Heart	Melanocytes	1	0	44	0	False	0	0
+Heart	Mesothelial cells	1	0	413	0	False	0	0
+Heart	Myeloid cells_Basophils	1	0	24	0	False	0	0
+Heart	Myeloid cells_Dendritic cells	7	7	813	796	True	0	0
+Heart	Myeloid cells_Macrophages	2	2	10805	10728	True	2	10728
+Heart	Myeloid cells_Mast cells	1	0	22	0	False	0	0
+Heart	Myeloid cells_Neutrophils	1	0	330	0	False	0	0
+Heart	Pericytes	3	3	13799	13661	True	3	13661
+Heart	Schwann cells	1	0	529	0	False	0	0
+Heart	Smooth muscle cells	3	3	290	286	False	0	0
+Heart	Vascular endothelial cells	6	6	34960	34487	True	6	34487
+Heart	Ventricular cardiomyocytes	3	3	58461	58059	True	3	58059
+Intestine	Adipocytes	1	0	709	0	False	0	0
+Intestine	Enteric glia	2	2	1830	1820	True	2	1820
+Intestine	Enteric neurons	6	6	1322	1290	True	0	0
+Intestine	Enteroendocrine cells	9	9	2807	2670	True	0	0
+Intestine	Fibroblasts	10	10	23806	23595	True	10	23595
+Intestine	Follicular dendritic cells	5	5	1282	1276	True	0	0
+Intestine	Goblet cells	6	6	14916	14329	True	6	14329
+Intestine	Goblet cells_Muc5ac	2	2	630	612	True	0	0
+Intestine	Goblet cells_Muc6	5	5	4423	4349	True	1	3097
+Intestine	Interstitial cells of Cajal	1	0	756	0	False	0	0
+Intestine	Intestinal epithelial cells	23	23	242607	237551	True	22	237213
+Intestine	Lymphatic endothelial cells	3	3	3218	3181	True	1	2880
+Intestine	Lymphoid cells_B cells	5	5	45761	45283	True	4	44944
+Intestine	Lymphoid cells_ILC1	1	0	531	0	False	0	0
+Intestine	Lymphoid cells_ILC3	2	2	5331	5282	True	2	5282
+Intestine	Lymphoid cells_NK cells	1	0	201	0	False	0	0
+Intestine	Lymphoid cells_Plasma cells	5	5	25370	25002	True	4	24427
+Intestine	Lymphoid cells_T cells	15	15	35096	34736	True	15	34736
+Intestine	Mesothelial cells	2	2	1018	1004	True	1	883
+Intestine	Myeloid cells_Dendritic cells	7	7	8492	8414	True	5	7993
+Intestine	Myeloid cells_Macrophages	6	6	28703	28479	True	6	28479
+Intestine	Myeloid cells_Mast cells	4	4	6630	6523	True	3	6330
+Intestine	Myeloid cells_Monocytes	4	4	1479	1464	True	1	1010
+Intestine	Myeloid cells_Neutrophils	1	0	404	0	False	0	0
+Intestine	Pancreatic acinar cells	1	0	643	0	False	0	0
+Intestine	Paneth cells	7	7	35886	35433	True	7	35433
+Intestine	Pericytes	4	4	1513	1497	True	0	0
+Intestine	Smooth muscle cells	9	9	7701	7649	True	5	6500
+Intestine	Tuft cells	3	3	1060	1023	True	0	0
+Intestine	Vascular endothelial cells	4	4	9017	8925	True	3	8863
+Kidney	Adipocytes	1	0	147	0	False	0	0
+Kidney	Connecting tubule cells	5	5	58234	58042	True	4	57763
+Kidney	Distal convoluted tubule cells	5	5	99971	99727	True	5	99727
+Kidney	Erythroid cells	1	0	3	0	False	0	0
+Kidney	Fibroblasts	7	7	22641	22575	True	4	21724
+Kidney	Juxtaglomerular cells	2	2	1930	1926	True	1	1335
+Kidney	Lymphoid cells_B cells	5	5	1831	1824	True	1	1377
+Kidney	Lymphoid cells_ILC1	1	0	78	0	False	0	0
+Kidney	Lymphoid cells_ILC3	2	2	252	251	False	0	0
+Kidney	Lymphoid cells_NK cells	1	0	207	0	False	0	0
+Kidney	Lymphoid cells_Plasma cells	3	3	603	600	False	0	0
+Kidney	Lymphoid cells_T cells	7	7	2647	2640	True	1	1068
+Kidney	Myeloid cells_Basophils	1	0	24	0	False	0	0
+Kidney	Myeloid cells_Dendritic cells	4	4	1093	1088	True	0	0
+Kidney	Myeloid cells_Eosinophils	1	0	29	0	False	0	0
+Kidney	Myeloid cells_Macrophages	3	3	5782	5769	True	2	5582
+Kidney	Myeloid cells_Monocytes	3	3	1157	1153	True	1	875
+Kidney	Myeloid cells_Neutrophils	1	0	97	0	False	0	0
+Kidney	Parietal epithelial cells_Myrf	3	3	3738	3731	True	2	3448
+Kidney	Parietal epithelial cells_Ncam1	4	4	5074	5069	True	3	4702
+Kidney	Parietal epithelial cells_Ror2	5	5	2434	2431	True	1	1675
+Kidney	Pericytes	4	4	2459	2453	True	3	2021
+Kidney	Podocytes	3	3	6117	6102	True	2	5819
+Kidney	Principal cells	4	4	21166	21114	True	4	21114
+Kidney	Proximal tubule cells	5	5	391147	390130	True	5	390130
+Kidney	Proximal tubule cells_S3T2	9	9	121744	121548	True	9	121548
+Kidney	Short descending limb of LOH cells	2	2	6982	6966	True	2	6966
+Kidney	Thick ascending limb of LOH cells	6	6	146725	146407	True	6	146407
+Kidney	Thin ascending limb of LOH cells	1	0	2413	0	False	0	0
+Kidney	Thin descending limb of LOH cells	6	6	14155	14115	True	5	14067
+Kidney	Type A intercalated cells	3	3	19695	19635	True	3	19635
+Kidney	Type B intercalated cells	5	5	18527	18494	True	4	18304
+Kidney	Urothelial cells	4	4	1814	1748	True	1	667
+Kidney	Vascular endothelial cells	11	11	72197	71971	True	10	71792
+Liver	Adipocytes	1	0	132	0	False	0	0
+Liver	Cholangiocytes	2	2	4727	4441	True	2	4441
+Liver	Erythroid cells	1	0	1	0	False	0	0
+Liver	Hepatic stellate cells	5	5	23507	23275	True	4	23193
+Liver	Hepatocytes	9	9	218980	217196	True	6	216989
+Liver	Lymphoid cells_B cells	3	3	4936	4754	True	2	4420
+Liver	Lymphoid cells_ILC1	1	0	852	0	False	0	0
+Liver	Lymphoid cells_ILC3	1	0	227	0	False	0	0
+Liver	Lymphoid cells_NK cells	1	0	337	0	False	0	0
+Liver	Lymphoid cells_Plasma cells	2	2	224	209	False	0	0
+Liver	Lymphoid cells_T cells	8	8	5435	5300	True	3	3895
+Liver	Mesothelial cells	2	2	608	551	False	0	0
+Liver	Myeloid cells_Basophils	1	0	56	0	False	0	0
+Liver	Myeloid cells_Dendritic cells	7	7	1512	1322	True	0	0
+Liver	Myeloid cells_Eosinophils	1	0	255	0	False	0	0
+Liver	Myeloid cells_Kupffer cells	4	4	14309	14161	True	2	13814
+Liver	Myeloid cells_Macrophages	4	4	408	391	False	0	0
+Liver	Myeloid cells_Monocytes	3	3	1046	996	True	0	0
+Liver	Myeloid cells_Neutrophils	4	4	284	280	False	0	0
+Liver	Vascular endothelial cells	5	5	31030	30556	True	4	30395
+Lung	Adipocytes	1	0	728	0	False	0	0
+Lung	Airway basal cells	1	0	506	0	False	0	0
+Lung	Ciliated cells	4	4	5555	5062	True	3	4857
+Lung	Erythroid cells	1	0	12	0	False	0	0
+Lung	Fibroblasts	4	4	19033	18280	True	3	17766
+Lung	Lymphatic endothelial cells	1	0	1237	0	False	0	0
+Lung	Lymphoid cells_B cells	6	6	28002	27273	True	5	26712
+Lung	Lymphoid cells_ILC2	1	0	1683	0	False	0	0
+Lung	Lymphoid cells_NK cells	2	2	3353	3296	True	1	2759
+Lung	Lymphoid cells_Plasma cells	3	3	2407	2318	True	1	2096
+Lung	Lymphoid cells_T cells	10	10	21659	21271	True	8	20406
+Lung	Mesothelial cells	2	2	4032	3784	True	1	3474
+Lung	Myeloid cells_Alveolar macrophages	3	3	17212	12915	True	2	12676
+Lung	Myeloid cells_Basophils	1	0	359	0	False	0	0
+Lung	Myeloid cells_Dendritic cells	6	6	7991	6246	True	4	5781
+Lung	Myeloid cells_Eosinophils	1	0	524	0	False	0	0
+Lung	Myeloid cells_Interstitial macrophages	4	4	6558	6118	True	3	5855
+Lung	Myeloid cells_Monocytes	4	4	10326	10035	True	2	9939
+Lung	Myeloid cells_Neutrophils	1	0	4702	0	False	0	0
+Lung	Neuroendocrine cells	1	0	166	0	False	0	0
+Lung	Pericytes	1	0	8080	0	False	0	0
+Lung	Secretory cells	2	2	33867	33300	True	2	33300
+Lung	Skeletal muscle cells	1	0	286	0	False	0	0
+Lung	Smooth muscle cells	5	5	2521	2409	True	2	1713
+Lung	Type I alveolar epithelial cells	1	0	43570	0	False	0	0
+Lung	Type II alveolar epithelial cells	2	2	131711	130915	True	1	130434
+Lung	Vascular endothelial cells	3	3	64709	63017	True	3	63017
+Lung	Vascular endothelial cells_Aerocytes	2	2	12449	12122	True	2	12122
+Muscle	Adipocytes	2	2	4241	4196	True	2	4196
+Muscle	Erythroid cells	3	3	531	530	False	0	0
+Muscle	Fibro–adipogenic progenitors	6	6	24298	24123	True	4	23508
+Muscle	Immature myonuclei	3	3	2554	2533	True	1	1725
+Muscle	Lymphatic endothelial cells	1	0	1482	0	False	0	0
+Muscle	Lymphoid cells_B cells	7	7	1732	1716	True	1	644
+Muscle	Lymphoid cells_NK cells	1	0	199	0	False	0	0
+Muscle	Lymphoid cells_Plasma cells	2	2	187	186	False	0	0
+Muscle	Lymphoid cells_T cells	5	5	815	807	True	0	0
+Muscle	Muscle satellite cells	3	3	7478	7418	True	2	6951
+Muscle	Myeloid cells_Dendritic cells	5	5	1219	1210	True	0	0
+Muscle	Myeloid cells_Eosinophils	2	2	635	627	True	1	602
+Muscle	Myeloid cells_Macrophages	4	4	8982	8923	True	3	8548
+Muscle	Myeloid cells_Mast cells	1	0	24	0	False	0	0
+Muscle	Myeloid cells_Monocytes	3	3	1087	1066	True	0	0
+Muscle	Myeloid cells_Neutrophils	4	4	963	960	True	0	0
+Muscle	Myotendinous junction myonuclei	4	4	4504	4482	True	2	3343
+Muscle	Neuromuscular junction myonuclei	4	4	2099	2075	True	1	1461
+Muscle	Pericytes	2	2	11242	11154	True	2	11154
+Muscle	Schwann cells	3	3	1285	1275	True	1	814
+Muscle	Smooth muscle cells	5	5	1921	1897	True	0	0
+Muscle	Tendon progenitors	3	3	358	355	False	0	0
+Muscle	Tenocytes	5	5	3794	3756	True	3	3467
+Muscle	Type I myonuclei	2	2	2904	2896	True	2	2896
+Muscle	Type IIA_IIX myonuclei	8	8	38405	38161	True	8	38161
+Muscle	Type IIB myonuclei	19	19	176164	175396	True	17	174747
+Muscle	Vascular endothelial cells	5	5	9344	9267	True	4	9163
+Ovary	Adipocytes	1	0	514	0	False	0	0
+Ovary	Basal epithelial cells	5	5	1928	1854	True	1	678
+Ovary	Epithelial cells	10	10	41196	40183	True	8	39579
+Ovary	Epithelial cells_Oviductal secretory	6	6	5399	5247	True	3	3824
+Ovary	Fibroblasts	10	10	34812	33898	True	10	33898
+Ovary	Granulosa cells	5	5	26441	25914	True	4	25673
+Ovary	Luteal cells	4	4	829	808	True	0	0
+Ovary	Lymphatic endothelial cells	2	2	1441	1411	True	1	1280
+Ovary	Lymphoid cells_B cells	3	3	746	726	True	0	0
+Ovary	Lymphoid cells_ILC2	1	0	406	0	False	0	0
+Ovary	Lymphoid cells_NK cells	2	2	2534	2485	True	1	2215
+Ovary	Lymphoid cells_Plasma cells	2	2	267	258	False	0	0
+Ovary	Lymphoid cells_T cells	5	5	2151	2103	True	1	1063
+Ovary	Mesothelial cells	4	4	2524	2408	True	1	1665
+Ovary	Myeloid cells_Dendritic cells	4	4	2003	1949	True	2	1598
+Ovary	Myeloid cells_Eosinophils	1	0	1948	0	False	0	0
+Ovary	Myeloid cells_Macrophages	4	4	6863	6660	True	3	6199
+Ovary	Myeloid cells_Monocytes	4	4	1061	1034	True	0	0
+Ovary	Myeloid cells_Neutrophils	1	0	790	0	False	0	0
+Ovary	Smooth muscle cells	6	6	16121	15762	True	6	15762
+Ovary	Theca cells	4	4	10585	10304	True	3	9911
+Ovary	Vascular endothelial cells	5	5	2142	2079	True	2	1473
+Pancreas	Adipocytes	1	0	914	0	False	0	0
+Pancreas	Enteric glia	1	0	181	0	False	0	0
+Pancreas	Fibroblasts	6	6	9117	9050	True	6	9050
+Pancreas	Lymphatic endothelial cells	3	3	989	980	True	0	0
+Pancreas	Lymphoid cells_B cells	7	7	33029	32779	True	5	31881
+Pancreas	Lymphoid cells_ILC1	1	0	305	0	False	0	0
+Pancreas	Lymphoid cells_ILC3	1	0	525	0	False	0	0
+Pancreas	Lymphoid cells_NK cells	1	0	652	0	False	0	0
+Pancreas	Lymphoid cells_Plasma cells	5	5	1224	1213	True	1	894
+Pancreas	Lymphoid cells_T cells	9	9	25572	25418	True	8	25154
+Pancreas	Mesothelial cells	2	2	883	877	True	1	796
+Pancreas	Myeloid cells_Basophils	1	0	8	0	False	0	0
+Pancreas	Myeloid cells_Dendritic cells	7	7	4774	4739	True	4	3525
+Pancreas	Myeloid cells_Eosinophils	1	0	142	0	False	0	0
+Pancreas	Myeloid cells_Macrophages	4	4	5944	5901	True	2	5397
+Pancreas	Myeloid cells_Monocytes	3	3	816	806	True	0	0
+Pancreas	Myeloid cells_Neutrophils	2	2	387	379	False	0	0
+Pancreas	Pancreatic acinar cells	5	5	200040	199108	True	5	199108
+Pancreas	Pancreatic ductal cells	5	5	10298	10221	True	2	9409
+Pancreas	Pancreatic α-cells	2	2	2008	1994	True	1	1807
+Pancreas	Pancreatic β-cells	3	3	7262	7223	True	2	6701
+Pancreas	Pancreatic δ-cells	1	0	389	0	False	0	0
+Pancreas	Pericytes	5	5	1417	1406	True	1	879
+Pancreas	Vascular endothelial cells	6	6	4559	4529	True	2	3621
+Skin	Adipocytes	1	0	1187	0	False	0	0
+Skin	Bulge stem cells	3	3	4185	4159	True	2	3760
+Skin	Dermal papilla cells	6	6	2187	2170	True	1	660
+Skin	Dermal sheath cells	2	2	1278	1272	True	1	1073
+Skin	Fibroblasts	7	7	16069	15968	True	6	15559
+Skin	Hair shaft cuticle cortex cells	4	4	4271	4249	True	4	4249
+Skin	Hair shaft medulla cells	1	0	806	0	False	0	0
+Skin	Infundibulum suprabasal cells	3	3	4614	4599	True	3	4599
+Skin	Inner bulge cells Krt6a+	6	6	4017	3995	True	2	2872
+Skin	Inner root sheath cells	4	4	1495	1488	True	1	709
+Skin	Interfollicular epidermal basal cells	2	2	11326	11252	True	2	11252
+Skin	Interfollicular epidermal granular cells	4	4	861	857	True	0	0
+Skin	Interfollicular epidermal spinous cells	8	8	22380	22297	True	8	22297
+Skin	Lymphatic endothelial cells	1	0	2951	0	False	0	0
+Skin	Lymphoid cells_Plasma cells	1	0	48	0	False	0	0
+Skin	Lymphoid cells_T cells	3	3	650	646	True	0	0
+Skin	Matrix transit-amplifying cells	8	8	8902	8848	True	6	8005
+Skin	Melanocytes	1	0	601	0	False	0	0
+Skin	Myeloid cells_Eosinophils	1	0	279	0	False	0	0
+Skin	Myeloid cells_Langerhans cells	4	4	2022	2008	True	1	1196
+Skin	Myeloid cells_Macrophages	2	2	7643	7570	True	2	7570
+Skin	Myeloid cells_Mast cells	1	0	54	0	False	0	0
+Skin	Myeloid cells_Neutrophils	1	0	40	0	False	0	0
+Skin	Outer root sheath cells	4	4	5296	5265	True	4	5265
+Skin	Schwann cells	2	2	1762	1749	True	2	1749
+Skin	Sebaceous gland basal progenitors	2	2	2917	2907	True	2	2907
+Skin	Sebocytes	5	5	11232	11196	True	5	11196
+Skin	Upper HF cells	7	7	9165	9116	True	6	8733
+Skin	Vascular endothelial cells	3	3	1808	1797	True	1	1100
+Spleen	Adipocytes	1	0	19	0	False	0	0
+Spleen	Erythroid cells	4	4	6158	6036	True	4	6036
+Spleen	Fibroblasts	5	5	4139	4047	True	2	3183
+Spleen	Hematopoietic stem and progenitor cells	3	3	423	419	False	0	0
+Spleen	Lymphoid cells_B cells Fras1+ Robo1+	4	4	5974	5841	True	2	4963
+Spleen	Lymphoid cells_B cells age-associated	7	7	16667	16315	True	5	15893
+Spleen	Lymphoid cells_B cells germinal center	4	4	1695	1657	True	1	966
+Spleen	Lymphoid cells_B cells naive	5	5	146438	142585	True	5	142585
+Spleen	Lymphoid cells_B cells transitional	5	5	5626	5520	True	2	4488
+Spleen	Lymphoid cells_ILC1	3	3	848	825	True	0	0
+Spleen	Lymphoid cells_ILC3	1	0	183	0	False	0	0
+Spleen	Lymphoid cells_NK cells	1	0	3554	0	False	0	0
+Spleen	Lymphoid cells_Plasma cells	9	9	9521	9305	True	4	8068
+Spleen	Lymphoid cells_T cells	12	12	44935	44022	True	11	43778
+Spleen	Melanocytes	1	0	57	0	False	0	0
+Spleen	Mesothelial cells	1	0	95	0	False	0	0
+Spleen	Myeloid cells_Basophils	3	3	513	417	False	0	0
+Spleen	Myeloid cells_Dendritic cells cDC1	3	3	3554	3487	True	1	2707
+Spleen	Myeloid cells_Dendritic cells cDC2	7	7	10522	10240	True	5	9261
+Spleen	Myeloid cells_Dendritic cells pDC	1	0	2070	0	False	0	0
+Spleen	Myeloid cells_Eosinophils	1	0	110	0	False	0	0
+Spleen	Myeloid cells_Macrophages	4	4	14046	13656	True	2	12825
+Spleen	Myeloid cells_Monocytes	3	3	2839	2787	True	2	2662
+Spleen	Myeloid cells_Neutrophils	3	3	181	178	False	0	0
+Spleen	Vascular endothelial cells	3	3	3011	2934	True	2	2860
+Stomach	Adipocytes	2	2	2929	2765	True	2	2765
+Stomach	Chief cells	3	3	122398	114090	True	3	114090
+Stomach	Enteric glia	2	2	1923	1810	True	2	1810
+Stomach	Enteric neurons	2	2	488	446	False	0	0
+Stomach	Enteroendocrine cells	6	6	19928	17413	True	4	17003
+Stomach	Esophageal epithelial cells	8	8	24080	22851	True	7	22498
+Stomach	Fibroblasts	8	8	26835	25151	True	8	25151
+Stomach	Gastric mucous cells	8	8	229376	213205	True	7	213047
+Stomach	Interstitial cells of Cajal	2	2	848	804	True	0	0
+Stomach	Lymphatic endothelial cells	1	0	721	0	False	0	0
+Stomach	Lymphoid cells_B cells	5	5	4021	3812	True	1	2328
+Stomach	Lymphoid cells_ILC1	1	0	382	0	False	0	0
+Stomach	Lymphoid cells_NK cells	1	0	173	0	False	0	0
+Stomach	Lymphoid cells_Plasma cells	4	4	1313	1201	True	0	0
+Stomach	Lymphoid cells_T cells	9	9	6007	5659	True	4	3588
+Stomach	Mesothelial cells	3	3	1383	1151	True	1	603
+Stomach	Myeloid cells_Basophils	1	0	971	0	False	0	0
+Stomach	Myeloid cells_Dendritic cells	3	3	1893	1729	True	1	944
+Stomach	Myeloid cells_Macrophages	4	4	12570	11889	True	3	11584
+Stomach	Myeloid cells_Mast cells	1	0	1033	0	False	0	0
+Stomach	Myeloid cells_Monocytes	3	3	1786	1509	True	1	685
+Stomach	Myeloid cells_Neutrophils	1	0	229	0	False	0	0
+Stomach	Pancreatic acinar cells	1	0	910	0	False	0	0
+Stomach	Parietal cells	2	2	12985	10493	True	2	10493
+Stomach	Pericytes	5	5	2059	1898	True	1	1029
+Stomach	Skeletal muscle cells	1	0	1044	0	False	0	0
+Stomach	Smooth muscle cells	7	7	10432	9791	True	6	9290
+Stomach	Tuft cells	2	2	522	372	False	0	0
+Stomach	Vascular endothelial cells	6	6	11199	10537	True	3	9857
+Thymus	Adipocytes	1	0	190	0	False	0	0
+Thymus	Brown adipocytes	1	0	51	0	False	0	0
+Thymus	Fibroblasts	5	5	424	422	False	0	0
+Thymus	Lymphoid cells_B cells	10	10	6559	6486	True	2	4263
+Thymus	Lymphoid cells_NK cells	2	2	188	188	False	0	0
+Thymus	Lymphoid cells_Plasma cells	6	6	886	869	True	0	0
+Thymus	Lymphoid cells_T cells Cd8	5	5	2882	2858	True	3	2572
+Thymus	Lymphoid cells_T cells DN	4	4	6167	6114	True	2	5411
+Thymus	Lymphoid cells_T cells DP1	5	5	28201	27920	True	5	27920
+Thymus	Lymphoid cells_T cells DP2	1	0	90878	0	False	0	0
+Thymus	Lymphoid cells_T cells DP3	3	3	19190	18938	True	3	18938
+Thymus	Lymphoid cells_T cells SP Cd4	4	4	20439	20260	True	4	20260
+Thymus	Lymphoid cells_T cells SP Cd8	5	5	10340	10230	True	4	9914
+Thymus	Lymphoid cells_T cells Tfh	6	6	1449	1433	True	0	0
+Thymus	Lymphoid cells_T cells Th2	4	4	4418	4377	True	2	3628
+Thymus	Lymphoid cells_T cells Treg	3	3	2211	2180	True	2	1730
+Thymus	Lymphoid cells_T cells γδT	3	3	250	245	False	0	0
+Thymus	Lymphoid cells_T cells γδT immature	5	5	1589	1577	True	0	0
+Thymus	Lymphoid cells_T cells γδT type 17 Il23r+	6	6	2310	2300	True	1	1275
+Thymus	Mesothelial cells	2	2	39	38	False	0	0
+Thymus	Myeloid cells_Basophils	1	0	449	0	False	0	0
+Thymus	Myeloid cells_Dendritic cells	7	7	2189	2161	True	1	627
+Thymus	Myeloid cells_Macrophages	9	9	3366	3320	True	2	2096
+Thymus	Myeloid cells_Neutrophils	1	0	20	0	False	0	0
+Thymus	Pericytes	4	4	50	49	False	0	0
+Thymus	Thymic epithelial cells	9	9	2945	2914	True	2	1773
+Thymus	Vascular endothelial cells	5	5	103	103	False	0	0
+gWAT	Adipocytes	5	5	88949	88597	True	5	88597
+gWAT	Adipose stem and progenitor cells	7	7	24899	24751	True	7	24751
+gWAT	Epididymal cells	9	9	7767	7724	True	5	6550
+gWAT	Germ cells	3	3	321	320	False	0	0
+gWAT	Lymphatic endothelial cells	1	0	1234	0	False	0	0
+gWAT	Lymphoid cells_B cells	5	5	14290	14211	True	3	13789
+gWAT	Lymphoid cells_ILC1	1	0	656	0	False	0	0
+gWAT	Lymphoid cells_NK cells	1	0	1642	0	False	0	0
+gWAT	Lymphoid cells_Plasma cells	4	4	2787	2769	True	1	1326
+gWAT	Lymphoid cells_T cells	10	10	17493	17394	True	8	16813
+gWAT	Male epithelial cells_Dcdc2a+	3	3	14603	14490	True	3	14490
+gWAT	Mesothelial cells	3	3	11053	11007	True	3	11007
+gWAT	Myeloid cells_Dendritic cells	4	4	5636	5611	True	2	4710
+gWAT	Myeloid cells_Eosinophils	1	0	5730	0	False	0	0
+gWAT	Myeloid cells_Macrophages	4	4	19848	19736	True	3	19206
+gWAT	Myeloid cells_Monocytes	4	4	12833	12717	True	4	12717
+gWAT	Myeloid cells_Neutrophils	1	0	889	0	False	0	0
+gWAT	Pericytes	3	3	6608	6555	True	1	5914
+gWAT	Smooth muscle cells	6	6	8848	8814	True	2	7432
+gWAT	Vascular endothelial cells	6	6	15150	14970	True	6	14970
+iWAT	Adipocytes	6	6	12621	11017	True	6	11017
+iWAT	Adipose stem and progenitor cells	5	5	6544	5800	True	4	5712
+iWAT	Female epithelial cells_Krt18	3	3	4777	3545	True	2	3487
+iWAT	Female epithelial cells_Krt5	2	2	2931	2819	True	1	2610
+iWAT	Lymphatic endothelial cells	2	2	252	239	False	0	0
+iWAT	Lymphoid cells_B cells	7	7	79939	77854	True	5	77320
+iWAT	Lymphoid cells_NK cells	1	0	899	0	False	0	0
+iWAT	Lymphoid cells_Plasma cells	5	5	1247	1167	True	1	647
+iWAT	Lymphoid cells_T cells Cd4	8	8	25509	24533	True	8	24533
+iWAT	Lymphoid cells_T cells Cd8	5	5	23784	23069	True	4	22582
+iWAT	Lymphoid cells_T cells γδT	7	7	4642	4210	True	2	2826
+iWAT	Myeloid cells_Basophils	1	0	19	0	False	0	0
+iWAT	Myeloid cells_Dendritic cells	8	8	4230	3144	True	2	1555
+iWAT	Myeloid cells_Eosinophils	1	0	891	0	False	0	0
+iWAT	Myeloid cells_Macrophages	4	4	6349	5565	True	2	5096
+iWAT	Myeloid cells_Monocytes	4	4	2055	1497	True	1	640
+iWAT	Myeloid cells_Neutrophils	3	3	205	200	False	0	0
+iWAT	Pericytes	2	2	991	854	True	1	712
+iWAT	Skeletal muscle cells	2	2	489	476	False	0	0
+iWAT	Smooth muscle cells	4	4	1047	1000	True	0	0
+iWAT	Vascular endothelial cells	6	6	2325	1785	True	1	961
+mWAT	Adipocytes	4	4	10905	10153	True	4	10153
+mWAT	Colonic epithelial cells	3	3	77	73	False	0	0
+mWAT	Enteric glia	2	2	430	411	False	0	0
+mWAT	Fibroblasts	7	7	8147	7605	True	5	7000
+mWAT	Follicular dendritic cells	3	3	1026	998	True	1	661
+mWAT	Interstitial cells of Cajal	1	0	233	0	False	0	0
+mWAT	Lymphatic endothelial cells	2	2	960	935	True	1	653
+mWAT	Lymphoid cells_B cells	10	10	67753	65838	True	8	65504
+mWAT	Lymphoid cells_ILC1	1	0	625	0	False	0	0
+mWAT	Lymphoid cells_ILC2	1	0	993	0	False	0	0
+mWAT	Lymphoid cells_NK cells	1	0	677	0	False	0	0
+mWAT	Lymphoid cells_Plasma cells	6	6	2377	2239	True	1	1018
+mWAT	Lymphoid cells_T cells	12	12	51384	50369	True	10	49815
+mWAT	Myeloid cells_Basophils	2	2	1058	1045	True	1	963
+mWAT	Myeloid cells_Dendritic cells	8	8	7672	7316	True	5	6672
+mWAT	Myeloid cells_Macrophages	4	4	7489	7033	True	2	6405
+mWAT	Myeloid cells_Mast cells	1	0	30	0	False	0	0
+mWAT	Myeloid cells_Monocytes	6	6	3758	2719	True	2	1435
+mWAT	Myeloid cells_Neutrophils	2	2	413	402	False	0	0
+mWAT	Pancreatic acinar cells	2	2	1629	1586	True	1	1095
+mWAT	Pancreatic ductal cells	1	0	60	0	False	0	0
+mWAT	Pericytes	4	4	1265	1177	True	1	799
+mWAT	Smooth muscle cells	3	3	2801	2715	True	2	2361
+mWAT	Vascular endothelial cells	7	7	3144	2763	True	2	1627

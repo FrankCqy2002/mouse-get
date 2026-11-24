@@ -46,9 +46,11 @@ def main():
     paths(catalog, "output")
     catalog.add_argument("--development-root", type=Path)
     catalog.add_argument("--aging-root", type=Path)
-    catalog.add_argument("--min-cells", type=positive, default=100)
+    catalog.add_argument("--min-cells", type=positive, default=601,
+                         help="Minimum observed ATAC cells after pooling (default 601)")
     catalog.add_argument("--max-contexts-per-cohort", type=positive)
-    catalog.add_argument("--aging-level", choices=["main", "subtype"], default="subtype")
+    catalog.add_argument("--aging-level", choices=["L2", "main", "subtype"], default="L2",
+                         help="L2 pools Main_cell_type within tissue (main is an alias)")
     catalog.add_argument("--aging-tissue", nargs="+")
 
     prep = sub.add_parser("prepare", help="Scan mm10 motifs and export ATAC from BPCells")
