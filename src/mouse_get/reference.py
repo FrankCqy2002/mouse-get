@@ -10,6 +10,7 @@ import numpy as np
 import pandas as pd
 
 from .io import MM10_CHROMS, read_tsv, staged_directory, write_json, write_tsv
+from .aging_labels import LABEL_FIELDS, export_roster
 from .prepare import COORDS, file_hash
 
 ORDER_SHA256 = "1bdeb91ec6b12aabcc3258eb237bb01f23175a02d64957c9927fad7f594225b9"
@@ -117,6 +118,7 @@ def main():
     for key in ["track", "cluster-order", "out"]:
         parser.add_argument("--" + key, type=Path, required=True)
     parser.add_argument("--contexts", type=Path, help="Optional mouse-get catalog TSV for mm10 ATAC")
+    parser.add_argument("--aging-parents", type=Path, help="Same 386-parent roster used for the production catalog")
     args = parser.parse_args()
     if hashlib.sha256(args.cluster_order.read_bytes()).hexdigest() != ORDER_SHA256:
         parser.error("Use tutorials/human_motif_cluster_id from upstream revision fb05735")
@@ -128,6 +130,7 @@ def main():
     peak_path = args.peaks or UNION_BED
     peaks = read_peaks(peak_path, args.assembly)
     manifest = read_tsv(args.contexts) if args.contexts else None
+    roster_info = export_roster(manifest, args.aging_parents)
     atlas_contexts = manifest is not None and bool({"development", "aging"} & set(manifest.cohort))
     canonical = peak_path.resolve() == UNION_BED.resolve()
     if atlas_contexts and not canonical:
@@ -156,10 +159,15 @@ def main():
                 name = quote(context, safe="")
                 atac.create_array(name, data=(values / values.max()).astype(np.float32))
                 rows.append((name, context, len(stores), int(counts.sum()), int((counts > 0).sum())))
-            write_tsv(pd.DataFrame(rows, columns=["zarr_key", "context_id", "stores", "peak_insertions",
-                                                  "accessible_peaks"]), stage / "contexts.tsv")
+            summary = pd.DataFrame(rows, columns=["zarr_key", "context_id", "stores", "peak_insertions",
+                                                  "accessible_peaks"])
+            fields = ["context_id"] + [c for c in LABEL_FIELDS if c in manifest]
+            summary = summary.merge(manifest[fields].drop_duplicates(), on="context_id", validate="one_to_one")
+            write_tsv(summary, stage / "contexts.tsv")
+            if args.aging_parents:
+                write_tsv(read_tsv(args.aging_parents).sort_values("paper_id"), stage / "aging-parents.tsv")
         write_json(stage / "provenance.json", {
-            "assembly": args.assembly, "n_peaks": len(peaks), "n_archetypes": len(names),
+            **roster_info, "assembly": args.assembly, "n_peaks": len(peaks), "n_archetypes": len(names),
             "cluster_order_sha256": ORDER_SHA256, "peaks_sha256": file_hash(peak_path),
             "atlas_union_sha256": union_hash,
             "track_file": args.track.name, "track_sha256": file_hash(args.track),

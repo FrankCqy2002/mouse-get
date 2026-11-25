@@ -2,7 +2,7 @@
 
 The primary workflow uses non-overlapping 500-bp mm10 peaks derived from the published development and aging ATAC atlases, the 282 similarity-clustered motif features from human GET, and the original GET region transformer. The motif occurrences, accessibility measurements and expression labels come from mouse. Pretraining starts with random weights.
 
-The default catalog pools aging subclusters by tissue and `Main_cell_type` (L2), then selects pseudobulks with more than 600 observed ATAC cells. The current stores yield 342 aging L2 contexts and 136 developmental L3 contexts. The launcher uses the pinned GET Zarr sampler and the archived human fetal–adult checkpoint arguments for the training schedule. The [comparison](docs/reference-workflow.md) identifies the source of each setting and the mouse-specific changes.
+The aging catalog uses the organ-level names and collapsed labels in the published Table S2. Production aging pretraining starts from the authors’ 386-parent subtype cohort before applying the GET depth cutoff. A complete named roster is still needed. The [annotation audit](docs/aging-paper-reconciliation.md) reconciles the released labels and shows which parents have direct evidence. The launcher uses GET’s Zarr sampler and the archived human atlas schedule.
 
 - [Human-to-mouse workflow and comparison plan](docs/reference-workflow.md) traces the published study, the original preprocessing repository, the current PBMC tutorial and the decisions for these two mouse atlases.
 - [Build the reference inputs and run on Google Colab CLI](docs/reference-runbook.md) covers motif scoring, accessibility, strand-specific labels, validation and the commands for later training.

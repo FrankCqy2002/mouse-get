@@ -79,7 +79,8 @@ def aging_targets(args, bundle, expression, report):
                 ctx = bundle.contexts.iloc[i]
                 if ctx.cohort != "aging" or ctx.level != "main":
                     raise ValueError(f"Aging RNA requires tissue and main-type ATAC pooling: {ctx.context_id}")
-                selected = label_codes(data["obs/Organ_name"], ctx.tissue) & label_codes(
+                tissue = getattr(ctx, "geo_tissue", "") or ctx.tissue
+                selected = label_codes(data["obs/Organ_name"], tissue) & label_codes(
                     data["obs/Main_cell_type"], pair.rna_main_type
                 )
                 cells = int(selected.sum())

@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 
 from .io import MM10_CHROMS, open_text, read_tsv, staged_directory, write_json, write_tsv
+from .aging_labels import LABELS, LABEL_FIELDS, label_parents, read_parents, roster_digest
 
 CONTEXT_FIELDS = ["context_id", "cohort", "tissue", "label", "level"]
 COORDS = ["chrom", "start", "end"]
@@ -15,6 +16,10 @@ COORDS = ["chrom", "start", "end"]
 
 def catalog(args):
     tables = []
+    parents_path = getattr(args, "aging_parents", None)
+    parents = None
+    if parents_path and (not args.aging_root or args.aging_level == "subtype"):
+        raise ValueError("A paper parent roster requires an aging root and main-type pooling")
     for cohort in ("development", "aging"):
         root = getattr(args, f"{cohort}_root")
         if root is None:
@@ -28,15 +33,23 @@ def catalog(args):
         else:
             source = read_tsv(root / "metadata/subtype_catalog.tsv").rename(columns={"cells": "expected_cells"})
             qc = read_tsv(root / "reports/subtype_qc.tsv").rename(columns={"n_cells": "observed_cells"})
-            if args.aging_tissue:
-                source = source[source.source_tissue.isin(args.aging_tissue)]
             if args.aging_level == "subtype":
                 key, label, level = source.subtype_uid, source.Subcluster_id, "subtype"
+                tissue = source.source_tissue
             else:
-                key = source.source_tissue + "/" + source.Main_cell_type
-                label, level = source.Main_cell_type, "main"
-            source = source.assign(context_id="aging/" + key, tissue=source.source_tissue,
-                                   label=label, level=level)
+                labels = read_tsv(LABELS)
+                source = label_parents(source, labels)
+                if parents_path:
+                    parents = read_parents(parents_path, labels)
+                    absent = set(parents) - set(source.paper_id)
+                    if absent:
+                        raise ValueError(f"{len(absent)} roster parents absent from the aging input catalog")
+                    source["aging_parents_sha256"] = roster_digest(parents)
+                key = source.geo_tissue + "/" + source.paper_label
+                label, level, tissue = source.paper_label, "main", source.paper_tissue
+            source = source.assign(context_id="aging/" + key, tissue=tissue, label=label, level=level)
+            if args.aging_tissue:
+                source = source[source.source_tissue.isin(args.aging_tissue) | source.tissue.isin(args.aging_tissue)]
         # Include every annotated group in the audit, even when no ATAC store was built.
         qc = qc.loc[qc.verified.astype(str).str.lower().eq("true"),
                     ["subtype_uid", "expected_cells", "observed_cells"]]
@@ -53,10 +66,12 @@ def catalog(args):
         stores["observed_cells"] = stores.observed_cells.fillna(0).astype("int64")
         if ((stores.observed_cells < 0) | (stores.observed_cells > stores.expected_cells)).any():
             raise ValueError(f"Invalid observed cell counts in {cohort} QC")
-        tables.append(stores[CONTEXT_FIELDS + ["store", "expected_cells", "observed_cells"]])
+        descriptors = LABEL_FIELDS + ["aging_parents_sha256"]
+        tables.append(stores[CONTEXT_FIELDS + ["store", "expected_cells", "observed_cells"] +
+                             [c for c in descriptors if c in stores]])
     if not tables:
         raise ValueError("Provide at least one ATAC data root")
-    table = pd.concat(tables, ignore_index=True)
+    table = pd.concat(tables, ignore_index=True).fillna("")
     above_cutoff = table.observed_cells >= args.min_cells
     coverage = (table.assign(available=table.observed_cells.gt(0), above_cutoff=above_cutoff,
                              cells_above_cutoff=table.observed_cells.where(above_cutoff, 0))
@@ -66,7 +81,14 @@ def catalog(args):
                      cells_in_stores_passing_alone=("cells_above_cutoff", "sum"),
                      expected_cells=("expected_cells", "sum"), observed_cells=("observed_cells", "sum"))
                 .sort_values(["cohort", "observed_cells", "context_id"], ascending=[True, False, True]))
-    eligible = coverage[coverage.observed_cells >= args.min_cells]
+    if "paper_id" in table:
+        details = table[["context_id"] + LABEL_FIELDS].drop_duplicates()
+        coverage = coverage.merge(details, on="context_id", validate="one_to_one")
+    candidates = coverage
+    if parents is not None:
+        coverage["in_starting_cohort"] = coverage.cohort.ne("aging") | coverage.paper_id.isin(parents)
+        candidates = coverage[coverage.in_starting_cohort]
+    eligible = candidates[candidates.observed_cells >= args.min_cells]
     if args.max_contexts_per_cohort:
         eligible = eligible.groupby("cohort", sort=False).head(args.max_contexts_per_cohort)
     coverage["included"] = coverage.context_id.isin(eligible.context_id)
@@ -78,6 +100,8 @@ def catalog(args):
     write_tsv(selected.sort_values(["context_id", "store"]), args.output)
     print(eligible.groupby("cohort").agg(contexts=("context_id", "size"),
                                          observed_cells=("observed_cells", "sum")).to_string())
+    if args.aging_root and args.aging_level != "subtype" and parents is None:
+        print("All-atlas inventory. Supply the published parent roster for a production aging export.")
 
 
 def read_genes(path, sizes):
@@ -263,7 +287,8 @@ def prepare(args):
     source = read_tsv(args.contexts)
     if source.empty or source.store.duplicated().any() or (source.context_id == "").any():
         raise ValueError("Provide a nonempty ATAC manifest with unique store paths")
-    contexts = source[CONTEXT_FIELDS].drop_duplicates().reset_index(drop=True)
+    fields = CONTEXT_FIELDS + [field for field in LABEL_FIELDS if field in source]
+    contexts = source[fields].drop_duplicates().reset_index(drop=True)
     if contexts.context_id.duplicated().any() or not set(contexts.cohort) <= {"development", "aging"}:
         raise ValueError("Each context needs a consistent cohort, tissue, label and level")
     contexts["n_stores"] = contexts.context_id.map(source.context_id.value_counts())

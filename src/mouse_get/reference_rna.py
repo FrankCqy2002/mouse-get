@@ -11,6 +11,7 @@ import numpy as np
 import pandas as pd
 import zarr
 
+from .aging_labels import LABEL_FIELDS
 from .io import open_text, read_tsv, staged_directory, write_json, write_tsv
 from .prepare import CONTEXT_FIELDS, file_hash
 from .rna import aging_targets, development_targets
@@ -73,7 +74,9 @@ def main():
         parser.error("Supply the same mm10 catalog used to write the reference store")
     source = zarr.open_group(str(args.reference / "regions.zarr"), mode="r")
     genes, overlaps = promoter_overlaps(source["peak_names"][:], args.gff, flank=300)
-    contexts = read_tsv(args.contexts)[CONTEXT_FIELDS].drop_duplicates().reset_index(drop=True)
+    manifest = read_tsv(args.contexts)
+    descriptors = [c for c in LABEL_FIELDS if c in manifest]
+    contexts = manifest[CONTEXT_FIELDS + descriptors].drop_duplicates().reset_index(drop=True)
     bundle = SimpleNamespace(contexts=contexts, genes=genes)
     expr = np.full((len(contexts), len(genes)), np.nan, dtype=np.float32)
     reports = {}
@@ -129,9 +132,12 @@ def main():
                              ("strand", index.strand.to_numpy(dtype=str))]:
             root.create_array("gene_idx_info_" + name, data=values)
         write_tsv(index, stage / "peak_gene_strand.tsv")
-        write_tsv(pd.DataFrame(summary, columns=["zarr_key", "context_id", "rna_label",
-                                                 "peaks_with_missing_rna", "observed_accessible_strands"]),
-                  stage / "contexts.tsv")
+        counts = pd.DataFrame(summary, columns=["zarr_key", "context_id", "rna_label",
+                                                "peaks_with_missing_rna", "observed_accessible_strands"])
+        counts = counts.merge(contexts[["context_id"] + descriptors], on="context_id", validate="one_to_one")
+        write_tsv(counts, stage / "contexts.tsv")
+        if meta.get("aging_parents_sha256"):
+            shutil.copyfile(args.reference / "aging-parents.tsv", stage / "aging-parents.tsv")
         write_json(stage / "provenance.json", {**meta, "gff_sha256": file_hash(args.gff),
                    "strand_reduction": args.reduction, "promoter_flank_bp": 300,
                    "rna_min_cells": args.rna_min_cells,

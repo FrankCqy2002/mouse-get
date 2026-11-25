@@ -20,17 +20,28 @@ DEV_CSV="$DEV/raw/metadata/df_peak_by_L3_cell_type.csv"
 GFF="$AGING/raw/reference/gencode.vM25.basic.annotation.gff3.gz"
 DEV_RNA="$DEV/processed/p53_rna_2026-11-23"
 "$PY" -m mouse_get catalog --development-root "$DEV" --aging-root "$AGING" \
-  --output "$W/catalog.tsv"
+  --output "$W/inventory.tsv"
 ATLAS_BED="$PWD/src/mouse_get/resources/mm10-development-aging.bed.gz"
+```
+
+The inventory covers every available S2 label. Its sibling coverage TSV also includes groups below the cell cutoff or with no store. Aging `tissue` and `label` use the publication, while `geo_tissue` and `geo_label` identify the input annotation. The manuscript reports 386 parents but the published subtype results identify only a subset. The production block below requires the full author roster. [Annotation reconciliation](aging-paper-reconciliation.md)
+
+For production, set `AGING_PARENTS` to the verified 386-row TSV of S2 identifiers. The following selects those parents first and then applies the threshold of more than 600 observed ATAC cells and checks store availability. The published-only training cohort has no verified final size yet.
+
+```bash
+PARENT_ARGS=(--aging-parents "${AGING_PARENTS:?Set AGING_PARENTS to the verified source roster}")
+"$PY" -m mouse_get catalog --development-root "$DEV" --aging-root "$AGING" \
+  "${PARENT_ARGS[@]}" --output "$W/catalog.tsv"
 PEAKS="$ATLAS_BED"
 cp "$W/catalog.tsv" "$W/contexts.tsv"
 ```
 
-The catalog defaults to tissue-specific aging L2 and developmental L3 and requires at least 601 observed ATAC cells after pooling. It writes `catalog.tsv` with the contributing stores and `catalog.coverage.tsv` with every annotated group, its expected and observed cells, available store count and inclusion flag. The host inventory yields 342 aging and 136 development contexts for export on the complete joint BED. The manifest uses `level=main` for aging L2 so existing RNA maps and context IDs stay compatible. [Aging L2 coverage by tissue and cell type](aging-l2-coverage.tsv) For paired RNA, create an aging context-to-RNA manifest for the matched groups (see step 3). For a **pilot build only**, run the following block. It selects three contexts and the first 1,000 joint peaks on each of chr1, chr10 and chr11.
+For a **pilot build only**, use the inventory from the first block. It selects three contexts and the first 1,000 joint peaks on each of chr1, chr10 and chr11.
 
 ```bash
+PARENT_ARGS=()
 awk -F '\t' 'NR==1 || ($2=="development" && ($4=="Fibroblasts" || $4=="Hepatocytes")) || ($1=="aging/Liver/Hepatocytes")' \
-  "$W/catalog.tsv" > "$W/contexts.tsv"
+  "$W/inventory.tsv" > "$W/contexts.tsv"
 gzip -dc "$ATLAS_BED" | awk '($1=="chr1" || $1=="chr10" || $1=="chr11") && ++n[$1]<=1000' > "$W/pilot.bed"
 PEAKS="$W/pilot.bed"
 printf 'context_id\th5ad\trna_main_type\naging/Liver/Hepatocytes\t%s\tHepatocytes\n' \
@@ -65,7 +76,7 @@ TRACK="$W/mm10.archetype_motifs.v1.0.bed.gz"
 curl -fL --retry 3 "$BASE/mm10.archetype_motifs.v1.0.bed.gz" -o "$TRACK"
 curl -fL --retry 3 "$BASE/mm10.archetype_motifs.v1.0.bed.gz.tbi" -o "$TRACK.tbi"
 "$PY" -m mouse_get.reference --assembly mm10 --peaks "$PEAKS" \
-  --track "$TRACK" --cluster-order "$ORDER" --contexts "$W/contexts.tsv" \
+  --track "$TRACK" --cluster-order "$ORDER" --contexts "$W/contexts.tsv" "${PARENT_ARGS[@]}" \
   --out "$W/mm10-reference"
 ```
 
@@ -83,6 +94,8 @@ tabix -p bed "$TRACK"
 Within each new output directory, `regions.zarr/data` is the raw score matrix. `peak_names` and `motif_names` label both axes. `atpm/<encoded-context>` is the peak-aligned ATAC vector. `contexts.tsv` records the number of component stores, summed in-peak insertions, positive peak counts and the encoding for context IDs. `provenance.json` records file hashes. For storage planning, the uncompressed raw motif matrix is 1,128 bytes per peak independent of the number of contexts.
 
 ## 3. Build strand labels and validate input parity
+
+For production fine-tuning, place the reviewed RNA pairings at `$W/aging_pairs.tsv`. Each row contains the selected ATAC `context_id`, the PanSci `h5ad` path and its exact `rna_main_type`. Pretraining uses the ATAC store from section 2 and needs no RNA pairs. [RNA pairing format](data.md)
 
 ```bash
 "$PY" -m mouse_get.reference_rna --reference "$W/mm10-reference" \
@@ -140,7 +153,7 @@ MOUSE_GET_REFERENCE_PILOT=/content/inputs python -m unittest discover -s tests -
 
 ## 5. Submit training when ready
 
-These commands start optimization when submitted. They use GET’s native Zarr windows, the saved human atlas optimizer arguments and one GPU. The launcher prints the resolved settings before inspection or training and includes them in mouse checkpoints. For atlas-scale training, stage the full exported Zarr stores in place of the three-context validation pilot. [Parameter sources and schedules](reference-workflow.md#training-arguments-and-their-sources)
+These commands start optimization when submitted. They use GET’s native Zarr windows, the saved human atlas optimizer arguments and one GPU. The launcher prints the resolved settings before inspection or training and includes them in mouse checkpoints. For training, stage the Zarr stores exported with the verified aging roster in place of the three-context validation pilot. The launcher checks the recorded 386-parent roster before any aging fit. [Parameter sources and schedules](reference-workflow.md#training-arguments-and-their-sources)
 
 ```bash
 colab exec -s mouse-get-ref --timeout 0 <<'PY'

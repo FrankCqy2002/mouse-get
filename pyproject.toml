@@ -22,4 +22,4 @@ mouse-get = "mouse_get.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-mouse_get = ["resources/*.bed.gz", "resources/*.json"]
+mouse_get = ["resources/*.bed.gz", "resources/*.json", "resources/*.tsv"]

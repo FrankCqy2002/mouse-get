@@ -221,6 +221,11 @@ def run_model(args, cfg, spec):
         previous = ckpt.get("mouse_get_spec", {})
         if previous.get("stage") != "pretrain" or any(previous.get(k) != spec[k] for k in shared_settings):
             raise ValueError("Expected a mouse pretraining checkpoint with matching feature and split settings")
+        if args.fit and any(key.startswith("aging%2F") for key in previous.get("contexts", [])):
+            pretrain_roster = previous["cohort_input"].get("aging_parents_sha256")
+            current_roster = spec["cohort_input"].get("aging_parents_sha256")
+            if not pretrain_roster or (current_roster and pretrain_roster != current_roster):
+                raise ValueError("The mouse pretraining checkpoint lacks the required matching aging roster")
         shared = {k: ckpt["state_dict"]["model." + k] for k in model.model.state_dict()
                   if k == "cls_token" or k.startswith(("region_embed.", "encoder."))}
         model.model.load_state_dict({**model.model.state_dict(), **shared}, strict=True)
@@ -296,6 +301,14 @@ def main():
     if not {a.val_chrom, a.test_chrom}.issubset(chromosomes):
         p.error("The store must include the chosen validation and test chromosomes")
     cohorts = {key.split("%2F")[0] for key in keys}
+    if a.fit and "aging" in cohorts:
+        from .aging_labels import LABELS, read_parents, roster_digest
+        from .io import read_tsv
+        roster = a.store / "aging-parents.tsv"
+        if provenance.get("aging_parent_count") != 386 or not roster.is_file():
+            p.error("Use the 386-parent starting roster for catalog and export before fitting an aging store")
+        if roster_digest(read_parents(roster, read_tsv(LABELS))) != provenance.get("aging_parents_sha256"):
+            p.error("The starting roster differs from the cohort recorded at export")
     if a.fit and {"development", "aging"} <= cohorts:
         if provenance.get("atlas_union_sha256") != json.loads(UNION_SUMMARY.read_text())["joint_bed_sha256"]:
             p.error("Re-export the mixed-cohort store from the development–aging union before training")

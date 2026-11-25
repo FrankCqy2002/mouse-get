@@ -52,6 +52,8 @@ def main():
     catalog.add_argument("--aging-level", choices=["L2", "main", "subtype"], default="L2",
                          help="L2 pools Main_cell_type within tissue (main is an alias)")
     catalog.add_argument("--aging-tissue", nargs="+")
+    catalog.add_argument("--aging-parents", type=Path,
+                         help="Starting cohort of 386 author parent IDs, before ATAC filtering (TSV: paper_id)")
 
     prep = sub.add_parser("prepare", help="Scan mm10 motifs and export ATAC from BPCells")
     paths(prep, "contexts", "chrom-sizes", "gff", "fasta", "pwms", "thresholds", "output")

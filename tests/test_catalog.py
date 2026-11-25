@@ -6,6 +6,7 @@ import unittest
 import pandas as pd
 
 from mouse_get.io import read_tsv, write_tsv
+from mouse_get.aging_labels import LABELS, export_roster
 from mouse_get.prepare import catalog
 
 
@@ -17,10 +18,10 @@ class AgingCatalogTest(unittest.TestCase):
             (processed / "metadata").mkdir(parents=True)
             (processed / "reports").mkdir()
             rows = [
-                ("a", "Liver", "Type", "a", 400, 300),
-                ("b", "Liver", "Type", "b", 400, 301),
-                ("c", "Lung", "Type", "c", 700, 600),
-                ("d", "Lung", "Other", "d", 800, None),
+                ("a", "Liver", "Mesothelial cells", "a", 400, 300),
+                ("b", "Liver", "Mesothelial cells", "b", 400, 301),
+                ("c", "Lung", "Mesothelial cells", "c", 700, 600),
+                ("d", "Lung", "Adipocytes", "d", 800, None),
             ]
             columns = ["subtype_uid", "source_tissue", "Main_cell_type", "Subcluster_id",
                        "cells", "observed"]
@@ -34,9 +35,40 @@ class AgingCatalogTest(unittest.TestCase):
             catalog(SimpleNamespace(aging_root=root, development_root=None, aging_tissue=None,
                                     aging_level="L2", min_cells=601, max_contexts_per_cohort=None, output=out))
             manifest = read_tsv(out)
-            self.assertEqual(manifest.context_id.tolist(), ["aging/Liver/Type"] * 2)
+            self.assertEqual(manifest.context_id.tolist(), ["aging/Liver/Mesothelial cells"] * 2)
             self.assertEqual(manifest.observed_cells.tolist(), [300, 301])
             report = read_tsv(root / "catalog.coverage.tsv").set_index("context_id")
-            self.assertEqual(report.loc["aging/Lung/Other", "available_stores"], 0)
-            self.assertFalse(report.loc["aging/Lung/Type", "included"])
-            self.assertEqual(report.loc["aging/Liver/Type", "observed_cells"], 601)
+            self.assertEqual(report.loc["aging/Lung/Adipocytes", "available_stores"], 0)
+            self.assertFalse(report.loc["aging/Lung/Mesothelial cells", "included"])
+            self.assertEqual(report.loc["aging/Liver/Mesothelial cells", "observed_cells"], 601)
+
+    def test_select_roster_before_context_cap(self):
+        labels = read_tsv(LABELS)
+        # Use all S4-supported parents plus arbitrary unconfirmed rows only as a test fixture.
+        members = labels.sort_values("s4_rows", ascending=False).head(386).paper_id
+        chosen = members.iloc[0]
+        outside = labels.loc[~labels.paper_id.isin(members), "paper_id"].iloc[0]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            proc = root / "processed"
+            (proc / "metadata").mkdir(parents=True)
+            (proc / "reports").mkdir()
+            roster = root / "synthetic.tsv"
+            write_tsv(members.to_frame(), roster)
+            source = pd.DataFrame(dict(subtype_uid="sub_" + labels.index.astype(str), source_tissue=labels.geo_tissue,
+                                       Main_cell_type=labels.geo_label, Subcluster_id=labels.geo_label,
+                                       cells=labels.paper_id.map({chosen: 601, outside: 900}).fillna(100).astype(int)))
+            write_tsv(source, proc / "metadata/subtype_catalog.tsv")
+            qc = source.loc[source.cells.ge(601), ["subtype_uid", "cells"]].rename(columns={"cells": "expected_cells"})
+            write_tsv(qc.assign(n_cells=qc.expected_cells, verified=True), proc / "reports/subtype_qc.tsv")
+            for uid in qc.subtype_uid:
+                (proc / "bpcells" / uid).mkdir(parents=True)
+            out = root / "catalog.tsv"
+            catalog(SimpleNamespace(aging_root=root, development_root=None, aging_tissue=None, aging_parents=roster,
+                                    aging_level="main", min_cells=601, max_contexts_per_cohort=1, output=out))
+            report = read_tsv(root / "catalog.coverage.tsv").set_index("paper_id")
+            self.assertEqual(report.in_starting_cohort.sum(), 386)
+            self.assertFalse(report.loc[outside, "included"])
+            selected = read_tsv(out)
+            self.assertEqual(selected.paper_id.tolist(), [chosen])
+            self.assertEqual(export_roster(selected, roster)["aging_parent_count"], 386)

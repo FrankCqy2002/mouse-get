@@ -1,0 +1,537 @@
+paper_tissue	paper_id	collapsed_label	geo_tissue	paper_label	geo_label	geo_subclusters	geo_cells	s4_analysis_tissues	s4_rows
+BAT	BAT.Adipocytes	Adipocytes	BAT	Adipocytes	Adipocytes	1	5536		0
+BAT	BAT.Adipose stem and progenitor cells	Adipose stem and progenitor cells	BAT	Adipose stem and progenitor cells	Adipose stem and progenitor cells	7	6971	BAT	2
+BAT	BAT.Basal epithelial cells	Basal epithelial cells	BAT	Basal epithelial cells	Basal epithelial cells	1	112		0
+BAT	BAT.Brown adipocytes	Brown adipocytes	BAT	Brown adipocytes	Brown adipocytes	7	85726	BAT	2
+BAT	BAT.Lymphoid cells_B cells	Lymphoid cells_B cells	BAT	Lymphoid cells_B cells	Lymphoid cells_B cells	3	817	BAT	1
+BAT	BAT.Lymphoid cells_NK cells	Lymphoid cells_NK cells	BAT	Lymphoid cells_NK cells	Lymphoid cells_NK cells	1	274		0
+BAT	BAT.Lymphoid cells_Plasma cells	Lymphoid cells_Plasma cells	BAT	Lymphoid cells_Plasma cells	Lymphoid cells_Plasma cells	1	111		0
+BAT	BAT.Lymphoid cells_T cells	Lymphoid cells_T cells	BAT	Lymphoid cells_T cells	Lymphoid cells_T cells	7	1068	BAT	2
+BAT	BAT.Muscle satellite cells	Muscle satellite cells	BAT	Muscle satellite cells	Muscle satellite cells	1	34		0
+BAT	BAT.Myeloid cells_Basophils	Myeloid cells_Basophils	BAT	Myeloid cells_Basophils	Myeloid cells_Basophils	1	3		0
+BAT	BAT.Myeloid cells_Dendritic cells	Myeloid cells_Dendritic cells	BAT	Myeloid cells_Dendritic cells	Myeloid cells_Dendritic cells	5	1142	BAT	2
+BAT	BAT.Myeloid cells_Eosinophils	Myeloid cells_Eosinophils	BAT	Myeloid cells_Eosinophils	Myeloid cells_Eosinophils	1	274		0
+BAT	BAT.Myeloid cells_Macrophages	Myeloid cells_Macrophages	BAT	Myeloid cells_Macrophages	Myeloid cells_Macrophages	6	4197	BAT	2
+BAT	BAT.Myeloid cells_Monocytes	Myeloid cells_Monocytes	BAT	Myeloid cells_Monocytes	Myeloid cells_Monocytes	2	125		0
+BAT	BAT.Myeloid cells_Neutrophils	Myeloid cells_Neutrophils	BAT	Myeloid cells_Neutrophils	Myeloid cells_Neutrophils	1	99		0
+BAT	BAT.Neural cells	Neural cells	BAT	Neural cells	Neural cells	4	799		0
+BAT	BAT.Pericytes	Pericytes	BAT	Pericytes	Pericytes	1	6507		0
+BAT	BAT.Skeletal muscle cells	Skeletal muscle cells	BAT	Skeletal muscle cells	Skeletal muscle cells	3	626		0
+BAT	BAT.Smooth muscle cells	Smooth muscle cells	BAT	Smooth muscle cells	Smooth muscle cells	2	473		0
+BAT	BAT.Vascular endothelial cells	Vascular endothelial cells	BAT	Vascular endothelial cells	Vascular endothelial cells	4	17300	BAT	1
+BoneMarrow	BoneMarrow.Adipocytes	Adipocytes	BoneMarrow	Adipocytes	Adipocytes	1	47		0
+BoneMarrow	BoneMarrow.Erythroid cells_Mature erythroblasts	Erythroid cells	BoneMarrow	Erythroid cells_Mature erythroblasts	Erythroid cells_Mature erythroblasts	2	17044		0
+BoneMarrow	BoneMarrow.Erythroid cells_Proerythroblasts	Erythroid cells	BoneMarrow	Erythroid cells_Proerythroblasts	Erythroid cells_Proerythroblasts	4	65890		0
+BoneMarrow	BoneMarrow.Erythroid cells_Progenitors	Erythroid cells	BoneMarrow	Erythroid cells_Progenitors	Erythroid cells_Progenitors	3	2851	BoneMarrow	1
+BoneMarrow	BoneMarrow.Fibroblasts	Fibroblasts	BoneMarrow	Fibroblasts	Fibroblasts	6	8615	BoneMarrow	2
+BoneMarrow	BoneMarrow.Hematopoietic stem and progenitor cells	Hematopoietic stem and progenitor cells	BoneMarrow	Hematopoietic stem and progenitor cells	Hematopoietic stem and progenitor cells	6	8899	BoneMarrow	2
+BoneMarrow	BoneMarrow.Lymphoid cells_B cells immature B	Lymphoid cells_B cells	BoneMarrow	Lymphoid cells_B cells immature B	Lymphoid cells_B cells immature B	3	37129	BoneMarrow	2
+BoneMarrow	BoneMarrow.Lymphoid cells_B cells preB	Lymphoid cells_B cells	BoneMarrow	Lymphoid cells_B cells preB	Lymphoid cells_B cells preB	4	19843	BoneMarrow	3
+BoneMarrow	BoneMarrow.Lymphoid cells_B cells proB	Lymphoid cells_B cells	BoneMarrow	Lymphoid cells_B cells proB	Lymphoid cells_B cells proB	4	5347	BoneMarrow	3
+BoneMarrow	BoneMarrow.Lymphoid cells_ILC2	Lymphoid cells_ILC2	BoneMarrow	Lymphoid cells_ILC2	Lymphoid cells_ILC2	1	844		0
+BoneMarrow	BoneMarrow.Lymphoid cells_NK cells	Lymphoid cells_NK cells	BoneMarrow	Lymphoid cells_NK cells	Lymphoid cells_NK cells	3	4443	BoneMarrow	3
+BoneMarrow	BoneMarrow.Lymphoid cells_Plasma cells	Lymphoid cells_Plasma cells	BoneMarrow	Lymphoid cells_Plasma cells	Lymphoid cells_Plasma cells	6	3175	BoneMarrow	1
+BoneMarrow	BoneMarrow.Lymphoid cells_T cells	Lymphoid cells_T cells	BoneMarrow	Lymphoid cells_T cells	Lymphoid cells_T cells	9	14757	BoneMarrow	5
+BoneMarrow	BoneMarrow.Myeloid cells_Basophils	Myeloid cells_Basophils	BoneMarrow	Myeloid cells_Basophils	Myeloid cells_Basophils	2	3793		0
+BoneMarrow	BoneMarrow.Myeloid cells_Dendritic cells	Myeloid cells_Dendritic cells	BoneMarrow	Myeloid cells_Dendritic cells	Myeloid cells_Dendritic cells	7	15372	BoneMarrow	2
+BoneMarrow	BoneMarrow.Myeloid cells_Eosinophils	Myeloid cells_Eosinophils	BoneMarrow	Myeloid cells_Eosinophils	Myeloid cells_Eosinophils	3	2066		0
+BoneMarrow	BoneMarrow.Myeloid cells_Granulocyte progenitors	Myeloid cells_Granulocyte progenitors	BoneMarrow	Myeloid cells_Granulocyte progenitors	Myeloid cells_Granulocyte progenitors	1	11029		0
+BoneMarrow	BoneMarrow.Myeloid cells_Granulocytes	Myeloid cells_Granulocytes	BoneMarrow	Myeloid cells_Granulocytes	Myeloid cells_Granulocytes	3	119775	BoneMarrow	1
+BoneMarrow	BoneMarrow.Myeloid cells_Macrophages	Myeloid cells_Macrophages	BoneMarrow	Myeloid cells_Macrophages	Myeloid cells_Macrophages	7	14505	BoneMarrow	3
+BoneMarrow	BoneMarrow.Myeloid cells_Monocytes	Myeloid cells_Monocytes	BoneMarrow	Myeloid cells_Monocytes	Myeloid cells_Monocytes	1	4221		0
+BoneMarrow	BoneMarrow.Myeloid cells_Promonocytes	Myeloid cells_Promonocytes	BoneMarrow	Myeloid cells_Promonocytes	Myeloid cells_Promonocytes	5	50024		0
+BoneMarrow	BoneMarrow.Vascular endothelial cells	Vascular endothelial cells	BoneMarrow	Vascular endothelial cells	Vascular endothelial cells	3	4583		0
+Cecum	Cecum.Adipocytes	Adipocytes	Cecum	Adipocytes	Adipocytes	1	166		0
+Cecum	Cecum.Cecal epithelial cells	Cecal epithelial cells	Cecum	Cecal epithelial cells	Cecal epithelial cells	4	154928	Cecum	3
+Cecum	Cecum.Enteric glia	Enteric glia	Cecum	Enteric glia	Enteric glia	2	506	Cecum	1
+Cecum	Cecum.Enteric neurons	Enteric neurons	Cecum	Enteric neurons	Enteric neurons	1	111		0
+Cecum	Cecum.Enteroendocrine cells	Enteroendocrine cells	Cecum	Enteroendocrine cells	Enteroendocrine cells	5	841		0
+Cecum	Cecum.Fibroblasts	Fibroblasts	Cecum	Fibroblasts	Fibroblasts	6	9004	Cecum	1
+Cecum	Cecum.Goblet cells	Goblet cells	Cecum	Goblet cells	Goblet cells	3	8925		0
+Cecum	Cecum.Interstitial cells of Cajal	Interstitial cells of Cajal	Cecum	Interstitial cells of Cajal	Interstitial cells of Cajal	1	623		0
+Cecum	Cecum.Lymphatic endothelial cells	Lymphatic endothelial cells	Cecum	Lymphatic endothelial cells	Lymphatic endothelial cells	1	1083		0
+Cecum	Cecum.Lymphoid cells_B cells	Lymphoid cells_B cells	Cecum	Lymphoid cells_B cells	Lymphoid cells_B cells	4	16366	Cecum	1
+Cecum	Cecum.Lymphoid cells_ILC2	Lymphoid cells_ILC2	Cecum	Lymphoid cells_ILC2	Lymphoid cells_ILC2	1	348		0
+Cecum	Cecum.Lymphoid cells_ILC3	Lymphoid cells_ILC3	Cecum	Lymphoid cells_ILC3	Lymphoid cells_ILC3	1	1331		0
+Cecum	Cecum.Lymphoid cells_NK cells	Lymphoid cells_NK cells	Cecum	Lymphoid cells_NK cells	Lymphoid cells_NK cells	2	517	Cecum	1
+Cecum	Cecum.Lymphoid cells_Plasma cells	Lymphoid cells_Plasma cells	Cecum	Lymphoid cells_Plasma cells	Lymphoid cells_Plasma cells	2	2992	Cecum	2
+Cecum	Cecum.Lymphoid cells_T cells	Lymphoid cells_T cells	Cecum	Lymphoid cells_T cells	Lymphoid cells_T cells	9	7593	Cecum	7
+Cecum	Cecum.Mesothelial cells	Mesothelial cells	Cecum	Mesothelial cells	Mesothelial cells	1	234		0
+Cecum	Cecum.Myeloid cells_Dendritic cells	Myeloid cells_Dendritic cells	Cecum	Myeloid cells_Dendritic cells	Myeloid cells_Dendritic cells	5	2070		0
+Cecum	Cecum.Myeloid cells_Eosinophils	Myeloid cells_Eosinophils	Cecum	Myeloid cells_Eosinophils	Myeloid cells_Eosinophils	1	735		0
+Cecum	Cecum.Myeloid cells_Macrophages	Myeloid cells_Macrophages	Cecum	Myeloid cells_Macrophages	Myeloid cells_Macrophages	6	11721	Cecum	4
+Cecum	Cecum.Myeloid cells_Mast cells	Myeloid cells_Mast cells	Cecum	Myeloid cells_Mast cells	Myeloid cells_Mast cells	1	37		0
+Cecum	Cecum.Myeloid cells_Monocytes	Myeloid cells_Monocytes	Cecum	Myeloid cells_Monocytes	Myeloid cells_Monocytes	3	932		0
+Cecum	Cecum.Myeloid cells_Neutrophils	Myeloid cells_Neutrophils	Cecum	Myeloid cells_Neutrophils	Myeloid cells_Neutrophils	2	101		0
+Cecum	Cecum.Pericytes	Pericytes	Cecum	Pericytes	Pericytes	4	627	Cecum	1
+Cecum	Cecum.Smooth muscle cells	Smooth muscle cells	Cecum	Smooth muscle cells	Smooth muscle cells	6	8367	Cecum	2
+Cecum	Cecum.Vascular endothelial cells	Vascular endothelial cells	Cecum	Vascular endothelial cells	Vascular endothelial cells	3	1682		0
+Colon	Colon.Adipocytes	Adipocytes	Colon	Adipocytes	Adipocytes	1	547		0
+Colon	Colon.Colonic epithelial cells	Colonic epithelial cells	Colon	Colonic epithelial cells	Colonic epithelial cells	19	200771	Colon	1
+Colon	Colon.Enteric glia	Enteric glia	Colon	Enteric glia	Enteric glia	2	2328	Colon	1
+Colon	Colon.Enteric neurons	Enteric neurons	Colon	Enteric neurons	Enteric neurons	5	918		0
+Colon	Colon.Enteroendocrine cells	Enteroendocrine cells	Colon	Enteroendocrine cells	Enteroendocrine cells	9	4567		0
+Colon	Colon.Fibroblasts	Fibroblasts	Colon	Fibroblasts	Fibroblasts	10	28077	Colon	1
+Colon	Colon.Follicular dendritic cells	Follicular dendritic cells	Colon	Follicular dendritic cells	Follicular dendritic cells	2	767		0
+Colon	Colon.Goblet cells	Goblet cells	Colon	Goblet cells	Goblet cells	8	121589		0
+Colon	Colon.Interstitial cells of Cajal	Interstitial cells of Cajal	Colon	Interstitial cells of Cajal	Interstitial cells of Cajal	2	2615	Colon	1
+Colon	Colon.Lymphatic endothelial cells	Lymphatic endothelial cells	Colon	Lymphatic endothelial cells	Lymphatic endothelial cells	1	3003		0
+Colon	Colon.Lymphoid cells_B cells	Lymphoid cells_B cells	Colon	Lymphoid cells_B cells	Lymphoid cells_B cells	4	12838	Colon	1
+Colon	Colon.Lymphoid cells_ILC1	Lymphoid cells_ILC1	Colon	Lymphoid cells_ILC1	Lymphoid cells_ILC1	1	334		0
+Colon	Colon.Lymphoid cells_ILC2	Lymphoid cells_ILC2	Colon	Lymphoid cells_ILC2	Lymphoid cells_ILC2	3	1097	Colon	2
+Colon	Colon.Lymphoid cells_ILC3	Lymphoid cells_ILC3	Colon	Lymphoid cells_ILC3	Lymphoid cells_ILC3	1	1983		0
+Colon	Colon.Lymphoid cells_NK cells	Lymphoid cells_NK cells	Colon	Lymphoid cells_NK cells	Lymphoid cells_NK cells	1	483		0
+Colon	Colon.Lymphoid cells_Plasma cells	Lymphoid cells_Plasma cells	Colon	Lymphoid cells_Plasma cells	Lymphoid cells_Plasma cells	3	8108	Colon	3
+Colon	Colon.Lymphoid cells_T cells	Lymphoid cells_T cells	Colon	Lymphoid cells_T cells	Lymphoid cells_T cells	9	7757	Colon	6
+Colon	Colon.Mesothelial cells	Mesothelial cells	Colon	Mesothelial cells	Mesothelial cells	1	351		0
+Colon	Colon.Myeloid cells_Dendritic cells	Myeloid cells_Dendritic cells	Colon	Myeloid cells_Dendritic cells	Myeloid cells_Dendritic cells	5	3155	Colon	1
+Colon	Colon.Myeloid cells_Eosinophils	Myeloid cells_Eosinophils	Colon	Myeloid cells_Eosinophils	Myeloid cells_Eosinophils	1	630		0
+Colon	Colon.Myeloid cells_Macrophages	Myeloid cells_Macrophages	Colon	Myeloid cells_Macrophages	Myeloid cells_Macrophages	5	24709	Colon	5
+Colon	Colon.Myeloid cells_Mast cells	Myeloid cells_Mast cells	Colon	Myeloid cells_Mast cells	Myeloid cells_Mast cells	1	18		0
+Colon	Colon.Myeloid cells_Monocytes	Myeloid cells_Monocytes	Colon	Myeloid cells_Monocytes	Myeloid cells_Monocytes	3	845		0
+Colon	Colon.Myeloid cells_Neutrophils	Myeloid cells_Neutrophils	Colon	Myeloid cells_Neutrophils	Myeloid cells_Neutrophils	1	81		0
+Colon	Colon.Pericytes	Pericytes	Colon	Pericytes	Pericytes	5	1754		0
+Colon	Colon.Smooth muscle cells	Smooth muscle cells	Colon	Smooth muscle cells	Smooth muscle cells	9	14782	Colon	2
+Colon	Colon.Tuft cells	Tuft cells	Colon	Tuft cells	Tuft cells	2	617		0
+Colon	Colon.Vascular endothelial cells	Vascular endothelial cells	Colon	Vascular endothelial cells	Vascular endothelial cells	3	7702		0
+Esophagus	Esophagus.Adipocytes	Adipocytes	Esophagus	Adipocytes	Adipocytes	2	646		0
+Esophagus	Esophagus.Enteric glia	Enteric glia	Esophagus	Enteric glia	Enteric glia	3	756		0
+Esophagus	Esophagus.Esophageal epithelial cells	Esophageal epithelial cells	Esophagus	Esophageal epithelial cells	Esophageal epithelial cells	5	14476		0
+Esophagus	Esophagus.Fibroblasts	Fibroblasts	Esophagus	Fibroblasts	Fibroblasts	9	5217		0
+Esophagus	Esophagus.Gland mucous secreting cells	Gland mucous secreting cells	Esophagus	Gland mucous secreting cells	Gland mucous secreting cells	3	480		0
+Esophagus	Esophagus.Hepatocytes	Hepatocytes	Esophagus	Hepatocytes	Hepatocytes	1	86		0
+Esophagus	Esophagus.Lymphatic endothelial cells	Lymphatic endothelial cells	Esophagus	Lymphatic endothelial cells	Lymphatic endothelial cells	1	569		0
+Esophagus	Esophagus.Lymphoid cells_B cells	Lymphoid cells_B cells	Esophagus	Lymphoid cells_B cells	Lymphoid cells_B cells	2	1353		0
+Esophagus	Esophagus.Lymphoid cells_ILC2	Lymphoid cells_ILC2	Esophagus	Lymphoid cells_ILC2	Lymphoid cells_ILC2	1	118		0
+Esophagus	Esophagus.Lymphoid cells_NK cells	Lymphoid cells_NK cells	Esophagus	Lymphoid cells_NK cells	Lymphoid cells_NK cells	1	52		0
+Esophagus	Esophagus.Lymphoid cells_Plasma cells	Lymphoid cells_Plasma cells	Esophagus	Lymphoid cells_Plasma cells	Lymphoid cells_Plasma cells	1	213		0
+Esophagus	Esophagus.Lymphoid cells_T cells	Lymphoid cells_T cells	Esophagus	Lymphoid cells_T cells	Lymphoid cells_T cells	4	402		0
+Esophagus	Esophagus.Mesothelial cells	Mesothelial cells	Esophagus	Mesothelial cells	Mesothelial cells	1	658		0
+Esophagus	Esophagus.Myeloid cells_Macrophages	Myeloid cells_Macrophages	Esophagus	Myeloid cells_Macrophages	Myeloid cells_Macrophages	5	2772	Esophagus	2
+Esophagus	Esophagus.Pericytes	Pericytes	Esophagus	Pericytes	Pericytes	3	602	Esophagus	1
+Esophagus	Esophagus.Satellite cells	Satellite cells	Esophagus	Satellite cells	Satellite cells	1	616		0
+Esophagus	Esophagus.Skeletal muscle cells	Skeletal muscle cells	Esophagus	Skeletal muscle cells	Skeletal muscle cells	6	9683		0
+Esophagus	Esophagus.Smooth muscle cells	Smooth muscle cells	Esophagus	Smooth muscle cells	Smooth muscle cells	3	2162		0
+Esophagus	Esophagus.Vascular endothelial cells	Vascular endothelial cells	Esophagus	Vascular endothelial cells	Vascular endothelial cells	4	1248		0
+Eye	Eye.Adipocytes	Adipocytes	Eye	Adipocytes	Adipocytes	1	342		0
+Eye	Eye.Amacrine cells	Amacrine cells	Eye	Amacrine cells	Amacrine cells	34	56851	Eye	3
+Eye	Eye.Ciliary body cells	Ciliary body cells	Eye	Ciliary body cells	Ciliary body cells	3	13350		0
+Eye	Eye.Ciliary body epithelial cells	Ciliary body epithelial cells	Eye	Ciliary body epithelial cells	Ciliary body epithelial cells	2	1242		0
+Eye	Eye.Cone bipolar cells	Cone bipolar cells	Eye	Cone bipolar cells	Cone bipolar cells	13	49637		0
+Eye	Eye.Cone photoreceptor cells	Cone photoreceptor cells	Eye	Cone photoreceptor cells	Cone photoreceptor cells	4	33412	Eye	1
+Eye	Eye.Corneal epithelial cells	Corneal epithelial cells	Eye	Corneal epithelial cells	Corneal epithelial cells	3	4568		0
+Eye	Eye.Dilator muscle cells	Dilator muscle cells	Eye	Dilator muscle cells	Dilator muscle cells	2	8505		0
+Eye	Eye.Fibroblasts	Fibroblasts	Eye	Fibroblasts	Fibroblasts	12	26347	Eye	1
+Eye	Eye.GABAergic amacrine cells_Chat	GABAergic amacrine cells_Chat	Eye	GABAergic amacrine cells_Chat	GABAergic amacrine cells_Chat	2	6775		0
+Eye	Eye.Glycinergic amacrine cells	Glycinergic amacrine cells	Eye	Glycinergic amacrine cells	Glycinergic amacrine cells	1	12434		0
+Eye	Eye.Glycinergic amacrine cells_Prdm13	Glycinergic amacrine cells_Prdm13	Eye	Glycinergic amacrine cells_Prdm13	Glycinergic amacrine cells_Prdm13	12	35653	Eye	4
+Eye	Eye.Iris pigment epithelial cells	Iris pigment epithelial cells	Eye	Iris pigment epithelial cells	Iris pigment epithelial cells	2	2081		0
+Eye	Eye.Lens epithelial cells	Lens epithelial cells	Eye	Lens epithelial cells	Lens epithelial cells	1	470		0
+Eye	Eye.Lens fiber cells	Lens fiber cells	Eye	Lens fiber cells	Lens fiber cells	3	2708	Eye	1
+Eye	Eye.Lymphatic endothelial cells	Lymphatic endothelial cells	Eye	Lymphatic endothelial cells	Lymphatic endothelial cells	2	687		0
+Eye	Eye.Lymphoid cells_B cells	Lymphoid cells_B cells	Eye	Lymphoid cells_B cells	Lymphoid cells_B cells	1	346		0
+Eye	Eye.Lymphoid cells_ILC3	Lymphoid cells_ILC3	Eye	Lymphoid cells_ILC3	Lymphoid cells_ILC3	1	106		0
+Eye	Eye.Lymphoid cells_NK cells	Lymphoid cells_NK cells	Eye	Lymphoid cells_NK cells	Lymphoid cells_NK cells	1	121		0
+Eye	Eye.Lymphoid cells_T cells	Lymphoid cells_T cells	Eye	Lymphoid cells_T cells	Lymphoid cells_T cells	2	558		0
+Eye	Eye.Melanocytes	Melanocytes	Eye	Melanocytes	Melanocytes	2	8663		0
+Eye	Eye.Muller glia cells	Muller glia cells	Eye	Muller glia cells	Muller glia cells	3	30185		0
+Eye	Eye.Myeloid cells_Basophils	Myeloid cells_Basophils	Eye	Myeloid cells_Basophils	Myeloid cells_Basophils	1	3		0
+Eye	Eye.Myeloid cells_Dendritic cells	Myeloid cells_Dendritic cells	Eye	Myeloid cells_Dendritic cells	Myeloid cells_Dendritic cells	3	198		0
+Eye	Eye.Myeloid cells_Macrophages	Myeloid cells_Macrophages	Eye	Myeloid cells_Macrophages	Myeloid cells_Macrophages	4	4867	Eye	1
+Eye	Eye.Myeloid cells_Microglia	Myeloid cells_Microglia	Eye	Myeloid cells_Microglia	Myeloid cells_Microglia	2	1055	Eye	1
+Eye	Eye.Myeloid cells_Monocytes	Myeloid cells_Monocytes	Eye	Myeloid cells_Monocytes	Myeloid cells_Monocytes	1	308		0
+Eye	Eye.Myeloid cells_Neutrophils	Myeloid cells_Neutrophils	Eye	Myeloid cells_Neutrophils	Myeloid cells_Neutrophils	1	36		0
+Eye	Eye.Pericytes	Pericytes	Eye	Pericytes	Pericytes	4	1789		0
+Eye	Eye.Retinal ganglion cells	Retinal ganglion cells	Eye	Retinal ganglion cells	Retinal ganglion cells	18	18207		0
+Eye	Eye.Retinal horizontal cells	Retinal horizontal cells	Eye	Retinal horizontal cells	Retinal horizontal cells	1	5327		0
+Eye	Eye.Retinal pigment epithelial cells	Retinal pigment epithelial cells	Eye	Retinal pigment epithelial cells	Retinal pigment epithelial cells	1	10149		0
+Eye	Eye.Rod bipolar cells	Rod bipolar cells	Eye	Rod bipolar cells	Rod bipolar cells	1	17813		0
+Eye	Eye.Rod photoreceptor cells	Rod photoreceptor cells	Eye	Rod photoreceptor cells	Rod photoreceptor cells	3	236491	Eye	1
+Eye	Eye.Schwann cells_myelinating	Schwann cells	Eye	Schwann cells_myelinating	Schwann cells_myelinating	1	556		0
+Eye	Eye.Schwann cells_nonmyelinating	Schwann cells	Eye	Schwann cells_nonmyelinating	Schwann cells_nonmyelinating	2	861		0
+Eye	Eye.Sphincter muscle cells	Sphincter muscle cells	Eye	Sphincter muscle cells	Sphincter muscle cells	3	2543		0
+Eye	Eye.Vascular endothelial cells	Vascular endothelial cells	Eye	Vascular endothelial cells	Vascular endothelial cells	6	7662	Eye	1
+Heart	Heart.Adipocytes	Adipocytes	Heart	Adipocytes	Adipocytes	1	202		0
+Heart	Heart.Atrial cardiomyocytes	Atrial cardiomyocytes	Heart	Atrial cardiomyocytes	Atrial cardiomyocytes	3	1904		0
+Heart	Heart.Brown adipocytes	Brown adipocytes	Heart	Brown adipocytes	Brown adipocytes	1	63		0
+Heart	Heart.Endocardial endothelial cells	Endocardial endothelial cells	Heart	Endocardial endothelial cells	Endocardial endothelial cells	3	1596	Heart	1
+Heart	Heart.Erythroid cells	Erythroid cells	Heart	Erythroid cells	Erythroid cells	1	15		0
+Heart	Heart.Fibroblasts	Fibroblasts	Heart	Fibroblasts	Fibroblasts	5	24026	Heart	3
+Heart	Heart.Lymphatic endothelial cells	Lymphatic endothelial cells	Heart	Lymphatic endothelial cells	Lymphatic endothelial cells	1	808		0
+Heart	Heart.Lymphoid cells_B cells	Lymphoid cells_B cells	Heart	Lymphoid cells_B cells	Lymphoid cells_B cells	5	2208		0
+Heart	Heart.Lymphoid cells_ILC1	Lymphoid cells_ILC1	Heart	Lymphoid cells_ILC1	Lymphoid cells_ILC1	1	50		0
+Heart	Heart.Lymphoid cells_ILC2	Lymphoid cells_ILC2	Heart	Lymphoid cells_ILC2	Lymphoid cells_ILC2	1	174		0
+Heart	Heart.Lymphoid cells_NK cells	Lymphoid cells_NK cells	Heart	Lymphoid cells_NK cells	Lymphoid cells_NK cells	1	256		0
+Heart	Heart.Lymphoid cells_T cells	Lymphoid cells_T cells	Heart	Lymphoid cells_T cells	Lymphoid cells_T cells	5	1292	Heart	2
+Heart	Heart.Melanocytes	Melanocytes	Heart	Melanocytes	Melanocytes	1	44		0
+Heart	Heart.Mesothelial cells	Mesothelial cells	Heart	Mesothelial cells	Mesothelial cells	1	413		0
+Heart	Heart.Myeloid cells_Basophils	Myeloid cells_Basophils	Heart	Myeloid cells_Basophils	Myeloid cells_Basophils	1	24		0
+Heart	Heart.Myeloid cells_Dendritic cells	Myeloid cells_Dendritic cells	Heart	Myeloid cells_Dendritic cells	Myeloid cells_Dendritic cells	7	813		0
+Heart	Heart.Myeloid cells_Macrophages	Myeloid cells_Macrophages	Heart	Myeloid cells_Macrophages	Myeloid cells_Macrophages	2	10805		0
+Heart	Heart.Myeloid cells_Mast cells	Myeloid cells_Mast cells	Heart	Myeloid cells_Mast cells	Myeloid cells_Mast cells	1	22		0
+Heart	Heart.Myeloid cells_Neutrophils	Myeloid cells_Neutrophils	Heart	Myeloid cells_Neutrophils	Myeloid cells_Neutrophils	1	330		0
+Heart	Heart.Pericytes	Pericytes	Heart	Pericytes	Pericytes	3	13799		0
+Heart	Heart.Schwann cells	Schwann cells	Heart	Schwann cells	Schwann cells	1	529		0
+Heart	Heart.Smooth muscle cells	Smooth muscle cells	Heart	Smooth muscle cells	Smooth muscle cells	3	290		0
+Heart	Heart.Vascular endothelial cells	Vascular endothelial cells	Heart	Vascular endothelial cells	Vascular endothelial cells	6	34960	Heart	3
+Heart	Heart.Ventricular cardiomyocytes	Ventricular cardiomyocytes	Heart	Ventricular cardiomyocytes	Ventricular cardiomyocytes	3	58461	Heart	1
+Intestine	Intestine.Adipocytes	Adipocytes	Intestine	Adipocytes	Adipocytes	1	709		0
+Intestine	Intestine.Enteric glia	Enteric glia	Intestine	Enteric glia	Enteric glia	2	1830		0
+Intestine	Intestine.Enteric neurons	Enteric neurons	Intestine	Enteric neurons	Enteric neurons	6	1322		0
+Intestine	Intestine.Enteroendocrine cells	Enteroendocrine cells	Intestine	Enteroendocrine cells	Enteroendocrine cells	9	2807		0
+Intestine	Intestine.Fibroblasts	Fibroblasts	Intestine	Fibroblasts	Fibroblasts	10	23806	Intestine	1
+Intestine	Intestine.Follicular dendritic cells	Follicular dendritic cells	Intestine	Follicular dendritic cells	Follicular dendritic cells	5	1282		0
+Intestine	Intestine.Goblet cells	Goblet cells	Intestine	Goblet cells	Goblet cells	6	14916	Intestine	1
+Intestine	Intestine.Goblet cells_Muc5ac	Goblet cells_Muc5ac	Intestine	Goblet cells_Muc5ac	Goblet cells_Muc5ac	2	630		0
+Intestine	Intestine.Goblet cells_Muc6	Goblet cells_Muc6	Intestine	Goblet cells_Muc6	Goblet cells_Muc6	5	4423		0
+Intestine	Intestine.Interstitial cells of Cajal	Interstitial cells of Cajal	Intestine	Interstitial cells of Cajal	Interstitial cells of Cajal	1	756		0
+Intestine	Intestine.Intestinal epithelial cells	Intestinal epithelial cells	Intestine	Intestinal epithelial cells	Intestinal epithelial cells	23	242607	Intestine	3
+Intestine	Intestine.Lymphatic endothelial cells	Lymphatic endothelial cells	Intestine	Lymphatic endothelial cells	Lymphatic endothelial cells	3	3218	Intestine	1
+Intestine	Intestine.Lymphoid cells_B cells	Lymphoid cells_B cells	Intestine	Lymphoid cells_B cells	Lymphoid cells_B cells	5	45761		0
+Intestine	Intestine.Lymphoid cells_ILC1	Lymphoid cells_ILC1	Intestine	Lymphoid cells_ILC1	Lymphoid cells_ILC1	1	531		0
+Intestine	Intestine.Lymphoid cells_ILC3	Lymphoid cells_ILC3	Intestine	Lymphoid cells_ILC3	Lymphoid cells_ILC3	2	5331	Intestine	2
+Intestine	Intestine.Lymphoid cells_NK cells	Lymphoid cells_NK cells	Intestine	Lymphoid cells_NK cells	Lymphoid cells_NK cells	1	201		0
+Intestine	Intestine.Lymphoid cells_Plasma cells	Lymphoid cells_Plasma cells	Intestine	Lymphoid cells_Plasma cells	Lymphoid cells_Plasma cells	5	25370	Intestine	1
+Intestine	Intestine.Lymphoid cells_T cells	Lymphoid cells_T cells	Intestine	Lymphoid cells_T cells	Lymphoid cells_T cells	15	35096	Intestine	8
+Intestine	Intestine.Mesothelial cells	Mesothelial cells	Intestine	Mesothelial cells	Mesothelial cells	2	1018		0
+Intestine	Intestine.Myeloid cells_Dendritic cells	Myeloid cells_Dendritic cells	Intestine	Myeloid cells_Dendritic cells	Myeloid cells_Dendritic cells	7	8492	Intestine	1
+Intestine	Intestine.Myeloid cells_Macrophages	Myeloid cells_Macrophages	Intestine	Myeloid cells_Macrophages	Myeloid cells_Macrophages	6	28703	Intestine	3
+Intestine	Intestine.Myeloid cells_Mast cells	Myeloid cells_Mast cells	Intestine	Myeloid cells_Mast cells	Myeloid cells_Mast cells	4	6630	Intestine	1
+Intestine	Intestine.Myeloid cells_Monocytes	Myeloid cells_Monocytes	Intestine	Myeloid cells_Monocytes	Myeloid cells_Monocytes	4	1479	Intestine	3
+Intestine	Intestine.Myeloid cells_Neutrophils	Myeloid cells_Neutrophils	Intestine	Myeloid cells_Neutrophils	Myeloid cells_Neutrophils	1	404		0
+Intestine	Intestine.Pancreatic acinar cells	Pancreatic acinar cells	Intestine	Pancreatic acinar cells	Pancreatic acinar cells	1	643		0
+Intestine	Intestine.Paneth cells	Paneth cells	Intestine	Paneth cells	Paneth cells	7	35886	Intestine	4
+Intestine	Intestine.Pericytes	Pericytes	Intestine	Pericytes	Pericytes	4	1513		0
+Intestine	Intestine.Smooth muscle cells	Smooth muscle cells	Intestine	Smooth muscle cells	Smooth muscle cells	9	7701		0
+Intestine	Intestine.Tuft cells	Tuft cells	Intestine	Tuft cells	Tuft cells	3	1060		0
+Intestine	Intestine.Vascular endothelial cells	Vascular endothelial cells	Intestine	Vascular endothelial cells	Vascular endothelial cells	4	9017		0
+Kidney	Kidney.Adipocytes	Adipocytes	Kidney	Adipocytes	Adipocytes	1	147		0
+Kidney	Kidney.Connecting tubule cells	Connecting tubule cells	Kidney	Connecting tubule cells	Connecting tubule cells	5	58234	Kidney	5
+Kidney	Kidney.Distal convoluted tubule cells	Distal convoluted tubule cells	Kidney	Distal convoluted tubule cells	Distal convoluted tubule cells	5	99971	Kidney	2
+Kidney	Kidney.Erythroid cells	Erythroid cells	Kidney	Erythroid cells	Erythroid cells	1	3		0
+Kidney	Kidney.Fibroblasts	Fibroblasts	Kidney	Fibroblasts	Fibroblasts	7	22641		0
+Kidney	Kidney.Juxtaglomerular cells	Juxtaglomerular cells	Kidney	Juxtaglomerular cells	Juxtaglomerular cells	2	1930	Kidney	2
+Kidney	Kidney.Lymphoid cells_B cells	Lymphoid cells_B cells	Kidney	Lymphoid cells_B cells	Lymphoid cells_B cells	5	1831		0
+Kidney	Kidney.Lymphoid cells_ILC1	Lymphoid cells_ILC1	Kidney	Lymphoid cells_ILC1	Lymphoid cells_ILC1	1	78		0
+Kidney	Kidney.Lymphoid cells_ILC3	Lymphoid cells_ILC3	Kidney	Lymphoid cells_ILC3	Lymphoid cells_ILC3	2	252	Kidney	2
+Kidney	Kidney.Lymphoid cells_NK cells	Lymphoid cells_NK cells	Kidney	Lymphoid cells_NK cells	Lymphoid cells_NK cells	1	207		0
+Kidney	Kidney.Lymphoid cells_Plasma cells	Lymphoid cells_Plasma cells	Kidney	Lymphoid cells_Plasma cells	Lymphoid cells_Plasma cells	3	603	Kidney	2
+Kidney	Kidney.Lymphoid cells_T cells	Lymphoid cells_T cells	Kidney	Lymphoid cells_T cells	Lymphoid cells_T cells	7	2647	Kidney	2
+Kidney	Kidney.Myeloid cells_Basophils	Myeloid cells_Basophils	Kidney	Myeloid cells_Basophils	Myeloid cells_Basophils	1	24		0
+Kidney	Kidney.Myeloid cells_Dendritic cells	Myeloid cells_Dendritic cells	Kidney	Myeloid cells_Dendritic cells	Myeloid cells_Dendritic cells	4	1093	Kidney	1
+Kidney	Kidney.Myeloid cells_Eosinophils	Myeloid cells_Eosinophils	Kidney	Myeloid cells_Eosinophils	Myeloid cells_Eosinophils	1	29		0
+Kidney	Kidney.Myeloid cells_Macrophages	Myeloid cells_Macrophages	Kidney	Myeloid cells_Macrophages	Myeloid cells_Macrophages	3	5782	Kidney	3
+Kidney	Kidney.Myeloid cells_Monocytes	Myeloid cells_Monocytes	Kidney	Myeloid cells_Monocytes	Myeloid cells_Monocytes	3	1157	Kidney	1
+Kidney	Kidney.Myeloid cells_Neutrophils	Myeloid cells_Neutrophils	Kidney	Myeloid cells_Neutrophils	Myeloid cells_Neutrophils	1	97		0
+Kidney	Kidney.Parietal epithelial cells_Myrf	Parietal epithelial cells	Kidney	Parietal epithelial cells_Myrf	Parietal epithelial cells_Myrf	3	3738	Kidney	3
+Kidney	Kidney.Parietal epithelial cells_Ncam1	Parietal epithelial cells	Kidney	Parietal epithelial cells_Ncam1	Parietal epithelial cells_Ncam1	4	5074	Kidney	2
+Kidney	Kidney.Parietal epithelial cells_Ror2	Parietal epithelial cells	Kidney	Parietal epithelial cells_Ror2	Parietal epithelial cells_Ror2	5	2434	Kidney	5
+Kidney	Kidney.Pericytes	Pericytes	Kidney	Pericytes	Pericytes	4	2459		0
+Kidney	Kidney.Podocytes	Podocytes	Kidney	Podocytes	Podocytes	3	6117	Kidney	2
+Kidney	Kidney.Principal cells	Principal cells	Kidney	Principal cells	Principal cells	4	21166		0
+Kidney	Kidney.Proximal tubule cells	Proximal tubule cells	Kidney	Proximal tubule cells	Proximal tubule cells	5	391147	Kidney	2
+Kidney	Kidney.Proximal tubule cells_S3T2	Proximal tubule cells_S3T2	Kidney	Proximal tubule cells_S3T2	Proximal tubule cells_S3T2	9	121744	Kidney	4
+Kidney	Kidney.Short descending limb of LOH cells	Short descending limb of LOH cells	Kidney	Short descending limb of LOH cells	Short descending limb of LOH cells	2	6982	Kidney	1
+Kidney	Kidney.Thick ascending limb of LOH cells	Thick ascending limb of LOH cells	Kidney	Thick ascending limb of LOH cells	Thick ascending limb of LOH cells	6	146725	Kidney	4
+Kidney	Kidney.Thin ascending limb of LOH cells	Thin ascending limb of LOH cells	Kidney	Thin ascending limb of LOH cells	Thin ascending limb of LOH cells	1	2413		0
+Kidney	Kidney.Thin descending limb of LOH cells	Thin descending limb of LOH cells	Kidney	Thin descending limb of LOH cells	Thin descending limb of LOH cells	6	14155	Kidney	1
+Kidney	Kidney.Type A intercalated cells	Type A intercalated cells	Kidney	Type A intercalated cells	Type A intercalated cells	3	19695	Kidney	1
+Kidney	Kidney.Type B intercalated cells	Type B intercalated cells	Kidney	Type B intercalated cells	Type B intercalated cells	5	18527	Kidney	2
+Kidney	Kidney.Urothelial cells	Urothelial cells	Kidney	Urothelial cells	Urothelial cells	4	1814		0
+Kidney	Kidney.Vascular endothelial cells	Vascular endothelial cells	Kidney	Vascular endothelial cells	Vascular endothelial cells	11	72197	Kidney	4
+Liver	Liver.Adipocytes	Adipocytes	Liver	Adipocytes	Adipocytes	1	132		0
+Liver	Liver.Cholangiocytes	Cholangiocytes	Liver	Cholangiocytes	Cholangiocytes	2	4727		0
+Liver	Liver.Erythroid cells	Erythroid cells	Liver	Erythroid cells	Erythroid cells	1	1		0
+Liver	Liver.Hepatic stellate cells	Hepatic stellate cells	Liver	Hepatic stellate cells	Hepatic stellate cells	5	23507	Liver	3
+Liver	Liver.Hepatocytes	Hepatocytes	Liver	Hepatocytes	Hepatocytes	9	218980	Liver	3
+Liver	Liver.Lymphoid cells_B cells	Lymphoid cells_B cells	Liver	Lymphoid cells_B cells	Lymphoid cells_B cells	3	4936	Liver	1
+Liver	Liver.Lymphoid cells_ILC1	Lymphoid cells_ILC1	Liver	Lymphoid cells_ILC1	Lymphoid cells_ILC1	1	852		0
+Liver	Liver.Lymphoid cells_ILC3	Lymphoid cells_ILC3	Liver	Lymphoid cells_ILC3	Lymphoid cells_ILC3	1	227		0
+Liver	Liver.Lymphoid cells_NK cells	Lymphoid cells_NK cells	Liver	Lymphoid cells_NK cells	Lymphoid cells_NK cells	1	337		0
+Liver	Liver.Lymphoid cells_Plasma cells	Lymphoid cells_Plasma cells	Liver	Lymphoid cells_Plasma cells	Lymphoid cells_Plasma cells	2	224	Liver	2
+Liver	Liver.Lymphoid cells_T cells	Lymphoid cells_T cells	Liver	Lymphoid cells_T cells	Lymphoid cells_T cells	8	5435	Liver	5
+Liver	Liver.Mesothelial cells	Mesothelial cells	Liver	Mesothelial cells	Mesothelial cells	2	608		0
+Liver	Liver.Myeloid cells_Basophils	Myeloid cells_Basophils	Liver	Myeloid cells_Basophils	Myeloid cells_Basophils	1	56		0
+Liver	Liver.Myeloid cells_Dendritic cells	Myeloid cells_Dendritic cells	Liver	Myeloid cells_Dendritic cells	Myeloid cells_Dendritic cells	7	1512	Liver	2
+Liver	Liver.Myeloid cells_Eosinophils	Myeloid cells_Eosinophils	Liver	Myeloid cells_Eosinophils	Myeloid cells_Eosinophils	1	255		0
+Liver	Liver.Myeloid cells_Kupffer cells	Myeloid cells_Kupffer cells	Liver	Myeloid cells_Kupffer cells	Myeloid cells_Kupffer cells	4	14309	Liver	2
+Liver	Liver.Myeloid cells_Macrophages	Myeloid cells_Macrophages	Liver	Myeloid cells_Macrophages	Myeloid cells_Macrophages	4	408	Liver	3
+Liver	Liver.Myeloid cells_Monocytes	Myeloid cells_Monocytes	Liver	Myeloid cells_Monocytes	Myeloid cells_Monocytes	3	1046	Liver	1
+Liver	Liver.Myeloid cells_Neutrophils	Myeloid cells_Neutrophils	Liver	Myeloid cells_Neutrophils	Myeloid cells_Neutrophils	4	284	Liver	1
+Liver	Liver.Vascular endothelial cells	Vascular endothelial cells	Liver	Vascular endothelial cells	Vascular endothelial cells	5	31030	Liver	3
+Lung	Lung.Adipocytes	Adipocytes	Lung	Adipocytes	Adipocytes	1	728		0
+Lung	Lung.Airway basal cells	Airway basal cells	Lung	Airway basal cells	Airway basal cells	1	506		0
+Lung	Lung.Ciliated cells	Ciliated cells	Lung	Ciliated cells	Ciliated cells	4	5555		0
+Lung	Lung.Erythroid cells	Erythroid cells	Lung	Erythroid cells	Erythroid cells	1	12		0
+Lung	Lung.Fibroblasts	Fibroblasts	Lung	Fibroblasts	Fibroblasts	4	19033		0
+Lung	Lung.Lymphatic endothelial cells	Lymphatic endothelial cells	Lung	Lymphatic endothelial cells	Lymphatic endothelial cells	1	1237		0
+Lung	Lung.Lymphoid cells_B cells	Lymphoid cells_B cells	Lung	Lymphoid cells_B cells	Lymphoid cells_B cells	6	28002	Lung	2
+Lung	Lung.Lymphoid cells_ILC2	Lymphoid cells_ILC2	Lung	Lymphoid cells_ILC2	Lymphoid cells_ILC2	1	1683		0
+Lung	Lung.Lymphoid cells_NK cells	Lymphoid cells_NK cells	Lung	Lymphoid cells_NK cells	Lymphoid cells_NK cells	2	3353		0
+Lung	Lung.Lymphoid cells_Plasma cells	Lymphoid cells_Plasma cells	Lung	Lymphoid cells_Plasma cells	Lymphoid cells_Plasma cells	3	2407	Lung	2
+Lung	Lung.Lymphoid cells_T cells	Lymphoid cells_T cells	Lung	Lymphoid cells_T cells	Lymphoid cells_T cells	10	21659	Lung	7
+Lung	Lung.Mesothelial cells	Mesothelial cells	Lung	Mesothelial cells	Mesothelial cells	2	4032		0
+Lung	Lung.Myeloid cells_Alveolar macrophages	Myeloid cells_Alveolar macrophages	Lung	Myeloid cells_Alveolar macrophages	Myeloid cells_Alveolar macrophages	3	17212	Lung	2
+Lung	Lung.Myeloid cells_Basophils	Myeloid cells_Basophils	Lung	Myeloid cells_Basophils	Myeloid cells_Basophils	1	359		0
+Lung	Lung.Myeloid cells_Dendritic cells	Myeloid cells_Dendritic cells	Lung	Myeloid cells_Dendritic cells	Myeloid cells_Dendritic cells	6	7991	Lung	1
+Lung	Lung.Myeloid cells_Eosinophils	Myeloid cells_Eosinophils	Lung	Myeloid cells_Eosinophils	Myeloid cells_Eosinophils	1	524		0
+Lung	Lung.Myeloid cells_Interstitial macrophages	Myeloid cells_Interstitial macrophages	Lung	Myeloid cells_Interstitial macrophages	Myeloid cells_Interstitial macrophages	4	6558	Lung	2
+Lung	Lung.Myeloid cells_Monocytes	Myeloid cells_Monocytes	Lung	Myeloid cells_Monocytes	Myeloid cells_Monocytes	4	10326		0
+Lung	Lung.Myeloid cells_Neutrophils	Myeloid cells_Neutrophils	Lung	Myeloid cells_Neutrophils	Myeloid cells_Neutrophils	1	4702		0
+Lung	Lung.Neuroendocrine cells	Neuroendocrine cells	Lung	Neuroendocrine cells	Neuroendocrine cells	1	166		0
+Lung	Lung.Pericytes	Pericytes	Lung	Pericytes	Pericytes	1	8080		0
+Lung	Lung.Secretory cells	Secretory cells	Lung	Secretory cells	Secretory cells	2	33867		0
+Lung	Lung.Skeletal muscle cells	Skeletal muscle cells	Lung	Skeletal muscle cells	Skeletal muscle cells	1	286		0
+Lung	Lung.Smooth muscle cells	Smooth muscle cells	Lung	Smooth muscle cells	Smooth muscle cells	5	2521	Lung	1
+Lung	Lung.Type I alveolar epithelial cells	Type I alveolar epithelial cells	Lung	Type I alveolar epithelial cells	Type I alveolar epithelial cells	1	43570		0
+Lung	Lung.Type II alveolar epithelial cells	Type II alveolar epithelial cells	Lung	Type II alveolar epithelial cells	Type II alveolar epithelial cells	2	131711	Lung	1
+Lung	Lung.Vascular endothelial cells	Vascular endothelial cells	Lung	Vascular endothelial cells	Vascular endothelial cells	3	64709	Lung	1
+Lung	Lung.Vascular endothelial cells_Aerocytes	Vascular endothelial cells_Aerocytes	Lung	Vascular endothelial cells_Aerocytes	Vascular endothelial cells_Aerocytes	2	12449	Lung	1
+Muscle	Muscle.Adipocytes	Adipocytes	Muscle	Adipocytes	Adipocytes	2	4241	Muscle(quadriceps)	2
+Muscle	Muscle.Erythroid cells	Erythroid cells	Muscle	Erythroid cells	Erythroid cells	3	531		0
+Muscle	Muscle.Fibro–adipogenic progenitors	Fibro-adipogenic progenitors	Muscle	Fibro–adipogenic progenitors	Fibro–adipogenic progenitors	6	24298	Muscle(gastrocnemius)|Muscle(quadriceps)	2
+Muscle	Muscle.Immature myonuclei	Immature myonuclei	Muscle	Immature myonuclei	Immature myonuclei	3	2554		0
+Muscle	Muscle.Lymphatic endothelial cells	Lymphatic endothelial cells	Muscle	Lymphatic endothelial cells	Lymphatic endothelial cells	1	1482		0
+Muscle	Muscle.Lymphoid cells_B cells	Lymphoid cells_B cells	Muscle	Lymphoid cells_B cells	Lymphoid cells_B cells	7	1732	Muscle(quadriceps)	1
+Muscle	Muscle.Lymphoid cells_NK cells	Lymphoid cells_NK cells	Muscle	Lymphoid cells_NK cells	Lymphoid cells_NK cells	1	199		0
+Muscle	Muscle.Lymphoid cells_Plasma cells	Lymphoid cells_Plasma cells	Muscle	Lymphoid cells_Plasma cells	Lymphoid cells_Plasma cells	2	187		0
+Muscle	Muscle.Lymphoid cells_T cells	Lymphoid cells_T cells	Muscle	Lymphoid cells_T cells	Lymphoid cells_T cells	5	815	Muscle(gastrocnemius)|Muscle(quadriceps)	2
+Muscle	Muscle.Muscle satellite cells	Muscle satellite cells	Muscle	Muscle satellite cells	Muscle satellite cells	3	7478	Muscle(quadriceps)	1
+Muscle	Muscle.Myeloid cells_Dendritic cells	Myeloid cells_Dendritic cells	Muscle	Myeloid cells_Dendritic cells	Myeloid cells_Dendritic cells	5	1219	Muscle(gastrocnemius)	1
+Muscle	Muscle.Myeloid cells_Eosinophils	Myeloid cells_Eosinophils	Muscle	Myeloid cells_Eosinophils	Myeloid cells_Eosinophils	2	635	Muscle(quadriceps)	1
+Muscle	Muscle.Myeloid cells_Macrophages	Myeloid cells_Macrophages	Muscle	Myeloid cells_Macrophages	Myeloid cells_Macrophages	4	8982	Muscle(quadriceps)	2
+Muscle	Muscle.Myeloid cells_Mast cells	Myeloid cells_Mast cells	Muscle	Myeloid cells_Mast cells	Myeloid cells_Mast cells	1	24		0
+Muscle	Muscle.Myeloid cells_Monocytes	Myeloid cells_Monocytes	Muscle	Myeloid cells_Monocytes	Myeloid cells_Monocytes	3	1087		0
+Muscle	Muscle.Myeloid cells_Neutrophils	Myeloid cells_Neutrophils	Muscle	Myeloid cells_Neutrophils	Myeloid cells_Neutrophils	4	963	Muscle(gastrocnemius)	1
+Muscle	Muscle.Myotendinous junction myonuclei	Myotendinous junction myonuclei	Muscle	Myotendinous junction myonuclei	Myotendinous junction myonuclei	4	4504	Muscle(quadriceps)	4
+Muscle	Muscle.Neuromuscular junction myonuclei	Neuromuscular junction myonuclei	Muscle	Neuromuscular junction myonuclei	Neuromuscular junction myonuclei	4	2099	Muscle(gastrocnemius)|Muscle(quadriceps)	5
+Muscle	Muscle.Pericytes	Pericytes	Muscle	Pericytes	Pericytes	2	11242	Muscle(quadriceps)	2
+Muscle	Muscle.Schwann cells	Schwann cells	Muscle	Schwann cells	Schwann cells	3	1285	Muscle(quadriceps)	2
+Muscle	Muscle.Smooth muscle cells	Smooth muscle cells	Muscle	Smooth muscle cells	Smooth muscle cells	5	1921		0
+Muscle	Muscle.Tendon progenitors	Tendon progenitors	Muscle	Tendon progenitors	Tendon progenitors	3	358		0
+Muscle	Muscle.Tenocytes	Tenocytes	Muscle	Tenocytes	Tenocytes	5	3794	Muscle(quadriceps)	3
+Muscle	Muscle.Type I myonuclei	Type I myonuclei	Muscle	Type I myonuclei	Type I myonuclei	2	2904		0
+Muscle	Muscle.Type IIA_IIX myonuclei	Type IIA_IIX myonuclei	Muscle	Type IIA_IIX myonuclei	Type IIA_IIX myonuclei	8	38405	Muscle(quadriceps)	3
+Muscle	Muscle.Type IIB myonuclei	Type IIB myonuclei	Muscle	Type IIB myonuclei	Type IIB myonuclei	19	176164	Muscle(quadriceps)	8
+Muscle	Muscle.Vascular endothelial cells	Vascular endothelial cells	Muscle	Vascular endothelial cells	Vascular endothelial cells	5	9344	Muscle(quadriceps)	3
+Ovary/Uterus	Ovary.Adipocytes	Adipocytes	Ovary	Adipocytes	Adipocytes	1	514		0
+Ovary/Uterus	Ovary.Basal epithelial cells	Basal epithelial cells	Ovary	Basal epithelial cells	Basal epithelial cells	5	1928		0
+Ovary/Uterus	Ovary.Epithelial cells	Epithelial cells	Ovary	Epithelial cells	Epithelial cells	10	41196	Ovary/Uterus	1
+Ovary/Uterus	Ovary.Epithelial cells_Oviductal secretory	Epithelial cells_Oviductal secretory	Ovary	Epithelial cells_Oviductal secretory	Epithelial cells_Oviductal secretory	6	5399	Ovary/Uterus	3
+Ovary/Uterus	Ovary.Fibroblasts	Fibroblasts	Ovary	Fibroblasts	Fibroblasts	10	34812	Ovary/Uterus	2
+Ovary/Uterus	Ovary.Granulosa cells	Granulosa cells	Ovary	Granulosa cells	Granulosa cells	5	26441	Ovary/Uterus	4
+Ovary/Uterus	Ovary.Luteal cells	Luteal cells	Ovary	Luteal cells	Luteal cells	4	829		0
+Ovary/Uterus	Ovary.Lymphatic endothelial cells	Lymphatic endothelial cells	Ovary	Lymphatic endothelial cells	Lymphatic endothelial cells	2	1441	Ovary/Uterus	1
+Ovary/Uterus	Ovary.Lymphoid cells_B cells	Lymphoid cells_B cells	Ovary	Lymphoid cells_B cells	Lymphoid cells_B cells	3	746	Ovary/Uterus	2
+Ovary/Uterus	Ovary.Lymphoid cells_ILC2	Lymphoid cells_ILC2	Ovary	Lymphoid cells_ILC2	Lymphoid cells_ILC2	1	406		0
+Ovary/Uterus	Ovary.Lymphoid cells_NK cells	Lymphoid cells_NK cells	Ovary	Lymphoid cells_NK cells	Lymphoid cells_NK cells	2	2534		0
+Ovary/Uterus	Ovary.Lymphoid cells_Plasma cells	Lymphoid cells_Plasma cells	Ovary	Lymphoid cells_Plasma cells	Lymphoid cells_Plasma cells	2	267	Ovary/Uterus	2
+Ovary/Uterus	Ovary.Lymphoid cells_T cells	Lymphoid cells_T cells	Ovary	Lymphoid cells_T cells	Lymphoid cells_T cells	5	2151	Ovary/Uterus	4
+Ovary/Uterus	Ovary.Mesothelial cells	Mesothelial cells	Ovary	Mesothelial cells	Mesothelial cells	4	2524		0
+Ovary/Uterus	Ovary.Myeloid cells_Dendritic cells	Myeloid cells_Dendritic cells	Ovary	Myeloid cells_Dendritic cells	Myeloid cells_Dendritic cells	4	2003		0
+Ovary/Uterus	Ovary.Myeloid cells_Eosinophils	Myeloid cells_Eosinophils	Ovary	Myeloid cells_Eosinophils	Myeloid cells_Eosinophils	1	1948		0
+Ovary/Uterus	Ovary.Myeloid cells_Macrophages	Myeloid cells_Macrophages	Ovary	Myeloid cells_Macrophages	Myeloid cells_Macrophages	4	6863	Ovary/Uterus	2
+Ovary/Uterus	Ovary.Myeloid cells_Monocytes	Myeloid cells_Monocytes	Ovary	Myeloid cells_Monocytes	Myeloid cells_Monocytes	4	1061		0
+Ovary/Uterus	Ovary.Myeloid cells_Neutrophils	Myeloid cells_Neutrophils	Ovary	Myeloid cells_Neutrophils	Myeloid cells_Neutrophils	1	790		0
+Ovary/Uterus	Ovary.Smooth muscle cells	Smooth muscle cells	Ovary	Smooth muscle cells	Smooth muscle cells	6	16121	Ovary/Uterus	2
+Ovary/Uterus	Ovary.Theca cells	Theca cells	Ovary	Theca cells	Theca cells	4	10585	Ovary/Uterus	2
+Ovary/Uterus	Ovary.Vascular endothelial cells	Vascular endothelial cells	Ovary	Vascular endothelial cells	Vascular endothelial cells	5	2142	Ovary/Uterus	3
+Pancreas	Pancreas.Adipocytes	Adipocytes	Pancreas	Adipocytes	Adipocytes	1	914		0
+Pancreas	Pancreas.Enteric glia	Enteric glia	Pancreas	Enteric glia	Enteric glia	1	181		0
+Pancreas	Pancreas.Fibroblasts	Fibroblasts	Pancreas	Fibroblasts	Fibroblasts	6	9117	Pancreas	3
+Pancreas	Pancreas.Lymphatic endothelial cells	Lymphatic endothelial cells	Pancreas	Lymphatic endothelial cells	Lymphatic endothelial cells	3	989		0
+Pancreas	Pancreas.Lymphoid cells_B cells	Lymphoid cells_B cells	Pancreas	Lymphoid cells_B cells	Lymphoid cells_B cells	7	33029		0
+Pancreas	Pancreas.Lymphoid cells_ILC1	Lymphoid cells_ILC1	Pancreas	Lymphoid cells_ILC1	Lymphoid cells_ILC1	1	305		0
+Pancreas	Pancreas.Lymphoid cells_ILC3	Lymphoid cells_ILC3	Pancreas	Lymphoid cells_ILC3	Lymphoid cells_ILC3	1	525		0
+Pancreas	Pancreas.Lymphoid cells_NK cells	Lymphoid cells_NK cells	Pancreas	Lymphoid cells_NK cells	Lymphoid cells_NK cells	1	652		0
+Pancreas	Pancreas.Lymphoid cells_Plasma cells	Lymphoid cells_Plasma cells	Pancreas	Lymphoid cells_Plasma cells	Lymphoid cells_Plasma cells	5	1224	Pancreas	3
+Pancreas	Pancreas.Lymphoid cells_T cells	Lymphoid cells_T cells	Pancreas	Lymphoid cells_T cells	Lymphoid cells_T cells	9	25572	Pancreas	3
+Pancreas	Pancreas.Mesothelial cells	Mesothelial cells	Pancreas	Mesothelial cells	Mesothelial cells	2	883		0
+Pancreas	Pancreas.Myeloid cells_Basophils	Myeloid cells_Basophils	Pancreas	Myeloid cells_Basophils	Myeloid cells_Basophils	1	8		0
+Pancreas	Pancreas.Myeloid cells_Dendritic cells	Myeloid cells_Dendritic cells	Pancreas	Myeloid cells_Dendritic cells	Myeloid cells_Dendritic cells	7	4774		0
+Pancreas	Pancreas.Myeloid cells_Eosinophils	Myeloid cells_Eosinophils	Pancreas	Myeloid cells_Eosinophils	Myeloid cells_Eosinophils	1	142		0
+Pancreas	Pancreas.Myeloid cells_Macrophages	Myeloid cells_Macrophages	Pancreas	Myeloid cells_Macrophages	Myeloid cells_Macrophages	4	5944	Pancreas	3
+Pancreas	Pancreas.Myeloid cells_Monocytes	Myeloid cells_Monocytes	Pancreas	Myeloid cells_Monocytes	Myeloid cells_Monocytes	3	816	Pancreas	1
+Pancreas	Pancreas.Myeloid cells_Neutrophils	Myeloid cells_Neutrophils	Pancreas	Myeloid cells_Neutrophils	Myeloid cells_Neutrophils	2	387		0
+Pancreas	Pancreas.Pancreatic acinar cells	Pancreatic acinar cells	Pancreas	Pancreatic acinar cells	Pancreatic acinar cells	5	200040	Pancreas	1
+Pancreas	Pancreas.Pancreatic ductal cells	Pancreatic ductal cells	Pancreas	Pancreatic ductal cells	Pancreatic ductal cells	5	10298		0
+Pancreas	Pancreas.Pancreatic α-cells	Pancreatic α-cells	Pancreas	Pancreatic α-cells	Pancreatic α-cells	2	2008		0
+Pancreas	Pancreas.Pancreatic β-cells	Pancreatic β-cells	Pancreas	Pancreatic β-cells	Pancreatic β-cells	3	7262		0
+Pancreas	Pancreas.Pancreatic δ-cells	Pancreatic δ-cells	Pancreas	Pancreatic δ-cells	Pancreatic δ-cells	1	389		0
+Pancreas	Pancreas.Pericytes	Pericytes	Pancreas	Pericytes	Pericytes	5	1417		0
+Pancreas	Pancreas.Vascular endothelial cells	Vascular endothelial cells	Pancreas	Vascular endothelial cells	Vascular endothelial cells	6	4559	Pancreas	1
+Skin	Skin.Adipocytes	Adipocytes	Skin	Adipocytes	Adipocytes	1	1187		0
+Skin	Skin.Bulge stem cells	Bulge stem cells	Skin	Bulge stem cells	Bulge stem cells	3	4185	Skin	1
+Skin	Skin.Dermal papilla cells	Dermal papilla cells	Skin	Dermal papilla cells	Dermal papilla cells	6	2187	Skin	2
+Skin	Skin.Dermal sheath cells	Dermal sheath cells	Skin	Dermal sheath cells	Dermal sheath cells	2	1278	Skin	1
+Skin	Skin.Fibroblasts	Fibroblasts	Skin	Fibroblasts	Fibroblasts	7	16069	Skin	2
+Skin	Skin.Hair shaft cuticle cortex cells	Hair shaft cuticle cortex cells	Skin	Hair shaft cuticle cortex cells	Hair shaft cuticle cortex cells	4	4271		0
+Skin	Skin.Hair shaft medulla cells	Hair shaft medulla cells	Skin	Hair shaft medulla cells	Hair shaft medulla cells	1	806		0
+Skin	Skin.Infundibulum suprabasal cells	Infundibulum suprabasal cells	Skin	Infundibulum suprabasal cells	Infundibulum suprabasal cells	3	4614	Skin	1
+Skin	Skin.Inner bulge cells	Inner bulge cells	Skin	Inner bulge cells	Inner bulge cells Krt6a+	6	4017	Skin	2
+Skin	Skin.Inner root sheath cells	Inner root sheath cells	Skin	Inner root sheath cells	Inner root sheath cells	4	1495	Skin	1
+Skin	Skin.Interfollicular epidermal basal cells	Interfollicular epidermal cells	Skin	Interfollicular epidermal basal cells	Interfollicular epidermal basal cells	2	11326	Skin	1
+Skin	Skin.Interfollicular epidermal granular cells	Interfollicular epidermal cells	Skin	Interfollicular epidermal granular cells	Interfollicular epidermal granular cells	4	861	Skin	1
+Skin	Skin.Interfollicular epidermal spinous cells	Interfollicular epidermal cells	Skin	Interfollicular epidermal spinous cells	Interfollicular epidermal spinous cells	8	22380	Skin	1
+Skin	Skin.Lymphatic endothelial cells	Lymphatic endothelial cells	Skin	Lymphatic endothelial cells	Lymphatic endothelial cells	1	2951		0
+Skin	Skin.Lymphoid cells_Plasma cells	Lymphoid cells_Plasma cells	Skin	Lymphoid cells_Plasma cells	Lymphoid cells_Plasma cells	1	48		0
+Skin	Skin.Lymphoid cells_T cells	Lymphoid cells_T cells	Skin	Lymphoid cells_T cells	Lymphoid cells_T cells	3	650		0
+Skin	Skin.Matrix transit-amplifying cells	Matrix transit-amplifying cells	Skin	Matrix transit-amplifying cells	Matrix transit-amplifying cells	8	8902	Skin	1
+Skin	Skin.Melanocytes	Melanocytes	Skin	Melanocytes	Melanocytes	1	601		0
+Skin	Skin.Myeloid cells_Eosinophils	Myeloid cells_Eosinophils	Skin	Myeloid cells_Eosinophils	Myeloid cells_Eosinophils	1	279		0
+Skin	Skin.Myeloid cells_Langerhans cells	Myeloid cells_Langerhans cells	Skin	Myeloid cells_Langerhans cells	Myeloid cells_Langerhans cells	4	2022	Skin	1
+Skin	Skin.Myeloid cells_Macrophages	Myeloid cells_Macrophages	Skin	Myeloid cells_Macrophages	Myeloid cells_Macrophages	2	7643		0
+Skin	Skin.Myeloid cells_Mast cells	Myeloid cells_Mast cells	Skin	Myeloid cells_Mast cells	Myeloid cells_Mast cells	1	54		0
+Skin	Skin.Myeloid cells_Neutrophils	Myeloid cells_Neutrophils	Skin	Myeloid cells_Neutrophils	Myeloid cells_Neutrophils	1	40		0
+Skin	Skin.Outer root sheath cells	Outer root sheath cells	Skin	Outer root sheath cells	Outer root sheath cells	4	5296	Skin	2
+Skin	Skin.Schwann cells	Schwann cells	Skin	Schwann cells	Schwann cells	2	1762		0
+Skin	Skin.Sebaceous gland basal progenitors	Sebaceous gland basal progenitors	Skin	Sebaceous gland basal progenitors	Sebaceous gland basal progenitors	2	2917	Skin	1
+Skin	Skin.Sebocytes	Sebocytes	Skin	Sebocytes	Sebocytes	5	11232	Skin	5
+Skin	Skin.Upper HF	Upper HF cells	Skin	Upper HF	Upper HF cells	7	9165	Skin	4
+Skin	Skin.Vascular endothelial cells	Vascular endothelial cells	Skin	Vascular endothelial cells	Vascular endothelial cells	3	1808		0
+Spleen	Spleen.Adipocytes	Adipocytes	Spleen	Adipocytes	Adipocytes	1	19		0
+Spleen	Spleen.Erythroid cells	Erythroid cells	Spleen	Erythroid cells	Erythroid cells	4	6158		0
+Spleen	Spleen.Fibroblasts	Fibroblasts	Spleen	Fibroblasts	Fibroblasts	5	4139		0
+Spleen	Spleen.Hematopoietic stem and progenitor cells	Hematopoietic stem and progenitor cells	Spleen	Hematopoietic stem and progenitor cells	Hematopoietic stem and progenitor cells	3	423		0
+Spleen	Spleen.Lymphoid cells_B cells Fras1+ Robo1+	Lymphoid cells_B cells	Spleen	Lymphoid cells_B cells Fras1+ Robo1+	Lymphoid cells_B cells Fras1+ Robo1+	4	5974		0
+Spleen	Spleen.Lymphoid cells_B cells age-associated	Lymphoid cells_B cells	Spleen	Lymphoid cells_B cells age-associated	Lymphoid cells_B cells age-associated	7	16667	Spleen	2
+Spleen	Spleen.Lymphoid cells_B cells germinal center	Lymphoid cells_B cells	Spleen	Lymphoid cells_B cells germinal center	Lymphoid cells_B cells germinal center	4	1695		0
+Spleen	Spleen.Lymphoid cells_B cells naive	Lymphoid cells_B cells	Spleen	Lymphoid cells_B cells naive	Lymphoid cells_B cells naive	5	146438	Spleen	4
+Spleen	Spleen.Lymphoid cells_B cells transitional	Lymphoid cells_B cells	Spleen	Lymphoid cells_B cells transitional	Lymphoid cells_B cells transitional	5	5626	Spleen	3
+Spleen	Spleen.Lymphoid cells_ILC1	Lymphoid cells_ILC1	Spleen	Lymphoid cells_ILC1	Lymphoid cells_ILC1	3	848	Spleen	1
+Spleen	Spleen.Lymphoid cells_ILC3	Lymphoid cells_ILC3	Spleen	Lymphoid cells_ILC3	Lymphoid cells_ILC3	1	183		0
+Spleen	Spleen.Lymphoid cells_NK cells	Lymphoid cells_NK cells	Spleen	Lymphoid cells_NK cells	Lymphoid cells_NK cells	1	3554		0
+Spleen	Spleen.Lymphoid cells_Plasma cells	Lymphoid cells_Plasma cells	Spleen	Lymphoid cells_Plasma cells	Lymphoid cells_Plasma cells	9	9521	Spleen	2
+Spleen	Spleen.Lymphoid cells_T cells	Lymphoid cells_T cells	Spleen	Lymphoid cells_T cells	Lymphoid cells_T cells	12	44935	Spleen	6
+Spleen	Spleen.Melanocytes	Melanocytes	Spleen	Melanocytes	Melanocytes	1	57		0
+Spleen	Spleen.Mesothelial cells	Mesothelial cells	Spleen	Mesothelial cells	Mesothelial cells	1	95		0
+Spleen	Spleen.Myeloid cells_Basophils	Myeloid cells_Basophils	Spleen	Myeloid cells_Basophils	Myeloid cells_Basophils	3	513		0
+Spleen	Spleen.Myeloid cells_Dendritic cells cDC1	Myeloid cells_Dendritic cells	Spleen	Myeloid cells_Dendritic cells cDC1	Myeloid cells_Dendritic cells cDC1	3	3554		0
+Spleen	Spleen.Myeloid cells_Dendritic cells cDC2	Myeloid cells_Dendritic cells	Spleen	Myeloid cells_Dendritic cells cDC2	Myeloid cells_Dendritic cells cDC2	7	10522	Spleen	1
+Spleen	Spleen.Myeloid cells_Dendritic cells pDC	Myeloid cells_Dendritic cells	Spleen	Myeloid cells_Dendritic cells pDC	Myeloid cells_Dendritic cells pDC	1	2070		0
+Spleen	Spleen.Myeloid cells_Eosinophils	Myeloid cells_Eosinophils	Spleen	Myeloid cells_Eosinophils	Myeloid cells_Eosinophils	1	110		0
+Spleen	Spleen.Myeloid cells_Macrophages	Myeloid cells_Macrophages	Spleen	Myeloid cells_Macrophages	Myeloid cells_Macrophages	4	14046	Spleen	1
+Spleen	Spleen.Myeloid cells_Monocytes	Myeloid cells_Monocytes	Spleen	Myeloid cells_Monocytes	Myeloid cells_Monocytes	3	2839		0
+Spleen	Spleen.Myeloid cells_Neutrophils	Myeloid cells_Neutrophils	Spleen	Myeloid cells_Neutrophils	Myeloid cells_Neutrophils	3	181		0
+Spleen	Spleen.Vascular endothelial cells	Vascular endothelial cells	Spleen	Vascular endothelial cells	Vascular endothelial cells	3	3011	Spleen	1
+Stomach	Stomach.Adipocytes	Adipocytes	Stomach	Adipocytes	Adipocytes	2	2929		0
+Stomach	Stomach.Chief cells	Chief cells	Stomach	Chief cells	Chief cells	3	122398		0
+Stomach	Stomach.Enteric glia	Enteric glia	Stomach	Enteric glia	Enteric glia	2	1923		0
+Stomach	Stomach.Enteric neurons	Enteric neurons	Stomach	Enteric neurons	Enteric neurons	2	488	Stomach	1
+Stomach	Stomach.Enteroendocrine cells	Enteroendocrine cells	Stomach	Enteroendocrine cells	Enteroendocrine cells	6	19928	Stomach	3
+Stomach	Stomach.Esophageal epithelial cells	Esophageal epithelial cells	Stomach	Esophageal epithelial cells	Esophageal epithelial cells	8	24080		0
+Stomach	Stomach.Fibroblasts	Fibroblasts	Stomach	Fibroblasts	Fibroblasts	8	26835	Stomach	4
+Stomach	Stomach.Gastric mucous cells	Gastric mucous cells	Stomach	Gastric mucous cells	Gastric mucous cells	8	229376		0
+Stomach	Stomach.Interstitial cells of Cajal	Interstitial cells of Cajal	Stomach	Interstitial cells of Cajal	Interstitial cells of Cajal	2	848		0
+Stomach	Stomach.Lymphatic endothelial cells	Lymphatic endothelial cells	Stomach	Lymphatic endothelial cells	Lymphatic endothelial cells	1	721		0
+Stomach	Stomach.Lymphoid cells_B cells	Lymphoid cells_B cells	Stomach	Lymphoid cells_B cells	Lymphoid cells_B cells	5	4021	Stomach	3
+Stomach	Stomach.Lymphoid cells_ILC1	Lymphoid cells_ILC1	Stomach	Lymphoid cells_ILC1	Lymphoid cells_ILC1	1	382		0
+Stomach	Stomach.Lymphoid cells_NK cells	Lymphoid cells_NK cells	Stomach	Lymphoid cells_NK cells	Lymphoid cells_NK cells	1	173		0
+Stomach	Stomach.Lymphoid cells_Plasma cells	Lymphoid cells_Plasma cells	Stomach	Lymphoid cells_Plasma cells	Lymphoid cells_Plasma cells	4	1313	Stomach	4
+Stomach	Stomach.Lymphoid cells_T cells	Lymphoid cells_T cells	Stomach	Lymphoid cells_T cells	Lymphoid cells_T cells	9	6007	Stomach	5
+Stomach	Stomach.Mesothelial cells	Mesothelial cells	Stomach	Mesothelial cells	Mesothelial cells	3	1383		0
+Stomach	Stomach.Myeloid cells_Basophils	Myeloid cells_Basophils	Stomach	Myeloid cells_Basophils	Myeloid cells_Basophils	1	971		0
+Stomach	Stomach.Myeloid cells_Dendritic cells	Myeloid cells_Dendritic cells	Stomach	Myeloid cells_Dendritic cells	Myeloid cells_Dendritic cells	3	1893	Stomach	2
+Stomach	Stomach.Myeloid cells_Macrophages	Myeloid cells_Macrophages	Stomach	Myeloid cells_Macrophages	Myeloid cells_Macrophages	4	12570	Stomach	1
+Stomach	Stomach.Myeloid cells_Mast cells	Myeloid cells_Mast cells	Stomach	Myeloid cells_Mast cells	Myeloid cells_Mast cells	1	1033		0
+Stomach	Stomach.Myeloid cells_Monocytes	Myeloid cells_Monocytes	Stomach	Myeloid cells_Monocytes	Myeloid cells_Monocytes	3	1786		0
+Stomach	Stomach.Myeloid cells_Neutrophils	Myeloid cells_Neutrophils	Stomach	Myeloid cells_Neutrophils	Myeloid cells_Neutrophils	1	229		0
+Stomach	Stomach.Pancreatic acinar cells	Pancreatic acinar cells	Stomach	Pancreatic acinar cells	Pancreatic acinar cells	1	910		0
+Stomach	Stomach.Parietal cells	Parietal cells	Stomach	Parietal cells	Parietal cells	2	12985	Stomach	1
+Stomach	Stomach.Pericytes	Pericytes	Stomach	Pericytes	Pericytes	5	2059	Stomach	1
+Stomach	Stomach.Skeletal muscle cells	Skeletal muscle cells	Stomach	Skeletal muscle cells	Skeletal muscle cells	1	1044		0
+Stomach	Stomach.Smooth muscle cells	Smooth muscle cells	Stomach	Smooth muscle cells	Smooth muscle cells	7	10432		0
+Stomach	Stomach.Tuft cells	Tuft cells	Stomach	Tuft cells	Tuft cells	2	522		0
+Stomach	Stomach.Vascular endothelial cells	Vascular endothelial cells	Stomach	Vascular endothelial cells	Vascular endothelial cells	6	11199		0
+Thymus	Thymus.Adipocytes	Adipocytes	Thymus	Adipocytes	Adipocytes	1	190		0
+Thymus	Thymus.Brown adipocytes	Brown adipocytes	Thymus	Brown adipocytes	Brown adipocytes	1	51		0
+Thymus	Thymus.Fibroblasts	Fibroblasts	Thymus	Fibroblasts	Fibroblasts	5	424		0
+Thymus	Thymus.Lymphoid cells_B cells	Lymphoid cells_B cells	Thymus	Lymphoid cells_B cells	Lymphoid cells_B cells	10	6559	Thymus	3
+Thymus	Thymus.Lymphoid cells_NK cells	Lymphoid cells_NK cells	Thymus	Lymphoid cells_NK cells	Lymphoid cells_NK cells	2	188		0
+Thymus	Thymus.Lymphoid cells_Plasma cells	Lymphoid cells_Plasma cells	Thymus	Lymphoid cells_Plasma cells	Lymphoid cells_Plasma cells	6	886	Thymus	2
+Thymus	Thymus.Lymphoid cells_T cells Cd8	Lymphoid cells_T cells	Thymus	Lymphoid cells_T cells Cd8	Lymphoid cells_T cells Cd8	5	2882	Thymus	2
+Thymus	Thymus.Lymphoid cells_T cells DN	Lymphoid cells_T cells	Thymus	Lymphoid cells_T cells DN	Lymphoid cells_T cells DN	4	6167		0
+Thymus	Thymus.Lymphoid cells_T cells DP1	Lymphoid cells_T cells	Thymus	Lymphoid cells_T cells DP1	Lymphoid cells_T cells DP1	5	28201		0
+Thymus	Thymus.Lymphoid cells_T cells DP2	Lymphoid cells_T cells	Thymus	Lymphoid cells_T cells DP2	Lymphoid cells_T cells DP2	1	90878		0
+Thymus	Thymus.Lymphoid cells_T cells DP3	Lymphoid cells_T cells	Thymus	Lymphoid cells_T cells DP3	Lymphoid cells_T cells DP3	3	19190	Thymus	1
+Thymus	Thymus.Lymphoid cells_T cells SP Cd4	Lymphoid cells_T cells	Thymus	Lymphoid cells_T cells SP Cd4	Lymphoid cells_T cells SP Cd4	4	20439	Thymus	1
+Thymus	Thymus.Lymphoid cells_T cells SP Cd8	Lymphoid cells_T cells	Thymus	Lymphoid cells_T cells SP Cd8	Lymphoid cells_T cells SP Cd8	5	10340		0
+Thymus	Thymus.Lymphoid cells_T cells Tfh	Lymphoid cells_T cells	Thymus	Lymphoid cells_T cells Tfh	Lymphoid cells_T cells Tfh	6	1449	Thymus	4
+Thymus	Thymus.Lymphoid cells_T cells Th2	Lymphoid cells_T cells	Thymus	Lymphoid cells_T cells Th2	Lymphoid cells_T cells Th2	4	4418	Thymus	3
+Thymus	Thymus.Lymphoid cells_T cells Treg	Lymphoid cells_T cells	Thymus	Lymphoid cells_T cells Treg	Lymphoid cells_T cells Treg	3	2211	Thymus	2
+Thymus	Thymus.Lymphoid cells_T cells γδT	Lymphoid cells_T cells	Thymus	Lymphoid cells_T cells γδT	Lymphoid cells_T cells γδT	3	250		0
+Thymus	Thymus.Lymphoid cells_T cells γδT immature	Lymphoid cells_T cells	Thymus	Lymphoid cells_T cells γδT immature	Lymphoid cells_T cells γδT immature	5	1589		0
+Thymus	Thymus.Lymphoid cells_T cells γδT type 17 Il23r+	Lymphoid cells_T cells	Thymus	Lymphoid cells_T cells γδT type 17 Il23r+	Lymphoid cells_T cells γδT type 17 Il23r+	6	2310	Thymus	1
+Thymus	Thymus.Mesothelial cells	Mesothelial cells	Thymus	Mesothelial cells	Mesothelial cells	2	39		0
+Thymus	Thymus.Myeloid cells_Basophils	Myeloid cells_Basophils	Thymus	Myeloid cells_Basophils	Myeloid cells_Basophils	1	449		0
+Thymus	Thymus.Myeloid cells_Dendritic cells	Myeloid cells_Dendritic cells	Thymus	Myeloid cells_Dendritic cells	Myeloid cells_Dendritic cells	7	2189	Thymus	1
+Thymus	Thymus.Myeloid cells_Macrophages	Myeloid cells_Macrophages	Thymus	Myeloid cells_Macrophages	Myeloid cells_Macrophages	9	3366	Thymus	6
+Thymus	Thymus.Myeloid cells_Neutrophils	Myeloid cells_Neutrophils	Thymus	Myeloid cells_Neutrophils	Myeloid cells_Neutrophils	1	20		0
+Thymus	Thymus.Pericytes	Pericytes	Thymus	Pericytes	Pericytes	4	50	Thymus	2
+Thymus	Thymus.Thymic epithelial cells	Thymic epithelial cells	Thymus	Thymic epithelial cells	Thymic epithelial cells	9	2945	Thymus	6
+Thymus	Thymus.Vascular endothelial cells	Vascular endothelial cells	Thymus	Vascular endothelial cells	Vascular endothelial cells	5	103		0
+gWAT	gWAT.Adipocytes	Adipocytes	gWAT	Adipocytes	Adipocytes	5	88949		0
+gWAT	gWAT.Adipose stem and progenitor cells	Adipose stem and progenitor cells	gWAT	Adipose stem and progenitor cells	Adipose stem and progenitor cells	7	24899	gWAT	1
+gWAT	gWAT.Epididymal cells	Epididymal cells	gWAT	Epididymal cells	Epididymal cells	9	7767		0
+gWAT	gWAT.Germ cells	Germ cells	gWAT	Germ cells	Germ cells	3	321		0
+gWAT	gWAT.Lymphatic endothelial cells	Lymphatic endothelial cells	gWAT	Lymphatic endothelial cells	Lymphatic endothelial cells	1	1234		0
+gWAT	gWAT.Lymphoid cells_B cells	Lymphoid cells_B cells	gWAT	Lymphoid cells_B cells	Lymphoid cells_B cells	5	14290	gWAT	3
+gWAT	gWAT.Lymphoid cells_ILC1	Lymphoid cells_ILC1	gWAT	Lymphoid cells_ILC1	Lymphoid cells_ILC1	1	656		0
+gWAT	gWAT.Lymphoid cells_NK cells	Lymphoid cells_NK cells	gWAT	Lymphoid cells_NK cells	Lymphoid cells_NK cells	1	1642		0
+gWAT	gWAT.Lymphoid cells_Plasma cells	Lymphoid cells_Plasma cells	gWAT	Lymphoid cells_Plasma cells	Lymphoid cells_Plasma cells	4	2787	gWAT	3
+gWAT	gWAT.Lymphoid cells_T cells	Lymphoid cells_T cells	gWAT	Lymphoid cells_T cells	Lymphoid cells_T cells	10	17493	gWAT	5
+gWAT	gWAT.Male epithelial cells_Dcdc2a+	Male epithelial cells_Dcdc2a+	gWAT	Male epithelial cells_Dcdc2a+	Male epithelial cells_Dcdc2a+	3	14603		0
+gWAT	gWAT.Mesothelial cells	Mesothelial cells	gWAT	Mesothelial cells	Mesothelial cells	3	11053	gWAT	1
+gWAT	gWAT.Myeloid cells_Dendritic cells	Myeloid cells_Dendritic cells	gWAT	Myeloid cells_Dendritic cells	Myeloid cells_Dendritic cells	4	5636	gWAT	3
+gWAT	gWAT.Myeloid cells_Eosinophils	Myeloid cells_Eosinophils	gWAT	Myeloid cells_Eosinophils	Myeloid cells_Eosinophils	1	5730		0
+gWAT	gWAT.Myeloid cells_Macrophages	Myeloid cells_Macrophages	gWAT	Myeloid cells_Macrophages	Myeloid cells_Macrophages	4	19848	gWAT	2
+gWAT	gWAT.Myeloid cells_Monocytes	Myeloid cells_Monocytes	gWAT	Myeloid cells_Monocytes	Myeloid cells_Monocytes	4	12833	gWAT	2
+gWAT	gWAT.Myeloid cells_Neutrophils	Myeloid cells_Neutrophils	gWAT	Myeloid cells_Neutrophils	Myeloid cells_Neutrophils	1	889		0
+gWAT	gWAT.Pericytes	Pericytes	gWAT	Pericytes	Pericytes	3	6608		0
+gWAT	gWAT.Smooth muscle cells	Smooth muscle cells	gWAT	Smooth muscle cells	Smooth muscle cells	6	8848		0
+gWAT	gWAT.Vascular endothelial cells	Vascular endothelial cells	gWAT	Vascular endothelial cells	Vascular endothelial cells	6	15150	gWAT	1
+iWAT	iWAT.Adipocytes	Adipocytes	iWAT	Adipocytes	Adipocytes	6	12621	iWAT	3
+iWAT	iWAT.Adipose stem and progenitor cells	Adipose stem and progenitor cells	iWAT	Adipose stem and progenitor cells	Adipose stem and progenitor cells	5	6544	iWAT	3
+iWAT	iWAT.Female epithelial cells_Krt18	Female epithelial cells	iWAT	Female epithelial cells_Krt18	Female epithelial cells_Krt18	3	4777	iWAT	1
+iWAT	iWAT.Female epithelial cells_Krt5	Female epithelial cells	iWAT	Female epithelial cells_Krt5	Female epithelial cells_Krt5	2	2931	iWAT	1
+iWAT	iWAT.Lymphatic endothelial cells	Lymphatic endothelial cells	iWAT	Lymphatic endothelial cells	Lymphatic endothelial cells	2	252		0
+iWAT	iWAT.Lymphoid cells_B cells	Lymphoid cells_B cells	iWAT	Lymphoid cells_B cells	Lymphoid cells_B cells	7	79939	iWAT	1
+iWAT	iWAT.Lymphoid cells_NK cells	Lymphoid cells_Plasma cells	iWAT	Lymphoid cells_NK cells	Lymphoid cells_NK cells	1	899		0
+iWAT	iWAT.Lymphoid cells_Plasma cells	Lymphoid cells_Plasma cells	iWAT	Lymphoid cells_Plasma cells	Lymphoid cells_Plasma cells	5	1247	iWAT	2
+iWAT	iWAT.Lymphoid cells_T cells Cd4	Lymphoid cells_T cells	iWAT	Lymphoid cells_T cells Cd4	Lymphoid cells_T cells Cd4	8	25509	iWAT	5
+iWAT	iWAT.Lymphoid cells_T cells Cd8	Lymphoid cells_T cells	iWAT	Lymphoid cells_T cells Cd8	Lymphoid cells_T cells Cd8	5	23784	iWAT	3
+iWAT	iWAT.Lymphoid cells_T cells γδT	Lymphoid cells_T cells	iWAT	Lymphoid cells_T cells γδT	Lymphoid cells_T cells γδT	7	4642	iWAT	3
+iWAT	iWAT.Myeloid cells_Basophils	Myeloid cells_Basophils	iWAT	Myeloid cells_Basophils	Myeloid cells_Basophils	1	19		0
+iWAT	iWAT.Myeloid cells_Dendritic cells	Myeloid cells_Dendritic cells	iWAT	Myeloid cells_Dendritic cells	Myeloid cells_Dendritic cells	8	4230	iWAT	1
+iWAT	iWAT.Myeloid cells_Eosinophils	Myeloid cells_Eosinophils	iWAT	Myeloid cells_Eosinophils	Myeloid cells_Eosinophils	1	891		0
+iWAT	iWAT.Myeloid cells_Macrophages	Myeloid cells_Macrophages	iWAT	Myeloid cells_Macrophages	Myeloid cells_Macrophages	4	6349	iWAT	2
+iWAT	iWAT.Myeloid cells_Monocytes	Myeloid cells_Monocytes	iWAT	Myeloid cells_Monocytes	Myeloid cells_Monocytes	4	2055	iWAT	1
+iWAT	iWAT.Myeloid cells_Neutrophils	Myeloid cells_Neutrophils	iWAT	Myeloid cells_Neutrophils	Myeloid cells_Neutrophils	3	205		0
+iWAT	iWAT.Pericytes	Pericytes	iWAT	Pericytes	Pericytes	2	991	iWAT	1
+iWAT	iWAT.Skeletal muscle cells	Skeletal muscle cells	iWAT	Skeletal muscle cells	Skeletal muscle cells	2	489		0
+iWAT	iWAT.Smooth muscle cells	Smooth muscle cells	iWAT	Smooth muscle cells	Smooth muscle cells	4	1047		0
+iWAT	iWAT.Vascular endothelial cells	Vascular endothelial cells	iWAT	Vascular endothelial cells	Vascular endothelial cells	6	2325		0
+mWAT	mWAT.Adipocytes	Adipocytes	mWAT	Adipocytes	Adipocytes	4	10905	mWAT	1
+mWAT	mWAT.Colonic epithelial cells	Colonic epithelial cells	mWAT	Colonic epithelial cells	Colonic epithelial cells	3	77		0
+mWAT	mWAT.Enteric glia	Enteric glia	mWAT	Enteric glia	Enteric glia	2	430		0
+mWAT	mWAT.Fibroblasts	Fibroblasts	mWAT	Fibroblasts	Fibroblasts	7	8147	mWAT	3
+mWAT	mWAT.Follicular dendritic cells	Follicular dendritic cells	mWAT	Follicular dendritic cells	Follicular dendritic cells	3	1026		0
+mWAT	mWAT.Interstitial cells of Cajal	Interstitial cells of Cajal	mWAT	Interstitial cells of Cajal	Interstitial cells of Cajal	1	233		0
+mWAT	mWAT.Lymphatic endothelial cells	Lymphatic endothelial cells	mWAT	Lymphatic endothelial cells	Lymphatic endothelial cells	2	960	mWAT	1
+mWAT	mWAT.Lymphoid cells_B cells	Lymphoid cells_B cells	mWAT	Lymphoid cells_B cells	Lymphoid cells_B cells	10	67753	mWAT	4
+mWAT	mWAT.Lymphoid cells_ILC1	Lymphoid cells_ILC1	mWAT	Lymphoid cells_ILC1	Lymphoid cells_ILC1	1	625		0
+mWAT	mWAT.Lymphoid cells_ILC2	Lymphoid cells_ILC2	mWAT	Lymphoid cells_ILC2	Lymphoid cells_ILC2	1	993		0
+mWAT	mWAT.Lymphoid cells_NK cells	Lymphoid cells_NK cells	mWAT	Lymphoid cells_NK cells	Lymphoid cells_NK cells	1	677		0
+mWAT	mWAT.Lymphoid cells_Plasma cells	Lymphoid cells_Plasma cells	mWAT	Lymphoid cells_Plasma cells	Lymphoid cells_Plasma cells	6	2377	mWAT	1
+mWAT	mWAT.Lymphoid cells_T cells	Lymphoid cells_T cells	mWAT	Lymphoid cells_T cells	Lymphoid cells_T cells	12	51384	mWAT	5
+mWAT	mWAT.Myeloid cells_Basophils	Myeloid cells_Basophils	mWAT	Myeloid cells_Basophils	Myeloid cells_Basophils	2	1058		0
+mWAT	mWAT.Myeloid cells_Dendritic cells	Myeloid cells_Dendritic cells	mWAT	Myeloid cells_Dendritic cells	Myeloid cells_Dendritic cells	8	7672		0
+mWAT	mWAT.Myeloid cells_Macrophages	Myeloid cells_Macrophages	mWAT	Myeloid cells_Macrophages	Myeloid cells_Macrophages	4	7489	mWAT	1
+mWAT	mWAT.Myeloid cells_Mast cells	Myeloid cells_Mast cells	mWAT	Myeloid cells_Mast cells	Myeloid cells_Mast cells	1	30		0
+mWAT	mWAT.Myeloid cells_Monocytes	Myeloid cells_Monocytes	mWAT	Myeloid cells_Monocytes	Myeloid cells_Monocytes	6	3758	mWAT	1
+mWAT	mWAT.Myeloid cells_Neutrophils	Myeloid cells_Neutrophils	mWAT	Myeloid cells_Neutrophils	Myeloid cells_Neutrophils	2	413		0
+mWAT	mWAT.Pancreatic acinar cells	Pancreatic acinar cells	mWAT	Pancreatic acinar cells	Pancreatic acinar cells	2	1629		0
+mWAT	mWAT.Pancreatic ductal cells	Pancreatic ductal cells	mWAT	Pancreatic ductal cells	Pancreatic ductal cells	1	60		0
+mWAT	mWAT.Pericytes	Pericytes	mWAT	Pericytes	Pericytes	4	1265		0
+mWAT	mWAT.Smooth muscle cells	Smooth muscle cells	mWAT	Smooth muscle cells	Smooth muscle cells	3	2801		0
+mWAT	mWAT.Vascular endothelial cells	Vascular endothelial cells	mWAT	Vascular endothelial cells	Vascular endothelial cells	7	3144	mWAT	1
