@@ -16,6 +16,31 @@ The authors describe reclustering main types with more than 200 cells and manual
 
 The local aging preprocessing script creates its own `selected` field by counting distinct `Subcluster_id` values within each tissue and `Main_cell_type`, then testing whether that count exceeds one (`mouse_aging/script/prepare_metadata.py`, lines 31–34). BPCells construction follows this local selection. The published Methods describe manual merging after reclustering. GEO does not supply the local `selected` field.
 
+## Resolving the difference between 382 and 386
+
+One arithmetic explanation is visible in the GEO subtype IDs. Within the 382 multi-subtype parents, two muscle parents have subtypes that nest cleanly inside the following site and sex groups. We checked the site against `Tissue` for every constituent barcode and the sex-specific labels against `Gender`. Each subtype belongs to exactly one row. [GEO release](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE288730)
+
+| Published S2 parent | Group indicated by the GEO subtype IDs | Distinct subtypes | Annotated cells |
+| --- | --- | ---: | ---: |
+| Muscle.Type IIA_IIX myonuclei | Gastrocnemius | 2 | 5,965 |
+| Muscle.Type IIA_IIX myonuclei | Quadriceps | 6 | 32,440 |
+| Muscle.Type IIB myonuclei | Female, gastrocnemius | 3 | 5,839 |
+| Muscle.Type IIB myonuclei | Female, quadriceps | 5 | 80,134 |
+| Muscle.Type IIB myonuclei | Male, gastrocnemius | 4 | 6,389 |
+| Muscle.Type IIB myonuclei | Male, quadriceps | 7 | 83,802 |
+
+Counting those six groups individually would give **382 − 2 + 6 = 386** parents with the same 1,828 subtype IDs. The Methods describe sex-specific subclustering in several other populations too. Whether the authors counted any of these strata as parents is still open. At the present GET cutoff, pooling by the 382 S2 parents yields 342 eligible profiles. Using precisely the proposed muscle split would yield 346. Both numbers describe the local data under the specified grouping. [Subclustering Methods](https://pmc.ncbi.nlm.nih.gov/articles/PMC13711641/#S19)
+
+The publication provides an independent check. The authors report a median of **1,610 cells per subtype**. The local 1,828 have a median of **851.5** under either parent grouping. Even taking the 1,828 most populous of *all* 1,982 released tissue/parent/subtype rows gives a median of only **910.5**. Hence selection of 1,828 intact GEO rows alone cannot recover that statistic. Also, 1,647 of our 1,828 subtypes (90.1%) occur in more than ten distinct GEO `Sample` values within a source tissue. The paper reports 93.4%. Checking the denominator, sample unit and version of the figure input would distinguish possible explanations. [Published Results](https://pmc.ncbi.nlm.nih.gov/articles/PMC13711641/#S3)
+
+The missing evidence is the row-level input to Fig. S11C or the authors' grouping code and matching input version. The most useful columns are tissue or muscle site, parent analysis ID, corresponding S2 identifier, subtype ID, sex stratum if used, and cell count. Compare these rows to GEO before applying GET depth filters. In particular, check whether one S2 parent maps to several analysis IDs, whether every subtype's cells are assigned once and whether the cell totals use the same denominator. If the source uses 386 strata over fewer S2 labels, the export will need that explicit membership mapping. A list constrained to 386 distinct S2 identifiers would discard the distinction. The atlas lists Ziyu Lu as its contact. [EpiAge](https://epiage.net/)
+
+Run the comparison on the preprocessing host with the following command. It reads the GEO observation cache and the existing BPCells QC counts.
+
+```bash
+../mouse_aging/script/.venv/bin/python scripts/check_aging_parent_counts.py --aging-root ../mouse_aging
+```
+
 ## Label reconciliation
 
 * **Agreement between GEO assays.** We matched all 6,839,086 cell barcodes across the 21 paired peak-count and gene-activity H5AD files. Both file types give identical `Tissue`, `Main_cell_type`, `Subcluster_id` and `Subcluster_name` for every barcode. Each comparison column in the report counts disagreements. [Per-tissue barcode check](aging-geo-assay-check.tsv)
