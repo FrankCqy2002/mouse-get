@@ -11,6 +11,30 @@ from mouse_get.prepare import catalog
 
 
 class AgingCatalogTest(unittest.TestCase):
+    def test_collapsed_stores_use_observed_inclusive_cutoff(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            proc = root / "processed"
+            sources = proc / "metadata/main_celltypes"
+            reports = proc / "reports/main_celltypes"
+            sources.mkdir(parents=True)
+            reports.mkdir(parents=True)
+            labels = ["Hepatocytes", "Adipocytes"]
+            source = pd.DataFrame({"celltype_uid": ["a", "b"], "Main cell type (collapsed)": labels,
+                                   "expected_cells": [1100, 1100]})
+            write_tsv(source, sources / "catalog.tsv")
+            qc = source.rename(columns={"Main cell type (collapsed)": "collapsed_label"})
+            write_tsv(qc.assign(n_cells=[1000, 999], passed=True), reports / "main_celltype_qc.tsv")
+            for uid in source.celltype_uid:
+                (proc / "bpcells" / uid).mkdir(parents=True)
+            out = root / "selected.tsv"
+            catalog(SimpleNamespace(aging_root=root, development_root=None, aging_tissue=None,
+                                    aging_level=None, min_cells=1000, max_contexts_per_cohort=None, output=out))
+            selected = read_tsv(out)
+            self.assertEqual(selected.context_id.tolist(), ["aging/collapsed/a"])
+            self.assertEqual(selected.label.tolist(), ["Hepatocytes"])
+            self.assertEqual(read_tsv(out.with_suffix(".coverage.tsv")).included.sum(), 1)
+
     def test_pool_observed_cells_within_tissue_before_filtering(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

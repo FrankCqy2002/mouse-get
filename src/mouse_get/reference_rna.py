@@ -135,6 +135,10 @@ def main():
         counts = pd.DataFrame(summary, columns=["zarr_key", "context_id", "rna_label",
                                                 "peaks_with_missing_rna", "observed_accessible_strands"])
         counts = counts.merge(contexts[["context_id"] + descriptors], on="context_id", validate="one_to_one")
+        reference_contexts = read_tsv(args.reference / "contexts.tsv")
+        if "observed_nuclei" in reference_contexts:
+            counts = counts.merge(reference_contexts[["context_id", "observed_nuclei"]], on="context_id",
+                                  validate="one_to_one")
         write_tsv(counts, stage / "contexts.tsv")
         if meta.get("aging_parents_sha256"):
             shutil.copyfile(args.reference / "aging-parents.tsv", stage / "aging-parents.tsv")

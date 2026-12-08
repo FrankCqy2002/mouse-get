@@ -9,6 +9,9 @@ import numpy as np
 import zarr
 
 from .reference import ORDER_SHA256, UNION_SUMMARY
+from .prepare import MIN_ATAC_NUCLEI
+from .io import read_tsv
+from .aging_labels import LABELS, read_parents, roster_digest
 
 
 UPSTREAM_REVISION = "fb05735325350d83c104b5020e50b8ae8ebf13cb"
@@ -241,7 +244,8 @@ def run_model(args, cfg, spec):
     if args.fit:
         return run_shared(cfg, model, dm)
     ds = dm.build_training_dataset(is_train=True)
-    batch = torch.utils.data.default_collate([ds[i] for i in range(cfg.machine.batch_size)])
+    indices = np.linspace(0, len(ds) - 1, cfg.machine.batch_size, dtype=int)
+    batch = torch.utils.data.default_collate([ds[i] for i in indices])
     model.eval()
     with torch.inference_mode():
         predicted = model.model(**model.model.get_input(batch))
@@ -268,6 +272,8 @@ def main():
     p.add_argument("--seed", type=int, help="Override the seed from the archived GET run")
     p.add_argument("--batch-size", type=int, help="Override the upstream machine batch size")
     p.add_argument("--quantitative", action="store_true")
+    p.add_argument("--collapsed-aging-pilot", action="store_true",
+                   help="Use the cross-tissue Table S2 aging stores for pilot pretraining")
     p.add_argument("--fp16", action="store_true")
     mode.add_argument("--fit", action="store_true", help="Start training (default only checks the dataset)")
     p.add_argument("--epochs", type=int, help="Stop after this many epochs of the archived schedule")
@@ -301,15 +307,32 @@ def main():
     if not {a.val_chrom, a.test_chrom}.issubset(chromosomes):
         p.error("The store must include the chosen validation and test chromosomes")
     cohorts = {key.split("%2F")[0] for key in keys}
-    if a.fit and "aging" in cohorts:
-        from .aging_labels import LABELS, read_parents, roster_digest
-        from .io import read_tsv
+    if a.collapsed_aging_pilot:
+        aging = [key for key in keys if key.startswith("aging%2F")]
+        if a.stage != "pretrain" or not aging or not all(key.startswith("aging%2Fcollapsed%2F") for key in aging):
+            p.error("The collapsed aging pilot requires pretraining with Table S2 collapsed aging contexts")
+        if a.epochs is None:
+            a.epochs = 2
+    if (a.fit or a.collapsed_aging_pilot) and cohorts & {"aging", "development"}:
+        contexts = read_tsv(a.store / "contexts.tsv").set_index("zarr_key")
+        if "observed_nuclei" not in contexts or not set(keys) <= set(contexts.index):
+            p.error("Re-export with observed nuclei counts to verify the ATAC depth cutoff")
+        if not contexts.loc[keys, "observed_nuclei"].ge(MIN_ATAC_NUCLEI).all():
+            p.error(f"A selected ATAC context has fewer than {MIN_ATAC_NUCLEI} observed nuclei")
+        if a.collapsed_aging_pilot:
+            if not {"label", "level"} <= set(contexts):
+                p.error("Re-export with Table S2 collapsed aging labels")
+            selected_aging = contexts.loc[aging]
+            if not (selected_aging.level.eq("collapsed") &
+                    selected_aging.label.isin(read_tsv(LABELS).collapsed_label)).all():
+                p.error("The pilot aging context labels must match the collapsed main types in Table S2")
+    if a.fit and "aging" in cohorts and not a.collapsed_aging_pilot:
         roster = a.store / "aging-parents.tsv"
         if provenance.get("aging_parent_count") != 386 or not roster.is_file():
             p.error("Use the 386-parent starting roster for catalog and export before fitting an aging store")
         if roster_digest(read_parents(roster, read_tsv(LABELS))) != provenance.get("aging_parents_sha256"):
             p.error("The starting roster differs from the cohort recorded at export")
-    if a.fit and {"development", "aging"} <= cohorts:
+    if (a.fit or a.collapsed_aging_pilot) and {"development", "aging"} <= cohorts:
         if provenance.get("atlas_union_sha256") != json.loads(UNION_SUMMARY.read_text())["joint_bed_sha256"]:
             p.error("Re-export the mixed-cohort store from the development–aging union before training")
     cfg = reference_config(a, keys)

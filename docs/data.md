@@ -28,14 +28,14 @@ In a different environment, install `.[prepare]` and the BPCells reader compatib
 
 ## ATAC contexts and common regions
 
-The development catalog yields L3 cell types pooled across developmental stages. The aging catalog defaults to tissue-specific L2 groups pooled across available mice, ages and sexes. The baseline panel script explicitly selects subtypes for its six-tissue comparison. For aging RNA matches, `--aging-level main` adds raw insertions and library sizes across selected subtypes in a tissue and main-type group. Each store can occur at most once in a bundle. This lets you combine native subtypes from some tissues and pooled main types from others.
+The development catalog yields L3 cell types pooled across developmental stages. The historical aging inputs provide tissue-specific L2 groups pooled across available mice, ages and sexes. The baseline panel script explicitly selects subtypes for its six-tissue comparison. For aging RNA matches, `--aging-level main` adds raw insertions and library sizes across selected subtypes in a tissue and main-type group. Each store can occur at most once in a bundle. This lets you combine native subtypes from some tissues and pooled main types from others.
 
 ```bash
 "$PY" -m mouse_get catalog --development-root "$DEV" --aging-root "$AGING" \
   --output data/contexts.tsv
 ```
 
-That command includes tissue-specific L2 aging pseudobulks with at least 601 observed ATAC cells. To reproduce subtype grouping, pass `--aging-level subtype`. For an aging liver L2 panel, add `--aging-tissue Liver`, and provide a reviewed RNA mapping as shown below. Use `--max-contexts-per-cohort` to cap the number of contexts by observed cell count, or edit the manifest to select specific contexts.
+With the historical organ-specific input release, that command includes tissue-specific L2 aging pseudobulks with at least 1,000 observed ATAC nuclei. To reproduce subtype grouping on that release, pass `--aging-level subtype`. For an aging liver L2 panel, add `--aging-tissue Liver`, and provide a reviewed RNA mapping as shown below. The current aging release supplies cross-tissue collapsed profiles. Use `--max-contexts-per-cohort` to cap the number of contexts by observed nuclei.
 
 ```bash
 "$PY" -m mouse_get prepare --contexts data/contexts.tsv \

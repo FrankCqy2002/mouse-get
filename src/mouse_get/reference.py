@@ -161,8 +161,11 @@ def main():
                 rows.append((name, context, len(stores), int(counts.sum()), int((counts > 0).sum())))
             summary = pd.DataFrame(rows, columns=["zarr_key", "context_id", "stores", "peak_insertions",
                                                   "accessible_peaks"])
-            fields = ["context_id"] + [c for c in LABEL_FIELDS if c in manifest]
+            fields = ["context_id"] + [c for c in ["cohort", "tissue", "label", "level"] + LABEL_FIELDS
+                                       if c in manifest]
             summary = summary.merge(manifest[fields].drop_duplicates(), on="context_id", validate="one_to_one")
+            if "observed_cells" in manifest:
+                summary["observed_nuclei"] = summary.context_id.map(manifest.groupby("context_id").observed_cells.sum())
             write_tsv(summary, stage / "contexts.tsv")
             if args.aging_parents:
                 write_tsv(read_tsv(args.aging_parents).sort_values("paper_id"), stage / "aging-parents.tsv")

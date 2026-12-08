@@ -2,7 +2,9 @@
 
 The primary workflow uses non-overlapping 500-bp mm10 peaks derived from the published development and aging ATAC atlases, the 282 similarity-clustered motif features from human GET, and the original GET region transformer. The motif occurrences, accessibility measurements and expression labels come from mouse. Pretraining starts with random weights.
 
-The aging catalog uses the organ-level names and collapsed labels in the published Table S2. Production aging pretraining starts from the authors’ 386-parent subtype cohort before applying the GET depth cutoff. A complete named roster is still needed. The [annotation audit](docs/aging-paper-reconciliation.md) reconciles the released labels and shows which parents have direct evidence. The launcher uses GET’s Zarr sampler and the archived human atlas schedule.
+The mouse depth cutoff is **at least 1,000 observed ATAC nuclei per context**. Across the current stores, 132 of 144 aging Table S2 collapsed main types and 133 of 140 developmental L3 types qualify. The [pretraining pilot](docs/atac-pilot.md) uses both atlases, GET’s Zarr sampler and random initialization.
+
+The organ-level production design starts from the aging authors’ 386-parent subtype cohort. It still requires a complete named roster and corresponding organ-specific profiles. The [annotation audit](docs/aging-paper-reconciliation.md) documents which parents have direct evidence.
 
 - [Human-to-mouse workflow and comparison plan](docs/reference-workflow.md) traces the published study, the original preprocessing repository, the current PBMC tutorial and the decisions for these two mouse atlases.
 - [Build the reference inputs and run on Google Colab CLI](docs/reference-runbook.md) covers motif scoring, accessibility, strand-specific labels, validation and the commands for later training.

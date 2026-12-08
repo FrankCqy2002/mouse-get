@@ -1,6 +1,8 @@
 # Build and run the 282-cluster mouse GET
 
-The prepared **validation pilot** is `data/published-peaks-500/mouse-get-reference-pilot.tar.gz` on the preprocessing host. It contains `mm10-reference/` with three ATAC contexts and `mm10-expression/` with paired RNA. It can be staged immediately. The genome-wide [500-bp peak BED](../src/mouse_get/resources/mm10-development-aging.bed.gz) is included in the repository. Full-scale motif and pseudobulk matrices must be exported before an atlas-scale submission. The [scientific workflow](reference-workflow.md) specifies the human controls, QC and comparisons.
+For the current 1,000-nucleus cutoff, use the [two-atlas ATAC pretraining pilot](atac-pilot.md). The organ-level workflow below needs tissue-resolved aging stores.
+
+The archived **three-context validation fixture** is `data/published-peaks-500/mouse-get-reference-pilot.tar.gz` on the preprocessing host. It contains `mm10-reference/` with three ATAC contexts and `mm10-expression/` with paired RNA. It can be staged immediately. The genome-wide [500-bp peak BED](../src/mouse_get/resources/mm10-development-aging.bed.gz) is included in the repository. Full-scale motif and pseudobulk matrices must be exported before an atlas-scale submission. The [scientific workflow](reference-workflow.md) specifies the human controls, QC and comparisons.
 
 ## 1. Select coordinates and biological units on the preprocessing host
 
@@ -19,14 +21,14 @@ ORDER="$W/get_model/tutorials/human_motif_cluster_id"
 DEV_CSV="$DEV/raw/metadata/df_peak_by_L3_cell_type.csv"
 GFF="$AGING/raw/reference/gencode.vM25.basic.annotation.gff3.gz"
 DEV_RNA="$DEV/processed/p53_rna_2026-11-23"
-"$PY" -m mouse_get catalog --development-root "$DEV" --aging-root "$AGING" \
+"$PY" -m mouse_get catalog --development-root "$DEV" --aging-root "$AGING" --aging-level L2 \
   --output "$W/inventory.tsv"
 ATLAS_BED="$PWD/src/mouse_get/resources/mm10-development-aging.bed.gz"
 ```
 
 The inventory covers every available S2 label. Its sibling coverage TSV also includes groups below the cell cutoff or with no store. Aging `tissue` and `label` use the publication, while `geo_tissue` and `geo_label` identify the input annotation. The manuscript reports 386 parents but the published subtype results identify only a subset. The production block below requires the full author roster. [Annotation reconciliation](aging-paper-reconciliation.md)
 
-For production, set `AGING_PARENTS` to the verified 386-row TSV of S2 identifiers. The following selects those parents first and then applies the threshold of more than 600 observed ATAC cells and checks store availability. The published-only training cohort has no verified final size yet.
+For production, set `AGING_PARENTS` to the verified 386-row TSV of S2 identifiers. The following selects those parents first and then applies the threshold of at least 1,000 observed ATAC nuclei and checks store availability. The published-only training cohort has no verified final size yet.
 
 ```bash
 PARENT_ARGS=(--aging-parents "${AGING_PARENTS:?Set AGING_PARENTS to the verified source roster}")
@@ -36,7 +38,7 @@ PEAKS="$ATLAS_BED"
 cp "$W/catalog.tsv" "$W/contexts.tsv"
 ```
 
-For a **pilot build only**, use the inventory from the first block. It selects three contexts and the first 1,000 joint peaks on each of chr1, chr10 and chr11.
+To rebuild the **historical organ-level validation fixture**, use the inventory from the first block. It selects three contexts and the first 1,000 joint peaks on each of chr1, chr10 and chr11.
 
 ```bash
 PARENT_ARGS=()
@@ -153,7 +155,7 @@ MOUSE_GET_REFERENCE_PILOT=/content/inputs python -m unittest discover -s tests -
 
 ## 5. Submit training when ready
 
-These commands start optimization when submitted. They use GET’s native Zarr windows, the saved human atlas optimizer arguments and one GPU. The launcher prints the resolved settings before inspection or training and includes them in mouse checkpoints. For training, stage the Zarr stores exported with the verified aging roster in place of the three-context validation pilot. The launcher checks the recorded 386-parent roster before any aging fit. [Parameter sources and schedules](reference-workflow.md#training-arguments-and-their-sources)
+These commands start optimization when submitted. They use GET’s native Zarr windows, the saved human atlas optimizer arguments and one GPU. The launcher prints the resolved settings before inspection or training and includes them in mouse checkpoints. For training, stage the Zarr stores exported with the verified aging roster in place of the three-context validation pilot. The launcher checks the recorded 386-parent roster before an organ-level aging fit. [Parameter sources and schedules](reference-workflow.md#training-arguments-and-their-sources)
 
 ```bash
 colab exec -s mouse-get-ref --timeout 0 <<'PY'

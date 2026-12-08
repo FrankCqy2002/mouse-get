@@ -12,13 +12,14 @@ from .aging_labels import LABELS, LABEL_FIELDS, label_parents, read_parents, ros
 
 CONTEXT_FIELDS = ["context_id", "cohort", "tissue", "label", "level"]
 COORDS = ["chrom", "start", "end"]
+MIN_ATAC_NUCLEI = 1000
 
 
 def catalog(args):
     tables = []
     parents_path = getattr(args, "aging_parents", None)
     parents = None
-    if parents_path and (not args.aging_root or args.aging_level == "subtype"):
+    if parents_path and (not args.aging_root or args.aging_level in ("subtype", "collapsed")):
         raise ValueError("A paper parent roster requires an aging root and main-type pooling")
     for cohort in ("development", "aging"):
         root = getattr(args, f"{cohort}_root")
@@ -30,6 +31,21 @@ def catalog(args):
             qc = read_tsv(root / "reports/level3_qc.tsv")
             source = source.assign(context_id="development/" + source.subtype_uid, tissue="",
                                    label=source.celltype_L3, level="L3")
+        elif (args.aging_level == "collapsed" or
+              (args.aging_level is None and not parents_path and not args.aging_tissue and
+               (root / "metadata/main_celltypes/catalog.tsv").is_file())):
+            if args.aging_tissue:
+                raise ValueError("The collapsed aging stores pool all contributing tissues")
+            source = read_tsv(root / "metadata/main_celltypes/catalog.tsv").rename(
+                columns={"celltype_uid": "subtype_uid", "Main cell type (collapsed)": "label"})
+            if not source.label.is_unique or not source.label.isin(read_tsv(LABELS).collapsed_label).all():
+                raise ValueError("Expected distinct published Table S2 collapsed labels")
+            source = source.assign(context_id="aging/collapsed/" + source.subtype_uid, tissue="", level="collapsed")
+            qc = read_tsv(root / "reports/main_celltypes/main_celltype_qc.tsv").rename(
+                columns={"celltype_uid": "subtype_uid", "n_cells": "observed_cells", "passed": "verified"})
+            matched = source.merge(qc, on="subtype_uid", validate="one_to_one")
+            if not matched.label.eq(matched.collapsed_label).all():
+                raise ValueError("Aging store labels disagree between QC and annotation")
         else:
             source = read_tsv(root / "metadata/subtype_catalog.tsv").rename(columns={"cells": "expected_cells"})
             qc = read_tsv(root / "reports/subtype_qc.tsv").rename(columns={"n_cells": "observed_cells"})
@@ -100,7 +116,7 @@ def catalog(args):
     write_tsv(selected.sort_values(["context_id", "store"]), args.output)
     print(eligible.groupby("cohort").agg(contexts=("context_id", "size"),
                                          observed_cells=("observed_cells", "sum")).to_string())
-    if args.aging_root and args.aging_level != "subtype" and parents is None:
+    if args.aging_root and table.level.eq("main").any() and parents is None:
         print("All-atlas inventory. Supply the published parent roster for a production aging export.")
 
 

@@ -2,6 +2,7 @@ import argparse
 from pathlib import Path
 
 from .io import MM10_CHROMS
+from .prepare import MIN_ATAC_NUCLEI
 
 
 def positive(value):
@@ -46,11 +47,12 @@ def main():
     paths(catalog, "output")
     catalog.add_argument("--development-root", type=Path)
     catalog.add_argument("--aging-root", type=Path)
-    catalog.add_argument("--min-cells", type=positive, default=601,
-                         help="Minimum observed ATAC cells after pooling (default 601)")
+    catalog.add_argument("--min-cells", type=positive, default=MIN_ATAC_NUCLEI,
+                         help="Minimum observed ATAC nuclei after pooling (default %(default)s)")
     catalog.add_argument("--max-contexts-per-cohort", type=positive)
-    catalog.add_argument("--aging-level", choices=["L2", "main", "subtype"], default="L2",
-                         help="L2 pools Main_cell_type within tissue (main is an alias)")
+    catalog.add_argument("--aging-level", choices=["collapsed", "L2", "main", "subtype"],
+                         help="Defaults to the available collapsed catalog, or L2 for organ-level inputs. "
+                              "L2 pools Main_cell_type within tissue (main is an alias).")
     catalog.add_argument("--aging-tissue", nargs="+")
     catalog.add_argument("--aging-parents", type=Path,
                          help="Starting cohort of 386 author parent IDs, before ATAC filtering (TSV: paper_id)")
