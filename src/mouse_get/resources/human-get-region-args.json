@@ -8,6 +8,7 @@
       "input_dim": 283,
       "num_region_per_sample": 200,
       "mask_ratio": 0.5,
+      "normlize_target": true,
       "use_natac": true,
       "data_type": "fetal_adult,lymph,pbmc,GBM,k562,TCGA,TFAtlas",
       "epochs": 1600,
