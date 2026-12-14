@@ -11,7 +11,9 @@ from mouse_get.io import ATLAS_PEAK_WIDTH, MM10_CHROMS, staged_directory, write_
 from mouse_get.prepare import file_hash
 
 BED = ["chrom", "start", "end"]
-FLANK = ATLAS_PEAK_WIDTH // 2
+LEFT_FLANK = ATLAS_PEAK_WIDTH // 2
+# BED end is exclusive. Include the center base in an odd-width interval.
+END_OFFSET = ATLAS_PEAK_WIDTH - LEFT_FLANK
 
 
 def read_native(path, source, sizes):
@@ -43,7 +45,7 @@ def select_peaks(aging, development, size):
     """Greedily keep published aging summits, followed by signal-ranked development centers."""
     native = pd.concat([aging, development], ignore_index=True)
     centers = native.center.to_numpy(dtype=np.int64)
-    if ((centers < FLANK) | (centers + FLANK > size)).any():
+    if ((centers < LEFT_FLANK) | (centers + END_OFFSET > size)).any():
         raise ValueError(f"A centered {ATLAS_PEAK_WIDTH}-bp window would cross a chromosome boundary")
     bins = {}
     owners = []
@@ -111,7 +113,8 @@ def main():
                 rows[BED+["source","center","signal","winning_center","kept"]].to_csv(
                     members, sep="\t", index=False, header=False, na_rep=".")
                 keep = rows.loc[rows.kept].sort_values("center")
-                coords = pd.DataFrame(dict(chrom=c, start=keep.center - FLANK, end=keep.center + FLANK))
+                coords = pd.DataFrame(dict(chrom=c, start=keep.center - LEFT_FLANK,
+                                           end=keep.center + END_OFFSET))
                 coords.to_csv(coord, sep="\t", index=False, header=False)
                 total_age += len(a_chr)
                 total_dev += len(keep)-len(a_chr)

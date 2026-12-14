@@ -1,9 +1,9 @@
 {
   "assembly": "mm10",
-  "width_bp": 400,
+  "width_bp": 501,
   "coordinate_system": "zero-based half-open",
   "method": "Published two-atlas union. Preserve aging MACS3 summits, then greedily retain development centers ranked by peak 200-bp pooled insertion count.",
-  "overlap_policy": "Direct overlap of half-open 400-bp windows. Age anchors first. Development ties: smaller center, native start, then native end.",
+  "overlap_policy": "Direct overlap of half-open 501-bp windows. Age anchors first. Development ties: smaller center, native start, then native end.",
   "center_ties": "Highest 200-bp insertion sum, closest window to native midpoint, then leftmost. Zero signal uses the same tie rule.",
   "sources": {
     "development": {
@@ -208,10 +208,10 @@
       }
     }
   },
-  "joint_bed_sha256": "af433820229f25c1f518bcc7ed95b499f7ebacd6c06589b5f1e2c5b340b35d18",
-  "peaks": 1477651,
+  "joint_bed_sha256": "af0269dc7431d3fde887463f5578f0a86fa4e5ac283791bf5929fe7d67d13c8c",
+  "peaks": 1443366,
   "aging_summits": 1340936,
-  "added_development_centers": 136715,
-  "aging_summits_assigned_development_calls": 636536,
+  "added_development_centers": 102430,
+  "aging_summits_assigned_development_calls": 656465,
   "development_zero_signal": 0
 }

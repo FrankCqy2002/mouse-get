@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 
 MM10_CHROMS = tuple(f"chr{i}" for i in range(1, 20)) + ("chrX",)
-ATLAS_PEAK_WIDTH = 400
+ATLAS_PEAK_WIDTH = 501
 
 
 def read_tsv(path):
