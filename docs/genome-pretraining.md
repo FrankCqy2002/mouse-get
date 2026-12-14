@@ -32,9 +32,9 @@ All three saved argument sets specify CUDA, distributed execution, NCCL, 10 load
 
 ## Pilot on Insomnia
 
-Use [insomnia_pilot.sbatch](../scripts/insomnia_pilot.sbatch) for the two-epoch pilot from random weights. It uses the full integrated 265-profile store with 245,543 training windows. The pilot requests one GPU, six CPU cores and 32 GiB of host RAM for up to 12 hours. It uses the `pmg` account, group partition `pmg1` and `h168` QoS. The live partition advertised A6000 and R6000 GPUs when checked. The [Insomnia GPU examples](https://columbiauniversity.atlassian.net/wiki/spaces/rcs/pages/62145126/Insomnia%2B-%2BJob%2BExamples) describe `--gres=gpu:1`. Device assignment, GPU memory use and runtime will be known when the pilot runs.
+Use [insomnia_pilot.sbatch](../scripts/insomnia_pilot.sbatch) for the ten-epoch pilot from random weights. It uses the full integrated 265-profile store with 245,543 training windows. The pilot requests one GPU, six CPU cores and 32 GiB of host RAM for up to 12 hours. It uses the `pmg` account, group partition `pmg1` and requests `h168` QoS. The scheduler may assign `h012` for a 12-hour request. The live partition advertised A6000 and R6000 GPUs when checked. The [Insomnia GPU examples](https://columbiauniversity.atlassian.net/wiki/spaces/rcs/pages/62145126/Insomnia%2B-%2BJob%2BExamples) describe `--gres=gpu:1`. Device assignment, GPU memory use and runtime will be known when the pilot runs.
 
-The pilot uses eight windows per microbatch and 32 accumulation steps per full update, giving 960 updates per epoch including a partial final group. Both epochs fall within the 40-epoch warmup. Use the pilot to measure GPU memory, throughput, loss stability and checkpoint writing. It is too short to assess convergence.
+The pilot uses eight windows per microbatch and 32 accumulation steps per full update, giving 960 updates per epoch including a partial final group. All 9,600 planned updates fall within the 40-epoch warmup. Use the pilot to measure GPU memory, throughput, loss stability and checkpoint writing. It is too short to assess convergence.
 
 ### Access the staged project
 
@@ -62,7 +62,17 @@ sbatch --test-only scripts/insomnia_pilot.sbatch --fit
 sbatch scripts/insomnia_pilot.sbatch --fit
 ```
 
-Inspect `mouse-get-pilot-<jobid>.log` and `runs/mouse-get/mouse-265-pilot/checkpoints/`. To continue an interrupted pilot from an existing checkpoint, append `--resume "$PWD/runs/mouse-get/mouse-265-pilot/checkpoints/last.ckpt"` to the submission command. Keep the pilot and full-length run names distinct.
+Inspect `mouse-get-pilot-<jobid>.log` and `runs/mouse-get/mouse-265-pilot/checkpoints/`. To continue an interrupted pilot from an existing checkpoint, append `--resume "$PWD/runs/mouse-get/mouse-265-pilot/checkpoints/last.ckpt"` to the submission command. The epoch argument sets the total stopping epoch. Resuming a completed two-epoch run with the ten-epoch script adds eight epochs. Pretraining can extend an explicit stopping epoch while retaining the original optimizer state, LR schedule, dataset, split, seed and batch configuration. Keep the pilot and full-length run names distinct.
+
+### Monitor loss
+
+The [monitor](../scripts/pilot_loss.py) reads Lightning's CSV files across restarts and writes `loss-trend.tsv` in the run directory. It reports one-based epochs, with the original zero-based logged step. Use this command to view the latest measurements, including a partial epoch.
+
+```bash
+python scripts/pilot_loss.py runs/mouse-get/mouse-265-pilot
+```
+
+The training mean and median use logged loss samples every 25 updates. The last-five mean describes recent behavior within that epoch. Validation runs on chr10 twice per epoch, so compare the final validation losses of completed epochs. Evaluate the trend across multiple samples. The monitor writes warnings to the Slurm log on non-finite loss or three consecutive increases and leaves the optimization parameters unchanged. The reserved test chromosome stays out of monitoring.
 
 ## Choose a mouse allocation
 

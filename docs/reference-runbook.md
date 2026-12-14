@@ -167,7 +167,7 @@ python -m mouse_get.reference_run --fit --stage finetune --store "$W/mm10-expres
   --mouse-checkpoint "$OUT/mouse-get/pretrain-batac/checkpoints/last.ckpt"
 ```
 
-The launcher saves `best.ckpt` by validation loss and `last.ckpt` for interruption recovery. To continue the same submission, repeat its original arguments and add `--resume /path/to/last.ckpt`. Match epoch budget, precision, batch size and contexts when resuming. The reference fit uses one GPU. Use `--epochs` to stop earlier along the same archived LR schedule. The default PC microbatch is eight. An explicit `--batch-size` must divide the global batch of 256. The launcher adjusts accumulation automatically. Set `--quantitative` consistently in both stages for the quantitative ATAC comparison.
+The launcher saves `best.ckpt` by validation loss and `last.ckpt` for interruption recovery. To continue the same submission, repeat its original arguments and add `--resume /path/to/last.ckpt`. Match precision, batch size and contexts when resuming. Only pretraining can explicitly extend the stopping epoch while preserving the schedule. The reference fit uses one GPU. Use `--epochs` to stop earlier along the same archived LR schedule. The default PC microbatch is eight. An explicit `--batch-size` must divide the global batch of 256. The launcher adjusts accumulation automatically. Set `--quantitative` consistently in both stages for the quantitative ATAC comparison.
 
 ## 6. Score the reserved chromosome
 

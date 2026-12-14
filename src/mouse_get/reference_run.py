@@ -207,6 +207,19 @@ def atlas_optimizer(model, cfg, n_windows):
     return [optimizer], [{"scheduler": scheduler, "interval": "step", "frequency": 1}]
 
 
+def check_resume_settings(previous, current, requested_epochs):
+    """Permit an explicit later pretraining stop without changing the LR schedule."""
+    if previous == current:
+        return
+    old = (previous or {}).get("training", {})
+    stop = old.get("epochs")
+    if (current["stage"] == "pretrain" and isinstance(stop, int)
+            and requested_epochs is not None and stop < requested_epochs <= old.get("schedule_epochs", 0)
+            and {**previous, "training": {**old, "epochs": requested_epochs}} == current):
+        return
+    raise ValueError("Resume checkpoint and current mouse experiment differ")
+
+
 def run_model(args, cfg, spec):
     import lightning as L
     import torch
@@ -266,8 +279,7 @@ def run_model(args, cfg, spec):
         del ckpt, shared
     if args.resume:
         ckpt = torch.load(args.resume, weights_only=False, map_location="cpu")
-        if ckpt.get("mouse_get_spec") != spec:
-            raise ValueError("Resume checkpoint and current mouse experiment differ")
+        check_resume_settings(ckpt.get("mouse_get_spec"), spec, args.epochs)
         del ckpt
         cfg.finetune.resume_ckpt = str(args.resume)
     dm = MouseData(cfg)

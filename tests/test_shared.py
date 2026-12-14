@@ -12,6 +12,25 @@ from mouse_get.shared import SharedPretrainDataset, shared_axes, window_starts
 
 
 class WindowTests(unittest.TestCase):
+    def test_later_pretrain_stop_preserves_all_other_settings(self):
+        from mouse_get.reference_run import check_resume_settings
+        original = dict(stage="pretrain", contexts=["a", "b"], training=dict(
+            epochs=2, schedule_epochs=1600, warmup_epochs=40))
+        extended = dict(original, training=dict(original["training"], epochs=10))
+        check_resume_settings(original, original, None)
+        check_resume_settings(original, extended, 10)
+        for spec, epochs in [
+            (extended, None),
+            (dict(extended, contexts=["a"]), 10),
+            (dict(extended, training=dict(extended["training"], warmup_epochs=5)), 10),
+            (dict(extended, training=dict(extended["training"], schedule_epochs=10)), 10),
+            (dict(extended, training=dict(extended["training"], epochs=1)), 1),
+            (dict(extended, training=dict(extended["training"], epochs=1601)), 1601),
+        ]:
+            with self.assertRaisesRegex(ValueError, "Resume checkpoint"):
+                check_resume_settings(original, spec, epochs)
+        self.assertEqual(original["training"]["epochs"], 2)
+
     def test_cached_counts_check_order_length_and_mask(self):
         import pandas as pd
         from mouse_get.reference import AuditedCounts

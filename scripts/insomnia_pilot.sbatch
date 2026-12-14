@@ -23,7 +23,7 @@ export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONUNBUFFER
 store=${MOUSE_GET_STORE:-"$PWD/data/genome-265-ac05/mm10-reference"}
 output=${MOUSE_GET_OUTPUT:-"$PWD/runs"}
 args=(--stage pretrain --store "$store" --loader shared
-      --devices 1 --batch-size 8 --workers 2 --epochs 2
+      --devices 1 --batch-size 8 --workers 2 --epochs 10
       --name mouse-265-pilot --output "$output")
 
 case "${1:-}" in
@@ -55,4 +55,13 @@ if [[ $1 == --check ]]; then
   exec python -m mouse_get.reference_run "${args[@]}" --forward
 fi
 
-exec srun --kill-on-bad-exit=1 python -m mouse_get.reference_run "${args[@]}" "$@"
+run="$output/mouse-get/mouse-265-pilot"
+python scripts/pilot_loss.py "$run" --watch &
+monitor=$!
+finish_monitor() {
+  kill "$monitor" 2>/dev/null || true
+  wait "$monitor" 2>/dev/null || true
+  python scripts/pilot_loss.py "$run" --save || echo "Check pilot loss logs" >&2
+}
+trap finish_monitor EXIT
+srun --kill-on-bad-exit=1 python -m mouse_get.reference_run "${args[@]}" "$@"
