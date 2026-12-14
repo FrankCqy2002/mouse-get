@@ -7,10 +7,11 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from mouse_get.io import MM10_CHROMS, staged_directory, write_json
+from mouse_get.io import ATLAS_PEAK_WIDTH, MM10_CHROMS, staged_directory, write_json
 from mouse_get.prepare import file_hash
 
 BED = ["chrom", "start", "end"]
+FLANK = ATLAS_PEAK_WIDTH // 2
 
 
 def read_native(path, source, sizes):
@@ -42,13 +43,14 @@ def select_peaks(aging, development, size):
     """Greedily keep published aging summits, followed by signal-ranked development centers."""
     native = pd.concat([aging, development], ignore_index=True)
     centers = native.center.to_numpy(dtype=np.int64)
-    if ((centers < 250) | (centers + 250 > size)).any():
-        raise ValueError("A centered 500-bp window would cross a chromosome boundary")
+    if ((centers < FLANK) | (centers + FLANK > size)).any():
+        raise ValueError(f"A centered {ATLAS_PEAK_WIDTH}-bp window would cross a chromosome boundary")
     bins = {}
     owners = []
     for center in centers:
-        key = int(center)//500
-        hits = [bins[k] for k in (key-1,key,key+1) if k in bins and abs(center - bins[k]) < 500]
+        key = int(center) // ATLAS_PEAK_WIDTH
+        hits = [bins[k] for k in (key - 1, key, key + 1)
+                if k in bins and abs(center - bins[k]) < ATLAS_PEAK_WIDTH]
         if hits:
             # Every discarded row has a direct overlapping representative.
             winner = min(hits, key=lambda s: (abs(center-s), s))
@@ -75,14 +77,15 @@ def main():
     age, omitted_age = read_native(a.aging, "aging", sizes)
     if not (age.end-age.start).eq(501).all():
         raise ValueError("Expected the summit-centered 501-bp aging atlas intervals")
-    age["center"] = age.start + 250
+    # The published aging intervals span 501 bp independently of the model width.
+    age["center"] = (age.start + age.end) // 2
     age["signal"] = pd.array([pd.NA]*len(age), dtype="Int64")
     provenance = json.loads((a.development_centers/"sources.json").read_text())
     if provenance["source_sha256"] != file_hash(a.development):
         raise ValueError("Center estimates belong to a different developmental atlas")
-    summary = dict(assembly="mm10", width_bp=500, coordinate_system="zero-based half-open",
+    summary = dict(assembly="mm10", width_bp=ATLAS_PEAK_WIDTH, coordinate_system="zero-based half-open",
                    method="Published two-atlas union. Preserve aging MACS3 summits, then greedily retain development centers ranked by peak 200-bp pooled insertion count.",
-                   overlap_policy="Direct overlap of half-open 500-bp windows. Age anchors first. Development ties: smaller center, native start, then native end.",
+                   overlap_policy=f"Direct overlap of half-open {ATLAS_PEAK_WIDTH}-bp windows. Age anchors first. Development ties: smaller center, native start, then native end.",
                    center_ties="Highest 200-bp insertion sum, closest window to native midpoint, then leftmost. Zero signal uses the same tie rule.",
                    sources={"development": dict(file=a.development.name, sha256=file_hash(a.development),
                           excluded_nonprimary=omitted_dev, width_bp=width_stats(dev), center_estimation=provenance),
@@ -108,7 +111,7 @@ def main():
                 rows[BED+["source","center","signal","winning_center","kept"]].to_csv(
                     members, sep="\t", index=False, header=False, na_rep=".")
                 keep = rows.loc[rows.kept].sort_values("center")
-                coords = pd.DataFrame(dict(chrom=c, start=keep.center-250, end=keep.center+250))
+                coords = pd.DataFrame(dict(chrom=c, start=keep.center - FLANK, end=keep.center + FLANK))
                 coords.to_csv(coord, sep="\t", index=False, header=False)
                 total_age += len(a_chr)
                 total_dev += len(keep)-len(a_chr)

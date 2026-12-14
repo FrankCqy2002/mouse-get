@@ -8,9 +8,9 @@ The December 2026 pilot uses mouse ATAC alone and initializes the pinned GET reg
 | Development, L3 types pooled across stages | 140 | 133 | 7 | 3,934,292 |
 | Total atlas-specific profiles | 284 | 265 | 19 | 10,611,469 |
 
-The pilot takes the 20 largest eligible profiles from each atlas so both datasets contribute and computation stays small. This favors abundant types. It uses the first 1,000 retained union peaks on each of chr1 (train), chr10 (validation) and chr11 (reserved test). Each 500-bp peak has 282 mm10 Vierstra archetype scores in GET order. ATAC supplies feature 283. The upstream sampler constructs windows of 200 accessible peaks. The planned two pilot epochs exercise masking, accumulation, validation and checkpoint writing with archived optimizer settings and the modern GET loss. The small genomic sample and short run support an execution check. Genome-wide biological comparisons require a larger run.
+The pilot takes the 20 largest eligible profiles from each atlas so both datasets contribute and computation stays small. This favors abundant types. It uses the first 1,000 retained union peaks on each of chr1 (train), chr10 (validation) and chr11 (reserved test). Each 400-bp peak has 282 mm10 Vierstra archetype scores in GET order. ATAC supplies feature 283. The upstream sampler constructs windows of 200 accessible peaks. The planned two pilot epochs exercise masking, accumulation, validation and checkpoint writing with archived optimizer settings and the modern GET loss. The small genomic sample and short run support an execution check. Genome-wide biological comparisons require a larger run.
 
-At seed 0 the panel yields 339 training windows, 319 validation windows and 316 reserved test windows. Every profile contributes to every split. With the upstream microbatch of eight, the training loader has 42 complete microbatches per epoch. Accumulation over 32 microbatches gives two optimizer updates per epoch, including the final partial accumulation. The first update has zero learning rate under the archived warmup. Across all 40 profiles, 2,996 to 3,000 of the 3,000 peaks have positive insertion counts. Exactly 2,994 peaks are accessible in all 40 profiles and the other six in 39. Binary ATAC therefore supplies almost identical peak sets across contexts. The median span of a 200-peak window is 0.257 Mb. The CPU preflight took zero optimizer steps. [Comparison with the paper, human checkpoint and released loader](reference-workflow.md)
+At seed 0 the panel yields 339 training windows, 319 validation windows and 316 reserved test windows. Every profile contributes to every split. With the upstream microbatch of eight, the training loader has 42 complete microbatches per epoch. Accumulation over 32 microbatches gives two optimizer updates per epoch, including the final partial accumulation. The first update has zero learning rate under the archived warmup. Across all 40 profiles, 2,992 to 3,000 of the 3,000 peaks have positive insertion counts. Of these peaks, 2,983 are accessible in all 40 profiles, 16 in 39 profiles and one in 38 profiles. Binary ATAC therefore supplies almost identical peak sets across contexts. The median span of a 200-peak window is 0.250 Mb. The CPU preflight took zero optimizer steps. [Comparison with the paper, human checkpoint and released loader](reference-workflow.md)
 
 ## Stage on Colab
 
@@ -22,7 +22,7 @@ colab new -s mouse-get-pilot --gpu L4
 colab drivemount -s mouse-get-pilot
 git archive --format=tar.gz -o /tmp/mouse-get-pilot-source.tar.gz HEAD
 colab upload -s mouse-get-pilot /tmp/mouse-get-pilot-source.tar.gz /content/source.tar.gz
-colab upload -s mouse-get-pilot data/pilot-1000/pilot-inputs.tar.gz /content/inputs.tar.gz
+colab upload -s mouse-get-pilot data/pilot-1000-400bp/pilot-inputs.tar.gz /content/inputs.tar.gz
 colab exec -s mouse-get-pilot --timeout 0 <<'PY'
 %%bash
 set -eu
@@ -44,11 +44,11 @@ colab exec -s mouse-get-pilot --timeout 0 <<'PY'
 %%bash
 set -eu
 python -m mouse_get.reference_run --stage pretrain --store /content/inputs/mm10-reference \
-  --collapsed-aging-pilot --epochs 2 --fit --name pilot-1000 --output /content/drive/MyDrive/mouse-get-runs
+  --collapsed-aging-pilot --epochs 2 --fit --name pilot-1000-400bp --output /content/drive/MyDrive/mouse-get-runs
 PY
 ```
 
-Look for finite training and validation losses and a saved `mouse-get/pilot-1000/checkpoints/last.ckpt`. Stop the runtime with `colab stop -s mouse-get-pilot` after checking the persisted outputs.
+Look for finite training and validation losses and a saved `mouse-get/pilot-1000-400bp/checkpoints/last.ckpt`. Stop the runtime with `colab stop -s mouse-get-pilot` after checking the persisted outputs.
 
 ## Rebuild on the preprocessing host
 
@@ -57,8 +57,8 @@ Run from the repository root, alongside the two atlas projects. Set `ORDER` to `
 ```bash
 export PYTHONPATH="$PWD/src"
 PY=../mouse_aging/script/.venv/bin/python
-W=data/pilot-rebuild
-ASSETS=data/published-peaks-500
+W=data/pilot-rebuild-400bp
+ASSETS=data/published-peaks-400
 "$PY" -m mouse_get catalog --development-root ../mouse_development --aging-root ../mouse_aging \
   --aging-level collapsed --min-cells 1000 --output "$W/catalog.tsv"
 "$PY" -m mouse_get catalog --development-root ../mouse_development --aging-root ../mouse_aging \
@@ -71,4 +71,4 @@ gzip -dc src/mouse_get/resources/mm10-development-aging.bed.gz | \
 tar -czf "$W/pilot-inputs.tar.gz" -C "$W" mm10-reference
 ```
 
-The coverage TSV includes all 284 source profiles. The full catalog contains all 265 eligible contexts. The pilot manifest contains 40. Organ-level training from the paper's 386 aging parents still needs their verified identities and organ-resolved insertion profiles. Genome-wide training also needs the complete mm10 motif and context accessibility export over all 1,443,619 peaks. RNA pairing enters at expression fine-tuning. [Organ-level annotation audit](aging-paper-reconciliation.md)
+The coverage TSV includes all 284 source profiles. The full catalog contains all 265 eligible contexts. The pilot manifest contains 40. Organ-level training from the paper's 386 aging parents still needs their verified identities and organ-resolved insertion profiles. Genome-wide training also needs the complete mm10 motif and context accessibility export over all 1,477,651 peaks. RNA pairing enters at expression fine-tuning. [Organ-level annotation audit](aging-paper-reconciliation.md)

@@ -9,7 +9,7 @@ from urllib.parse import quote
 import numpy as np
 import pandas as pd
 
-from .io import MM10_CHROMS, read_tsv, staged_directory, write_json, write_tsv
+from .io import ATLAS_PEAK_WIDTH, MM10_CHROMS, read_tsv, staged_directory, write_json, write_tsv
 from .aging_labels import LABEL_FIELDS, export_roster
 from .prepare import COORDS, file_hash
 
@@ -21,8 +21,8 @@ UNION_SUMMARY = UNION_BED.with_name("mm10-development-aging.json")
 
 
 def validate_union_subset(peaks, union):
-    if not (peaks.end - peaks.start).eq(500).all():
-        raise ValueError("Mouse atlas exports require 500-bp windows centered on the joint atlas coordinates")
+    if not (peaks.end - peaks.start).eq(ATLAS_PEAK_WIDTH).all():
+        raise ValueError(f"Mouse atlas exports require {ATLAS_PEAK_WIDTH}-bp windows on the joint atlas coordinates")
     for chrom, group in peaks.groupby("chrom", sort=False):
         starts = union.loc[union.chrom.eq(chrom), "start"]
         if not group.start.isin(starts).all():

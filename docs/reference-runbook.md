@@ -2,7 +2,7 @@
 
 For the current 1,000-nucleus cutoff, use the [two-atlas ATAC pretraining pilot](atac-pilot.md). The organ-level workflow below needs tissue-resolved aging stores.
 
-The archived **three-context validation fixture** is `data/published-peaks-500/mouse-get-reference-pilot.tar.gz` on the preprocessing host. It contains `mm10-reference/` with three ATAC contexts and `mm10-expression/` with paired RNA. It can be staged immediately. The genome-wide [500-bp peak BED](../src/mouse_get/resources/mm10-development-aging.bed.gz) is included in the repository. Full-scale motif and pseudobulk matrices must be exported before an atlas-scale submission. The [scientific workflow](reference-workflow.md) specifies the human controls, QC and comparisons.
+The historical **500-bp three-context validation fixture** is `data/published-peaks-500/mouse-get-reference-pilot.tar.gz` on the preprocessing host. It contains `mm10-reference/` with three ATAC contexts and `mm10-expression/` with paired RNA. Use that fixture only to reproduce earlier loader checks. The current genome-wide [400-bp peak BED](../src/mouse_get/resources/mm10-development-aging.bed.gz) is included in the repository. Full-scale motif and pseudobulk matrices must be exported before an atlas-scale submission. The [scientific workflow](reference-workflow.md) specifies the human controls, QC and comparisons.
 
 ## 1. Select coordinates and biological units on the preprocessing host
 
@@ -38,7 +38,7 @@ PEAKS="$ATLAS_BED"
 cp "$W/catalog.tsv" "$W/contexts.tsv"
 ```
 
-To rebuild the **historical organ-level validation fixture**, use the inventory from the first block. It selects three contexts and the first 1,000 joint peaks on each of chr1, chr10 and chr11.
+To build a **400-bp organ-level validation fixture**, use the inventory from the first block with the historical tissue-resolved stores. The current collapsed profiles support the [ATAC pilot](atac-pilot.md). It selects three contexts and the first 1,000 joint peaks on each of chr1, chr10 and chr11.
 
 ```bash
 PARENT_ARGS=()
@@ -64,9 +64,9 @@ PYTHONPATH="$AGING/script:$PYTHONPATH" "$PY" scripts/extract_aging_peaks.py "$AG
 gzip -dc "$ATLAS_BED" | cmp - "$W/mm10-union/joint-peaks.bed"
 ```
 
-The aging atlas supplies a summit for every published interval through its 501-bp definition. The development table supplies merged L3 boundaries. The center-estimation step reads all 140 existing L3 insertion stores and finds the most accessible 200-bp window within each published interval. It uses raw insertion counts pooled across L3 groups. This gives abundant cell types more weight. Ties go to the window nearest the native midpoint, then to the left. This same rule centers a zero-signal interval at its midpoint. The build summary reports how many intervals had zero signal. A broad developmental call contributes one candidate. The union preserves published aging summits first. Remaining development candidates are processed in descending insertion score, with genomic coordinates breaking ties. A candidate survives if its 500-bp window overlaps no previously accepted window. Touching boundaries are allowed. The source tables lack comparable MACS p-values for a pooled rank across studies. [Aging peak-calling Methods](https://pmc.ncbi.nlm.nih.gov/articles/PMC13711641/) · [Development L3 calls](https://chengxiangqiu.github.io/jax-atac-website/)
+The aging atlas supplies a summit for every published interval through its 501-bp definition. The development table supplies merged L3 boundaries. The center-estimation step reads all 140 existing L3 insertion stores and finds the most accessible 200-bp window within each published interval. It uses raw insertion counts pooled across L3 groups. This gives abundant cell types more weight. Ties go to the window nearest the native midpoint, then to the left. This same rule centers a zero-signal interval at its midpoint. The build summary reports how many intervals had zero signal. A broad developmental call contributes one candidate. The union preserves published aging summits first. Remaining development candidates are processed in descending insertion score, with genomic coordinates breaking ties. A candidate survives if its 400-bp window overlaps no previously accepted window. Touching boundaries are allowed. The source tables lack comparable MACS p-values for a pooled rank across studies. [Aging peak-calling Methods](https://pmc.ncbi.nlm.nih.gov/articles/PMC13711641/) · [Development L3 calls](https://chengxiangqiu.github.io/jax-atac-website/)
 
-The final BED uses `[center − 250, center + 250)` on chr1–chr19 and chrX. `native-members.tsv.gz` records the native coordinates, proposed center, score where measured, and one directly overlapping retained representative for every candidate. `summary.json` records source hashes, counts, and the hash of the uncompressed BED. The added-development count measures coordinate contributions. Accessibility in both cohorts is quantified independently on every retained row. Each L3 store’s completion receipt is fingerprinted in the developmental provenance. Existing motif, ATAC and RNA arrays on older grid coordinates require a fresh export. The launcher checks the union hash before mixed-cohort training.
+The final BED uses `[center − 200, center + 200)` on chr1–chr19 and chrX. `native-members.tsv.gz` records the native coordinates, proposed center, score where measured, and one directly overlapping retained representative for every candidate. `summary.json` records source hashes, counts, and the hash of the uncompressed BED. The added-development count measures coordinate contributions. Accessibility in both cohorts is quantified independently on every retained row. Each L3 store’s completion receipt is fingerprinted in the developmental provenance. The change in width requires a new pass over all candidates and fresh motif, ATAC and RNA exports. The launcher checks the union hash before mixed-cohort training.
 
 ## 2. Score motifs and pool ATAC
 
@@ -123,7 +123,7 @@ CHECK_TRACK="$TRACK"
 
 ## 4. Stage and inspect on Colab
 
-From the checkout, transfer the source and the prepared Zarr stores. This keeps the private GitHub repository and raw atlas files on the host. For the pilot, the first archive path below already exists locally. Replace it with the production archive when that build passes QC. [Colab CLI](https://github.com/googlecolab/google-colab-cli)
+From the checkout, transfer the source and the prepared Zarr stores. This keeps the private GitHub repository and raw atlas files on the host. Use the paired archive built in section 3 here. The [current ATAC-only pilot](atac-pilot.md) has its own upload command. [Colab CLI](https://github.com/googlecolab/google-colab-cli)
 
 ```bash
 uv tool install google-colab-cli
@@ -131,7 +131,7 @@ colab new -s mouse-get-ref --gpu L4
 colab drivemount -s mouse-get-ref
 git archive --format=tar.gz -o /tmp/mouse-get-reference-source.tar.gz HEAD
 colab upload -s mouse-get-ref /tmp/mouse-get-reference-source.tar.gz /content/source.tar.gz
-colab upload -s mouse-get-ref data/published-peaks-500/mouse-get-reference-pilot.tar.gz /content/inputs.tar.gz
+colab upload -s mouse-get-ref "$W/mouse-get-reference.tar.gz" /content/inputs.tar.gz
 colab exec -s mouse-get-ref --timeout 0 <<'PY'
 %%bash
 set -eu
