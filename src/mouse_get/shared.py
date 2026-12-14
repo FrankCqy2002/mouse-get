@@ -84,16 +84,45 @@ def window_starts(coords, rng, length, step):
     return first[(span >= 0) & (span <= 5_000_000) & (chrom[first] == chrom[first + length - 1])]
 
 
+def read_manifest(store):
+    manifest = json.loads((store / "shared/manifest.json").read_text())
+    if (manifest["schema"] != 1
+            or file_hash(store / "provenance.json") != manifest["provenance_sha256"]
+            or file_hash(store / "contexts.tsv") != manifest["contexts_sha256"]):
+        raise ValueError("Shared files and export metadata differ. Rebuild the shared directory.")
+    return manifest
+
+
+def shared_axes(store, n_peaks):
+    """Check the shared export and read its axes without a second copy in Zarr."""
+    meta = read_manifest(store)
+    keys = meta["keys"]
+    profiles = read_tsv(store / "contexts.tsv").set_index("zarr_key", verify_integrity=True)
+    expected = np.r_[0, profiles.loc[keys, "accessible_peaks"].cumsum()]
+    if keys != sorted(profiles.index) or not np.array_equal(meta["offsets"], expected):
+        raise ValueError("Profile keys or accessibility counts differ from the shared export")
+    n_rows = int(expected[-1])
+    sizes = {"motifs": (n_peaks, 282), "scale": (len(keys), 282), "rows": (n_rows,),
+             "atpm": (n_rows,), "coords": (n_peaks, 3)}
+    for name, shape in sizes.items():
+        data = np.load(store / "shared" / f"{name}.npy", mmap_mode="r", allow_pickle=False)
+        dtype = np.int32 if name in {"coords", "rows"} else np.float32
+        if data.shape != shape or data.dtype != dtype:
+            raise ValueError(f"Invalid shared {name} array")
+        if name == "coords":
+            ranks = np.unique(data[:, 0])
+            if np.any((ranks < 0) | (ranks >= len(MM10_CHROMS))):
+                raise ValueError("Unexpected chromosome in shared coordinates")
+            chromosomes = {MM10_CHROMS[i] for i in ranks}
+    return meta["names"], keys, chromosomes
+
+
 class SharedPretrainDataset:
     """Keep only window indices in process memory. All large arrays are file-backed."""
 
     def __init__(self, args, cfg, split):
         self.folder = Path(args.store) / "shared"
-        manifest = json.loads((self.folder / "manifest.json").read_text())
-        if (manifest["schema"] != 1
-                or file_hash(self.folder.parent / "provenance.json") != manifest["provenance_sha256"]
-                or file_hash(self.folder.parent / "contexts.tsv") != manifest["contexts_sha256"]):
-            raise ValueError("Shared files and Zarr provenance differ. Rebuild the shared directory.")
+        manifest = read_manifest(self.folder.parent)
         self.motif_names = manifest["names"]
         self.position = {key: i for i, key in enumerate(manifest["keys"])}
         self.offsets = manifest["offsets"]

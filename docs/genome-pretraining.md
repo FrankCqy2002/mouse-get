@@ -30,9 +30,43 @@ One week on 16 V100s translates to about 2,688 V100 GPU-hours. The paper gives n
 
 All three saved argument sets specify CUDA, distributed execution, NCCL, 10 loader workers and pinned memory. The [historical driver](https://github.com/GET-Foundation/get_model/blob/72f0b57006df510990c082e6759ef51e9dd3f36a/pretrain.py#L260-L311) uses distributed sampling and data parallelism. The [verification script](../scripts/check_reference_args.py) checks the archived metadata without loading checkpoint weights. The [current PC tutorial](https://github.com/GET-Foundation/get_model/blob/fb05735325350d83c104b5020e50b8ae8ebf13cb/get_model/config/machine/pc.yaml) defaults to one device, eight examples and two workers. Its [region loaders](https://github.com/GET-Foundation/get_model/blob/fb05735325350d83c104b5020e50b8ae8ebf13cb/get_model/run_region.py#L79-L96) use persistent workers and drop incomplete batches. Its [trainer](https://github.com/GET-Foundation/get_model/blob/fb05735325350d83c104b5020e50b8ae8ebf13cb/get_model/utils.py#L41-L128) selects Lightning distributed data parallelism on multiple GPUs.
 
+## Pilot on Insomnia
+
+Use [insomnia_pilot.sbatch](../scripts/insomnia_pilot.sbatch) for the two-epoch pilot from random weights. It uses the full integrated 265-profile store with 245,543 training windows. The pilot requests one GPU, six CPU cores and 32 GiB of host RAM for up to 12 hours. It uses the `pmg` account, group partition `pmg1` and `h168` QoS. The live partition advertised A6000 and R6000 GPUs when checked. The [Insomnia GPU examples](https://columbiauniversity.atlassian.net/wiki/spaces/rcs/pages/62145126/Insomnia%2B-%2BJob%2BExamples) describe `--gres=gpu:1`. Device assignment, GPU memory use and runtime will be known when the pilot runs.
+
+The pilot uses eight windows per microbatch and 32 accumulation steps per full update, giving 960 updates per epoch including a partial final group. Both epochs fall within the 40-epoch warmup. Use the pilot to measure GPU memory, throughput, loss stability and checkpoint writing. It is too short to assess convergence.
+
+### Access the staged project
+
+The project directory is `/insomnia001/depts/pmg/users/$USER/mouse_get`. The batch script uses the project's `.venv` when present. The following example uses the configured `pcssh` jump host and the [official Insomnia hostname](https://columbiauniversity.atlassian.net/wiki/spaces/rcs/pages/62145140/Insomnia%3A%2BGetting%2BStarted).
+
+```bash
+ssh -J pcssh "$USER@insomnia.rcs.columbia.edu"
+# On Insomnia
+cd "/insomnia001/depts/pmg/users/$USER/mouse_get"
+source .venv/bin/activate
+```
+
+For a fresh deployment, stage the source and integrated input archive described [below](#install-and-check-the-inputs) and install the pinned GET release. Keep large data operations and Python checks on a compute node. The pilot requires no access to the raw ATAC stores. The prepared Insomnia environment uses Python 3.13.6 and CUDA-enabled PyTorch. The resolved packages are recorded in `environment-insomnia.txt` in the cluster project.
+
+Activate the same environment for the checks and submission. The script reads `data/genome-265-ac05/mm10-reference` and writes to `runs/` relative to the checkout by default. The first command below checks the inputs and runs CPU inference. The second checks Slurm scheduling without queuing a job.
+
+```bash
+bash scripts/insomnia_pilot.sbatch --check
+sbatch --test-only scripts/insomnia_pilot.sbatch --fit
+```
+
+**Only submit when ready to start optimization.** Run this from the checkout on the Insomnia submit node.
+
+```bash
+sbatch scripts/insomnia_pilot.sbatch --fit
+```
+
+Inspect `mouse-get-pilot-<jobid>.log` and `runs/mouse-get/mouse-265-pilot/checkpoints/`. To continue an interrupted pilot from an existing checkpoint, append `--resume "$PWD/runs/mouse-get/mouse-265-pilot/checkpoints/last.ckpt"` to the submission command. Keep the pilot and full-length run names distinct.
+
 ## Choose a mouse allocation
 
-Start with one node and four CUDA GPUs if available. The [Slurm template](../scripts/pretrain.sbatch) requests six CPU cores per rank, two persistent workers per rank for each of the training and validation loaders, and 64 GiB of host RAM in total. These are planning choices. GPU memory, throughput and run time remain unmeasured. A one-process CPU inference check peaked near 2 GiB of resident memory. Backpropagation, optimizer state and distributed execution require additional resources.
+For full pretraining, select resources after measuring the Insomnia pilot. The [generic four-GPU Slurm template](../scripts/pretrain.sbatch) requests six CPU cores per rank, two persistent workers per rank for each of the training and validation loaders, and 64 GiB of host RAM in total. These are planning choices. GPU memory, throughput and run time remain unmeasured. A one-process CPU inference check peaked near 2 GiB of resident memory. Backpropagation, optimizer state and distributed execution require additional resources.
 
 | GPUs on one host | Windows per GPU | Accumulation | Full batch | Updates per epoch |
 | ---: | ---: | ---: | ---: | ---: |
@@ -62,7 +96,17 @@ The host’s `data/genome-265-ac05/` contains the unpacked store and a transfera
 (cd data/genome-265-ac05 && sha256sum -c inputs.sha256 && tar -xzf mm10-265.tar.gz)
 ```
 
-The extracted store uses about 3.2 GiB. Keep the Zarr and shared files together. Local SSD storage can reduce random I/O. These commands only inspect the splits and perform a CPU forward pass with the requested per-device batch size.
+The complete store uses about 3.2 GiB. Insomnia uses a smaller pretraining copy containing `contexts.tsv`, `provenance.json` and the complete `shared/` subdirectory. This copy has identical input arrays and requires no duplicate Zarr data. Keep the full store on the preprocessing host for Zarr comparisons, rebuilding the shared files or attaching RNA.
+
+To reproduce the compact pretraining transfer from a verified complete store, run the following in its parent directory. Transfer both files, verify the checksum at the destination with `sha256sum -c shared.sha256`, then extract with `tar --zstd -xf shared.tar.zst` into a fresh directory.
+
+```bash
+tar -cf - mm10-reference/shared mm10-reference/provenance.json mm10-reference/contexts.tsv | \
+  zstd -T5 -10 -o shared.tar.zst
+sha256sum shared.tar.zst > shared.sha256
+```
+
+Local SSD storage can reduce random I/O. These commands only inspect the splits and perform a CPU forward pass with the requested per-device batch size.
 
 ```bash
 export MOUSE_GET_STORE="$PWD/data/genome-265-ac05/mm10-reference"
@@ -75,7 +119,7 @@ python -m mouse_get.reference_run "${ARGS[@]}" --forward
 
 ## Launch on a GPU host
 
-**Only the following commands start training.** Choose a single launch method. For direct execution, reuse the Bash variables above. On one GPU, change `--devices 4 --batch-size 16` in `ARGS` to `--devices 1 --batch-size 8` before the checks.
+For the Insomnia pilot, use [the one-GPU script above](#pilot-on-insomnia). The following commands start full training on a suitable GPU host. Choose a single launch method. For direct execution, reuse the Bash variables above. On one GPU, change `--devices 4 --batch-size 16` in `ARGS` to `--devices 1 --batch-size 8` before the checks.
 
 ```bash
 python -m mouse_get.reference_run "${ARGS[@]}" --fit
@@ -87,7 +131,7 @@ For Slurm, activate the installed environment, export the same store and output 
 sbatch --account="$ACCOUNT" --partition="$PARTITION" --time="$LIMIT" scripts/pretrain.sbatch
 ```
 
-The template defines its own device and batch settings. Checkpoints go under `$MOUSE_GET_OUTPUT/mouse-get/mouse-265/checkpoints`. The trainer keeps the best validation checkpoint and `last.ckpt`. To resume, append `--resume "$MOUSE_GET_OUTPUT/mouse-get/mouse-265/checkpoints/last.ckpt"` to the original launch command with identical settings. Use a separate name for an independent run. For a short run on the same integrated dataset, append `--epochs 2 --name mouse-265-pilot` to the direct command. The [earlier 40-profile pilot](atac-pilot.md) remains a regression fixture.
+The template defines its own device and batch settings. Checkpoints go under `$MOUSE_GET_OUTPUT/mouse-get/mouse-265/checkpoints`. The trainer keeps the best validation checkpoint and `last.ckpt`. To resume, append `--resume "$MOUSE_GET_OUTPUT/mouse-get/mouse-265/checkpoints/last.ckpt"` to the original launch command with identical settings. Use a separate name for an independent run. The [earlier 40-profile pilot](atac-pilot.md) remains a regression fixture.
 
 ## Rebuild from the two mouse atlases
 

@@ -299,7 +299,7 @@ def uses_collapsed_labels(stage, keys):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--store", required=True, type=Path, help="Directory containing regions.zarr and provenance.json")
+    p.add_argument("--store", required=True, type=Path, help="Export directory with metadata and shared/ or regions.zarr/")
     p.add_argument("--stage", choices=["pretrain", "finetune"], required=True)
     p.add_argument("--contexts", help="Comma-separated Zarr keys, default all")
     p.add_argument("--val-chrom", default="chr10")
@@ -348,15 +348,21 @@ def main():
     provenance = json.loads((a.store / "provenance.json").read_text())
     if provenance["assembly"] != "mm10" or provenance["cluster_order_sha256"] != ORDER_SHA256:
         p.error("Expected an mm10 export with the pinned GET vocabulary")
-    root = zarr.open_group(str(a.store / "regions.zarr"), mode="r")
-    names = root["motif_names"][:].tolist()
+    if a.loader == "shared":
+        from .shared import shared_axes
+        names, available, chromosomes = shared_axes(a.store, provenance["n_peaks"])
+    else:
+        if not (a.store / "regions.zarr").is_dir():
+            p.error("The upstream loader needs regions.zarr. Use --loader shared for the portable pretraining export.")
+        root = zarr.open_group(str(a.store / "regions.zarr"), mode="r")
+        names = root["motif_names"][:].tolist()
+        available = sorted(root["atpm"].array_keys())
+        chromosomes = {name.split(":")[0] for name in root["peak_names"][:]}
     if hashlib.sha256(("\n".join(names) + "\n").encode()).hexdigest() != ORDER_SHA256:
         p.error("Unexpected motif columns or order")
-    available = sorted(root["atpm"].array_keys())
     keys = a.contexts.split(",") if a.contexts else available
     if not keys or not set(keys).issubset(available) or len(keys) != len(set(keys)):
         p.error("Select distinct context keys from the store")
-    chromosomes = {name.split(":")[0] for name in root["peak_names"][:]}
     if not {a.val_chrom, a.test_chrom}.issubset(chromosomes):
         p.error("The store must include the chosen validation and test chromosomes")
     cohorts = {key.split("%2F")[0] for key in keys}

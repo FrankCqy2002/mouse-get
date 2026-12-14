@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 import numpy as np
 
-from mouse_get.shared import SharedPretrainDataset, window_starts
+from mouse_get.shared import SharedPretrainDataset, shared_axes, window_starts
 
 
 class WindowTests(unittest.TestCase):
@@ -71,6 +71,32 @@ class WindowTests(unittest.TestCase):
 
 @unittest.skipUnless(os.getenv("MOUSE_GET_SHARED_PILOT"), "requires the shared pilot and pinned GET")
 class PilotParityTests(unittest.TestCase):
+    def test_standalone_shared_store(self):
+        import json
+        import shutil
+        import zarr
+
+        full = Path(os.environ["MOUSE_GET_SHARED_PILOT"])
+        source = zarr.open_group(str(full / "regions.zarr"), mode="r")
+        with tempfile.TemporaryDirectory() as temp:
+            store = Path(temp)
+            for name in ("contexts.tsv", "provenance.json"):
+                shutil.copyfile(full / name, store / name)
+            shutil.copytree(full / "shared", store / "shared")
+            n = source["data"].shape[0]
+            names, keys, chromosomes = shared_axes(store, n)
+            self.assertEqual(names, source["motif_names"][:].tolist())
+            self.assertEqual(keys, sorted(source["atpm"].array_keys()))
+            self.assertEqual(chromosomes, {x.split(":")[0] for x in source["peak_names"][:]})
+            with self.assertRaisesRegex(ValueError, "Invalid shared"):
+                shared_axes(store, n + 1)
+            path = store / "shared/manifest.json"
+            meta = json.loads(path.read_text())
+            meta["offsets"][1] += 1
+            path.write_text(json.dumps(meta))
+            with self.assertRaisesRegex(ValueError, "accessibility counts"):
+                shared_axes(store, n)
+
     def test_one_pretraining_pool_without_source_flags(self):
         from contextlib import redirect_stdout
         from io import StringIO
