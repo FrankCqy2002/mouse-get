@@ -220,6 +220,16 @@ def check_resume_settings(previous, current, requested_epochs):
     raise ValueError("Resume checkpoint and current mouse experiment differ")
 
 
+def resume_training(cfg, model, dm):
+    from get_model.utils import setup_trainer
+
+    # The trusted mouse checkpoint contains OmegaConf objects. Lightning reads
+    # it again after our settings check and must restore full training state.
+    trainer = setup_trainer(cfg)
+    trainer.fit(model, datamodule=dm, ckpt_path=cfg.finetune.resume_ckpt, weights_only=False)
+    return trainer
+
+
 def run_model(args, cfg, spec):
     import lightning as L
     import torch
@@ -285,6 +295,8 @@ def run_model(args, cfg, spec):
     dm = MouseData(cfg)
     model.dm = dm
     if args.fit:
+        if args.resume:
+            return resume_training(cfg, model, dm)
         return run_shared(cfg, model, dm)
     ds = dm.build_training_dataset(is_train=True)
     indices = np.linspace(0, len(ds) - 1, cfg.machine.batch_size, dtype=int)

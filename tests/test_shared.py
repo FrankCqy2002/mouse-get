@@ -90,6 +90,26 @@ class WindowTests(unittest.TestCase):
 
 @unittest.skipUnless(os.getenv("MOUSE_GET_SHARED_PILOT"), "requires the shared pilot and pinned GET")
 class PilotParityTests(unittest.TestCase):
+    def test_trusted_resume_restores_config_and_state(self):
+        from unittest.mock import patch
+        from lightning.fabric.plugins.io.torch_io import TorchCheckpointIO
+        from omegaconf import OmegaConf
+        from mouse_get.reference_run import resume_training
+
+        with tempfile.TemporaryDirectory() as tmp, patch("get_model.utils.setup_trainer") as setup:
+            path = str(Path(tmp) / "last.ckpt")
+            cfg = OmegaConf.create({"finetune": {"resume_ckpt": path}})
+            saved = {"hyper_parameters": {"cfg": cfg}, "global_step": 1920,
+                     "optimizer_states": [{"state": {}}], "lr_schedulers": [{"last_epoch": 1920}]}
+            io = TorchCheckpointIO()
+            io.save_checkpoint(saved, path)
+            trainer = resume_training(cfg, "model", "dm")
+            setup.assert_called_once_with(cfg)
+            trainer.fit.assert_called_once_with("model", datamodule="dm", ckpt_path=path, weights_only=False)
+            options = trainer.fit.call_args.kwargs
+            actual = io.load_checkpoint(options["ckpt_path"], weights_only=options["weights_only"])
+            self.assertEqual(actual, saved)
+
     def test_standalone_shared_store(self):
         import json
         import shutil
