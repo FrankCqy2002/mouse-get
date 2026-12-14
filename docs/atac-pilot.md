@@ -8,13 +8,21 @@ The December 2026 pilot uses the [per-L3 MACS3 summit build](reference-workflow.
 | Development, L3 types pooled across stages | 140 | 133 | 7 | 3,934,292 |
 | Total atlas-specific profiles | 284 | 265 | 19 | 10,611,469 |
 
-The pilot takes the 20 largest eligible profiles from each atlas so both datasets contribute and computation stays small. This favors abundant types. It uses the first 1,000 retained union peaks on each of chr1 (train), chr10 (validation) and chr11 (reserved test). Each 501-bp peak has 282 mm10 Vierstra archetype scores in GET order. ATAC supplies feature 283. The upstream sampler constructs windows of 200 accessible peaks. The planned two pilot epochs exercise masking, accumulation, validation and checkpoint writing with archived optimizer settings and the modern GET loss. The small genomic sample and short run support an execution check. Genome-wide biological comparisons require a larger run.
+The pilot uses the 20 largest eligible profiles from each atlas by observed nuclei. It favors abundant types. Pool insertions within each profile on the complete **1,493,934-peak** catalogue. Keep a peak only when `log10(1 + 100000 × peak insertions / total in-peak insertions) > 0.05`. Zero excluded values, divide by the profile maximum across the full catalogue, then take the pilot coordinates. This order preserves the same accessible peaks at a locus in the pilot and genome-wide exports. [Human and mouse distributions](accessibility-comparison.pdf)
 
-At seed 0 the panel yields 339 training windows, 319 validation windows and 316 reserved test windows. Every profile contributes to every split. With the upstream microbatch of eight, the training loader has 42 complete microbatches per epoch. Accumulation over 32 microbatches gives two optimizer updates per epoch, including the final partial accumulation. The first update has zero learning rate under the archived warmup. Across all 40 profiles, 2,996 to 3,000 of the 3,000 peaks have positive insertion counts. Of these peaks, 2,992 are accessible in all 40 profiles and eight in 39 profiles. Binary ATAC therefore supplies almost identical peak sets across contexts. The median span of a 200-peak window is 0.253 Mb. The CPU preflight took zero optimizer steps. [Comparison with the paper, human checkpoint and released loader](reference-workflow.md)
+The [three intervals](pilot-intervals.bed) each contain 10,000 consecutive 501-bp peaks. We chose stretches where all 40 profiles can form 200-peak windows within GET’s 5 Mb limit. These signal-rich intervals serve as an execution check. Their spans and retention rates do not estimate genome-wide performance. Each retained peak has 282 mm10 Vierstra archetype scores in GET order and a binary ATAC channel set to one.
+
+| Split at seed 0 | Chromosome | Profiles with windows | Windows | Median span |
+| --- | --- | ---: | ---: | ---: |
+| Train | chr1 | 40 | 372 | 1.63 Mb |
+| Validation | chr10 | 40 | 544 | 1.46 Mb |
+| Reserved test | chr11 | 40 | 622 | 1.19 Mb |
+
+The 40 profiles have 40 distinct binary peak sets. Each retains 3,110–5,680 of the 30,000 candidate peaks. The CPU preflight returned a finite masked loss with zero optimizer steps. A submitted two-epoch pilot would use 46 complete microbatches of eight per epoch. Accumulating 32 microbatches gives two updates per epoch including the last partial accumulation. The first update has zero learning rate under the archived warmup. [Comparison with human GET](reference-workflow.md)
 
 ## Stage on Colab
 
-Run these commands from the mouse-get checkout on the preprocessing host. Use the regenerated `pilot-1000-macs3-501bp` archive. The older `pilot-1000-501bp` export has different coordinates. The pilot archive contains the peak-aligned arrays, context counts and provenance. The separate source archive carries the matching launcher. [Google Colab CLI](https://github.com/googlecolab/google-colab-cli)
+Run these commands from the mouse-get checkout on the preprocessing host. Use `data/pilot-1000-macs3-501bp-ac05/pilot-inputs.tar.gz`. The launcher checks the accessibility rule and rejects the earlier unfiltered exports. The pilot archive contains the peak-aligned arrays, context counts and provenance. The separate source archive carries the matching launcher. [Google Colab CLI](https://github.com/googlecolab/google-colab-cli)
 
 ```bash
 uv tool install google-colab-cli
@@ -22,7 +30,7 @@ colab new -s mouse-get-pilot --gpu L4
 colab drivemount -s mouse-get-pilot
 git archive --format=tar.gz -o /tmp/mouse-get-pilot-source.tar.gz HEAD
 colab upload -s mouse-get-pilot /tmp/mouse-get-pilot-source.tar.gz /content/source.tar.gz
-colab upload -s mouse-get-pilot data/pilot-1000-macs3-501bp/pilot-inputs.tar.gz /content/inputs.tar.gz
+colab upload -s mouse-get-pilot data/pilot-1000-macs3-501bp-ac05/pilot-inputs.tar.gz /content/inputs.tar.gz
 colab exec -s mouse-get-pilot --timeout 0 <<'PY'
 %%bash
 set -eu
@@ -44,11 +52,11 @@ colab exec -s mouse-get-pilot --timeout 0 <<'PY'
 %%bash
 set -eu
 python -m mouse_get.reference_run --stage pretrain --store /content/inputs/mm10-reference \
-  --collapsed-aging-pilot --epochs 2 --fit --name pilot-1000-macs3-501bp --output /content/drive/MyDrive/mouse-get-runs
+  --collapsed-aging-pilot --epochs 2 --fit --name pilot-1000-macs3-501bp-ac05 --output /content/drive/MyDrive/mouse-get-runs
 PY
 ```
 
-Look for finite training and validation losses and a saved `mouse-get/pilot-1000-macs3-501bp/checkpoints/last.ckpt`. Stop the runtime with `colab stop -s mouse-get-pilot` after checking the persisted outputs.
+Look for finite training and validation losses and a saved `mouse-get/pilot-1000-macs3-501bp-ac05/checkpoints/last.ckpt`. Stop the runtime with `colab stop -s mouse-get-pilot` after checking the persisted outputs.
 
 ## Rebuild on the preprocessing host
 
@@ -57,16 +65,17 @@ Run from the repository root, alongside the two atlas projects. Set `ORDER` to `
 ```bash
 export PYTHONPATH="$PWD/src"
 PY=../mouse_aging/script/.venv/bin/python
-W=data/pilot-rebuild-macs3-501bp
-ASSETS=data/summits-501
+W=data/pilot-rebuild-macs3-501bp-ac05
+ASSETS=data/pilot-1000-macs3-501bp-ac05
+mkdir -p "$W"
 "$PY" -m mouse_get catalog --development-root ../mouse_development --aging-root ../mouse_aging \
   --aging-level collapsed --min-cells 1000 --output "$W/catalog.tsv"
 "$PY" -m mouse_get catalog --development-root ../mouse_development --aging-root ../mouse_aging \
   --aging-level collapsed --min-cells 1000 --max-contexts-per-cohort 20 --output "$W/pilot.tsv"
-gzip -dc src/mouse_get/resources/mm10-development-aging.bed.gz | \
-  awk '($1=="chr1" || $1=="chr10" || $1=="chr11") && ++n[$1]<=1000' > "$W/pilot.bed"
+bedtools intersect -u -a src/mouse_get/resources/mm10-development-aging.bed.gz \
+  -b docs/pilot-intervals.bed > "$W/pilot.bed"
 "$PY" -m mouse_get.reference --assembly mm10 --peaks "$W/pilot.bed" \
-  --track "$ASSETS/mm10.pilot.archetypes.bed.gz" --cluster-order "$ORDER" \
+  --track "$ASSETS/mm10.ac05.archetypes.bed.gz" --cluster-order "$ORDER" \
   --contexts "$W/pilot.tsv" --out "$W/mm10-reference"
 tar -czf "$W/pilot-inputs.tar.gz" -C "$W" mm10-reference
 ```

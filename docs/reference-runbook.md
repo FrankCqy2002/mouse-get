@@ -38,13 +38,13 @@ PEAKS="$ATLAS_BED"
 cp "$W/catalog.tsv" "$W/contexts.tsv"
 ```
 
-To build a **501-bp organ-level validation fixture**, use the inventory from the first block with the historical tissue-resolved stores. The current collapsed profiles support the [ATAC pilot](atac-pilot.md). It selects three contexts and the first 1,000 joint peaks on each of chr1, chr10 and chr11.
+To build a **501-bp organ-level validation fixture**, use the inventory from the first block with the historical tissue-resolved stores. The current collapsed profiles support the [ATAC pilot](atac-pilot.md). The fixture below selects three contexts and the same 30,000 candidate peaks as the ATAC pilot.
 
 ```bash
 PARENT_ARGS=()
 awk -F '\t' 'NR==1 || ($2=="development" && ($4=="Fibroblasts" || $4=="Hepatocytes")) || ($1=="aging/Liver/Hepatocytes")' \
   "$W/inventory.tsv" > "$W/contexts.tsv"
-gzip -dc "$ATLAS_BED" | awk '($1=="chr1" || $1=="chr10" || $1=="chr11") && ++n[$1]<=1000' > "$W/pilot.bed"
+bedtools intersect -u -a "$ATLAS_BED" -b docs/pilot-intervals.bed > "$W/pilot.bed"
 PEAKS="$W/pilot.bed"
 printf 'context_id\th5ad\trna_main_type\naging/Liver/Hepatocytes\t%s\tHepatocytes\n' \
   "$AGING/rna_seq/h5ad/GSE247719_PanSci_04_Liver_adata.h5ad" > "$W/aging_pairs.tsv"
@@ -107,7 +107,9 @@ awk 'BEGIN{OFS="\t"} {if (!($1 in lo) || $2<lo[$1]) lo[$1]=$2; if ($3>hi[$1]) hi
 tabix -p bed "$TRACK"
 ```
 
-Within each new output directory, `regions.zarr/data` is the raw score matrix. `peak_names` and `motif_names` label both axes. `atpm/<encoded-context>` is the peak-aligned ATAC vector. `contexts.tsv` records the number of component stores, summed in-peak insertions, positive peak counts and the encoding for context IDs. `provenance.json` records file hashes. For storage planning, the uncompressed raw motif matrix is 1,128 bytes per peak independent of the number of contexts.
+For both mouse atlases, the exporter pools all stores for each context and computes `score = log10(1 + 100000 × count / T)`. The denominator `T` sums insertions over all 1,493,934 joint peaks, even when `--peaks` selects a small panel. Keep only **score > 0.05**, setting all other entries to zero. Divide by the full-catalogue maximum before selecting the export panel. A pilot limits motif scoring and output size but still reads the genome-wide insertion profiles. The upstream binary loader drops the zeros and sets channel 283 to one.
+
+Within each new output directory, `regions.zarr/data` is the raw score matrix. `peak_names` and `motif_names` label both axes. `atpm/<encoded-context>` is the peak-aligned ATAC vector. `contexts.tsv` records the number of component stores, panel insertions (`peak_insertions`), full-catalogue insertions (`total_union_insertions`), passing panel peaks (`accessible_peaks`) and the encoding for context IDs. `provenance.json` records the scoring rule and file hashes. For storage planning, the uncompressed raw motif matrix is 1,128 bytes per peak independent of the number of contexts.
 
 ## 3. Build strand labels and validate input parity
 

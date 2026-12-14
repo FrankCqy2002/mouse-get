@@ -4,11 +4,12 @@ from collections import Counter
 import hashlib
 import json
 from pathlib import Path
+import warnings
 
 import numpy as np
 import zarr
 
-from .reference import ORDER_SHA256, UNION_SUMMARY
+from .reference import ATAC_CUTOFF, ATLAS_ACCESSIBILITY, ORDER_SHA256, UNION_SUMMARY
 from .prepare import MIN_ATAC_NUCLEI
 from .io import read_tsv
 from .aging_labels import LABELS, read_parents, roster_digest
@@ -142,6 +143,7 @@ def experiment_spec(args, cfg, keys, provenance):
                 atlas_metadata_sha256=record["metadata_sha256"], drop_path=cfg.model.cfg.encoder.drop_path_rate,
                 model=cfg.model._target_, order=ORDER_SHA256, contexts=keys,
                 peak_union=provenance.get("atlas_union_sha256"), cohort_input=provenance,
+                accessibility=provenance.get("accessibility"),
                 quantitative=dataset.quantitative_atac, num_region_per_sample=dataset.num_region_per_sample,
                 sampling_step=dataset.sampling_step, mask_ratio=dataset.mask_ratio, seed=args.seed,
                 val_chrom=args.val_chrom, test_chrom=args.test_chrom, batch_size=cfg.machine.batch_size,
@@ -189,7 +191,7 @@ def run_model(args, cfg, spec):
         raise ValueError("The reference submission profile requires a CUDA runtime")
     L.seed_everything(args.seed, workers=True)
     pretrain = args.stage == "pretrain"
-    shared_settings = ("assembly", "order", "peak_union", "upstream_revision", "quantitative",
+    shared_settings = ("assembly", "order", "peak_union", "accessibility", "upstream_revision", "quantitative",
                        "num_region_per_sample", "sampling_step", "val_chrom", "test_chrom")
 
     class MouseModel(RegionLitModel):
@@ -313,7 +315,13 @@ def main():
             p.error("The collapsed aging pilot requires pretraining with Table S2 collapsed aging contexts")
         if a.epochs is None:
             a.epochs = 2
-    if (a.fit or a.collapsed_aging_pilot) and cohorts & {"aging", "development"}:
+    mouse_atlas = cohorts & {"aging", "development"}
+    if mouse_atlas and provenance.get("accessibility") != ATLAS_ACCESSIBILITY:
+        message = f"Re-export mouse ATAC with the {ATAC_CUTOFF} cutoff on the full atlas before scaling"
+        if a.fit or a.collapsed_aging_pilot or a.evaluate_checkpoint:
+            p.error(message)
+        warnings.warn(f"Inspecting a legacy store. {message} before training.")
+    if (a.fit or a.collapsed_aging_pilot) and mouse_atlas:
         contexts = read_tsv(a.store / "contexts.tsv").set_index("zarr_key")
         if "observed_nuclei" not in contexts or not set(keys) <= set(contexts.index):
             p.error("Re-export with observed nuclei counts to verify the ATAC depth cutoff")

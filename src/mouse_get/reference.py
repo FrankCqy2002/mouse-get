@@ -18,15 +18,51 @@ ORDER_SHA256 = "1bdeb91ec6b12aabcc3258eb237bb01f23175a02d64957c9927fad7f594225b9
 
 UNION_BED = Path(__file__).with_name("resources") / "mm10-development-aging.bed.gz"
 UNION_SUMMARY = UNION_BED.with_name("mm10-development-aging.json")
+ATAC_CUTOFF = 0.05
+ATLAS_ACCESSIBILITY = {
+    "score": "log10(1 + 100000 * pooled_insertions / total_union_insertions)",
+    "cutoff": ATAC_CUTOFF,
+    "operator": ">",
+    "scaling": "divide by full-union maximum after filtering",
+}
 
 
 def validate_union_subset(peaks, union):
     if not (peaks.end - peaks.start).eq(ATLAS_PEAK_WIDTH).all():
         raise ValueError(f"Mouse atlas exports require {ATLAS_PEAK_WIDTH}-bp windows on the joint atlas coordinates")
+    indices = np.empty(len(peaks), dtype=np.int64)
     for chrom, group in peaks.groupby("chrom", sort=False):
         starts = union.loc[union.chrom.eq(chrom), "start"]
-        if not group.start.isin(starts).all():
+        positions = pd.Index(starts).get_indexer(group.start)
+        if (positions < 0).any():
             raise ValueError(f"Peaks outside the development–aging union on {chrom}")
+        indices[group.index] = starts.index.to_numpy()[positions]
+    return indices
+
+
+def atlas_accessibility(counts):
+    """Filter pooled counts on the complete atlas before max scaling or panel selection."""
+    total = counts.sum(dtype=np.int64)
+    if total <= 0 or np.any(counts < 0):
+        raise ValueError("Expected nonnegative counts and a positive full-atlas insertion total")
+    scores = np.log10(1 + 1e5 * counts / total)
+    scores[scores <= ATAC_CUTOFF] = 0
+    if not scores.any():
+        raise ValueError(f"No atlas peaks exceed the accessibility cutoff of {ATAC_CUTOFF}")
+    return (scores / scores.max()).astype(np.float32)
+
+
+def block_totals(values, starts, ends):
+    """Sum half-open intervals relative to the start of a BPCells query."""
+    if (ends[:-1] > starts[1:]).any():
+        # Custom BEDs may overlap. Count each interval independently.
+        prefix = np.empty(len(values) + 1, dtype=np.int64)
+        prefix[0] = 0
+        np.cumsum(values, dtype=np.int64, out=prefix[1:])
+        return prefix[ends] - prefix[starts]
+    # Alternate peak and gap sums. The last peak ends at the query boundary.
+    edges = np.column_stack([starts, ends]).ravel()
+    return np.add.reduceat(values, edges[:-1], dtype=np.int64)[::2]
 
 
 def read_peaks(path, assembly):
@@ -75,6 +111,7 @@ def write_scores(track, peaks, names, data):
 
 
 def insertion_counts(path, peaks):
+    """Count ordered mm10 peaks in bounded genomic blocks."""
     from bpcells.experimental.fragments import PrecalculatedInsertionMatrix
 
     path = Path(path)
@@ -88,24 +125,18 @@ def insertion_counts(path, peaks):
     bounds = [offsets[c] for c in order] + [int(matrix.shape[1])]
     sizes = dict(zip(order, np.diff(bounds)))
     result = np.zeros(len(peaks), dtype=np.int64)
-    width = 256
     for chrom, part in peaks.groupby("chrom", sort=False):
         if chrom not in sizes or part.end.max() > sizes[chrom]:
             raise ValueError(f"Peak exceeds bounds in {path} for {chrom}")
-        # BPCells reads fixed-width intervals. Mask overhangs to retain native peak boundaries.
-        for first in range(0, len(part), 512):
-            block = part.iloc[first:first + 512]
-            queries = [(i, a, min(a + width, e)) for i, s, e in
-                       zip(block.index, block.start, block.end) for a in range(s, e, width)]
-            for k in range(0, len(queries), 4096):
-                owners, start, end = np.array(queries[k:k + 4096], dtype=np.int64).T
-                origin = np.minimum(start, sizes[chrom] - width)
-                bed = pd.DataFrame({"chrom": chrom, "start": origin, "end": origin + width})
-                values = matrix.get_counts(bed)[:, 0, :]
-                pos = origin[:, None] + np.arange(width)
-                counts = np.sum(values, where=(pos >= start[:, None]) & (pos < end[:, None]),
-                                axis=1, dtype=np.int64)
-                np.add.at(result, owners, counts)
+        starts, ends = part.start.to_numpy(), part.end.to_numpy()
+        boundaries = starts.searchsorted(np.arange(starts[0], ends[-1], 20_000_000))
+        for lo, hi in zip(boundaries, np.r_[boundaries[1:], len(part)]):
+            if lo == hi:
+                continue
+            origin = starts[lo]
+            query = pd.DataFrame({"chrom": [chrom], "start": [origin], "end": [ends[lo:hi].max()]})
+            values = matrix.get_counts(query)[0, 0]
+            result[part.index[lo:hi]] = block_totals(values, starts[lo:hi] - origin, ends[lo:hi] - origin)
     return result
 
 
@@ -133,8 +164,10 @@ def main():
     roster_info = export_roster(manifest, args.aging_parents)
     atlas_contexts = manifest is not None and bool({"development", "aging"} & set(manifest.cohort))
     canonical = peak_path.resolve() == UNION_BED.resolve()
+    universe, selected = peaks, slice(None)
     if atlas_contexts and not canonical:
-        validate_union_subset(peaks, read_peaks(UNION_BED, "mm10"))
+        universe = read_peaks(UNION_BED, "mm10")
+        selected = validate_union_subset(peaks, universe)
     union_hash = json.loads(UNION_SUMMARY.read_text())["joint_bed_sha256"] if atlas_contexts or canonical else None
     with staged_directory(args.out) as stage:
         root = zarr.open_group(str(stage / "regions.zarr"), mode="w", zarr_format=2)
@@ -150,17 +183,24 @@ def main():
             atac = root.create_group("atpm")
             rows = []
             for context, stores in manifest.groupby("context_id").store:
-                counts = np.zeros(len(peaks), dtype=np.int64)
+                counts = np.zeros(len(universe), dtype=np.int64)
                 for path in stores:
-                    counts += insertion_counts(path, peaks)
-                if not counts.any():
-                    raise ValueError(f"No insertions for {context} on these peaks")
-                values = np.log10(1 + 1e5 * counts / counts.sum())
+                    counts += insertion_counts(path, universe)
+                if atlas_contexts:
+                    values = atlas_accessibility(counts)[selected]
+                else:
+                    if not counts.any():
+                        raise ValueError(f"No insertions for {context} on these peaks")
+                    scores = np.log10(1 + 1e5 * counts / counts.sum())
+                    values = (scores / scores.max()).astype(np.float32)
+                if not values.any():
+                    raise ValueError(f"No peaks pass the {ATAC_CUTOFF} cutoff for {context} on this panel")
                 name = quote(context, safe="")
-                atac.create_array(name, data=(values / values.max()).astype(np.float32))
-                rows.append((name, context, len(stores), int(counts.sum()), int((counts > 0).sum())))
+                atac.create_array(name, data=values)
+                rows.append((name, context, len(stores), int(counts[selected].sum()),
+                             int(np.count_nonzero(values)), int(counts.sum())))
             summary = pd.DataFrame(rows, columns=["zarr_key", "context_id", "stores", "peak_insertions",
-                                                  "accessible_peaks"])
+                                                  "accessible_peaks", "total_union_insertions"])
             fields = ["context_id"] + [c for c in ["cohort", "tissue", "label", "level"] + LABEL_FIELDS
                                        if c in manifest]
             summary = summary.merge(manifest[fields].drop_duplicates(), on="context_id", validate="one_to_one")
@@ -175,7 +215,8 @@ def main():
             "atlas_union_sha256": union_hash,
             "track_file": args.track.name, "track_sha256": file_hash(args.track),
             "contexts_sha256": file_hash(args.contexts) if args.contexts else None,
-            "accessibility": "pooled BPCells insertions, PBMC transform over input peak set",
+            "accessibility": ATLAS_ACCESSIBILITY if atlas_contexts else (
+                "pooled BPCells insertions, PBMC transform over input peak set" if manifest is not None else None),
         })
 
 
