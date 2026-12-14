@@ -90,6 +90,54 @@ class WindowTests(unittest.TestCase):
 
 @unittest.skipUnless(os.getenv("MOUSE_GET_SHARED_PILOT"), "requires the shared pilot and pinned GET")
 class PilotParityTests(unittest.TestCase):
+    def test_last_checkpoint_advances_when_validation_worsens(self):
+        from unittest.mock import patch
+        import lightning as L
+        from lightning.pytorch.callbacks import ModelCheckpoint
+        import torch
+        from mouse_get.reference_run import mouse_trainer
+
+        class Probe(L.LightningModule):
+            def __init__(self):
+                super().__init__()
+                self.weight = torch.nn.Parameter(torch.ones(()))
+                self.seen = []
+
+            def configure_optimizers(self):
+                return torch.optim.SGD(self.parameters(), lr=0.0)
+
+            def training_step(self, batch, batch_idx):
+                self.seen.append((self.current_epoch, self.global_step))
+                return self.weight.square()
+
+            def validation_step(self, batch, batch_idx):
+                self.log("val_loss", float(self.global_step))
+
+        def make_trainer(tmp, epochs):
+            best = ModelCheckpoint(dirpath=tmp, monitor="val_loss", filename="best", save_last=True)
+            trainer = L.Trainer(
+                accelerator="cpu", devices=1, callbacks=[best], logger=False,
+                max_epochs=epochs, val_check_interval=0.5, num_sanity_val_steps=0,
+                enable_progress_bar=False, enable_model_summary=False,
+            )
+            with patch("get_model.utils.setup_trainer", return_value=trainer):
+                return mouse_trainer(None)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            loader = torch.utils.data.DataLoader(torch.ones(2, 1))
+            make_trainer(tmp, 2).fit(Probe(), loader, loader)
+            self.assertEqual(sorted(p.name for p in Path(tmp).glob("*.ckpt")), ["best.ckpt", "last.ckpt"])
+            first = torch.load(Path(tmp) / "best.ckpt", weights_only=False)
+            last = torch.load(Path(tmp) / "last.ckpt", weights_only=False)
+            self.assertEqual(first["global_step"], 1)
+            self.assertEqual((last["epoch"], last["global_step"]), (1, 4))
+            resumed = Probe()
+            make_trainer(tmp, 3).fit(resumed, loader, loader, ckpt_path=str(Path(tmp) / "last.ckpt"),
+                                     weights_only=False)
+            self.assertEqual(resumed.seen, [(2, 4), (2, 5)])
+            self.assertEqual(torch.load(Path(tmp) / "last.ckpt", weights_only=False)["global_step"], 6)
+            self.assertEqual(torch.load(Path(tmp) / "best.ckpt", weights_only=False)["global_step"], 1)
+
     def test_trusted_resume_restores_config_and_state(self):
         from unittest.mock import patch
         from lightning.fabric.plugins.io.torch_io import TorchCheckpointIO
@@ -98,6 +146,7 @@ class PilotParityTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp, patch("get_model.utils.setup_trainer") as setup:
             path = str(Path(tmp) / "last.ckpt")
+            setup.return_value.checkpoint_callback.dirpath = tmp
             cfg = OmegaConf.create({"finetune": {"resume_ckpt": path}})
             saved = {"hyper_parameters": {"cfg": cfg}, "global_step": 1920,
                      "optimizer_states": [{"state": {}}], "lr_schedulers": [{"last_epoch": 1920}]}

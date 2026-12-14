@@ -30,3 +30,17 @@ class LossTests(unittest.TestCase):
             (root / "metrics.csv").write_text("epoch,step,val_loss\n1,480,nan\n")
             with self.assertRaisesRegex(ValueError, "Non-finite val_loss"):
                 read_losses(run)
+
+    def test_partial_replay_excludes_previous_end_of_epoch(self):
+        with TemporaryDirectory() as d:
+            run = Path(d)
+            for version, lines in [
+                (0, "1,1439,,0.00251\n1,1874,0.0024,\n1,1919,,0.00271\n"),
+                (1, "1,1449,0.0023,\n"),
+            ]:
+                folder = run / f"csv_logs/lightning_logs/version_{version}"
+                folder.mkdir(parents=True)
+                (folder / "metrics.csv").write_text("epoch,step,train_loss,val_loss\n" + lines)
+            points = read_losses(run)
+            self.assertEqual(points["val_loss"], {(1, 1439): 0.00251})
+            self.assertEqual(points["train_loss"], {(1, 1449): 0.0023})

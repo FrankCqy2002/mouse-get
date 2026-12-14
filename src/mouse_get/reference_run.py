@@ -220,12 +220,26 @@ def check_resume_settings(previous, current, requested_epochs):
     raise ValueError("Resume checkpoint and current mouse experiment differ")
 
 
-def resume_training(cfg, model, dm):
+def mouse_trainer(cfg):
     from get_model.utils import setup_trainer
+    from lightning.pytorch.callbacks import ModelCheckpoint
 
+    trainer = setup_trainer(cfg)
+    # With monitored top-k saving, Lightning 2.6.1 can leave save_last at a
+    # previous validation improvement. Persist the completed epoch separately.
+    best = trainer.checkpoint_callback
+    best.save_last = False
+    trainer.callbacks.append(ModelCheckpoint(
+        dirpath=best.dirpath, filename="last", monitor=None, save_top_k=1,
+        save_on_train_epoch_end=True, enable_version_counter=False,
+    ))
+    return trainer
+
+
+def resume_training(cfg, model, dm):
     # The trusted mouse checkpoint contains OmegaConf objects. Lightning reads
     # it again after our settings check and must restore full training state.
-    trainer = setup_trainer(cfg)
+    trainer = mouse_trainer(cfg)
     trainer.fit(model, datamodule=dm, ckpt_path=cfg.finetune.resume_ckpt, weights_only=False)
     return trainer
 
@@ -297,7 +311,7 @@ def run_model(args, cfg, spec):
     if args.fit:
         if args.resume:
             return resume_training(cfg, model, dm)
-        return run_shared(cfg, model, dm)
+        return run_shared(cfg, model, dm, trainer=mouse_trainer(cfg))
     ds = dm.build_training_dataset(is_train=True)
     indices = np.linspace(0, len(ds) - 1, cfg.machine.batch_size, dtype=int)
     batch = torch.utils.data.default_collate([ds[i] for i in indices])

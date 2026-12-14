@@ -16,11 +16,20 @@ def read_losses(run):
     for path in sorted(files, key=lambda x: int(x.parent.name.split("_")[-1])):
         # Lightning may be appending a row or rewriting the header during validation.
         data = path.read_text()
+        first_metric = True
         for row in csv.DictReader(io.StringIO(data[:data.rfind("\n") + 1])):
             for metric in points:
                 if not row.get(metric):
                     continue
                 epoch, step = int(row["epoch"]), int(row["step"])
+                if first_metric:
+                    # Resuming an older checkpoint abandons the previous run's
+                    # later steps. Keep those only in the original CSV file.
+                    for series in points.values():
+                        for key in list(series):
+                            if key > (epoch, step):
+                                del series[key]
+                    first_metric = False
                 loss = float(row[metric])
                 if not math.isfinite(loss):
                     raise ValueError(f"Non-finite {metric} at epoch {epoch + 1}, step {step} in {path}")
