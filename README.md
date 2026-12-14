@@ -1,11 +1,11 @@
 # Mouse GET
 
-Mouse GET pretrains the GET region transformer from random weights on mouse chromatin accessibility and motif features. The [joint mm10 BED](src/mouse_get/resources/mm10-development-aging.bed.gz) contains **1,443,366 non-overlapping 501-bp peaks**. This preserves the published mouse aging coordinates. The main human fetal–adult GET atlas uses 400 bp.
+Mouse GET pretrains the GET region transformer from random weights on mouse chromatin accessibility and motif features. The [joint mm10 BED](src/mouse_get/resources/mm10-development-aging.bed.gz) contains **1,493,934 non-overlapping 501-bp peaks**. This preserves the published mouse aging coordinates. The main human fetal–adult GET atlas uses 400 bp.
 
 ## How the mouse training peaks are selected
 
-1. Start with the published ATAC calls on chr1–chr19 and chrX. Keep each aging MACS3 summit. For each merged developmental L3 interval, estimate one center from the strongest 200-bp insertion window pooled across all 140 L3 profiles. [Worked example](docs/reference-workflow.md#how-the-developmental-center-is-estimated)
-2. Include the central base and 250 bp on each side. Keep the 1,340,936 aging anchors, then add 102,430 non-overlapping developmental candidates in descending insertion count. Human peak calling ranked all candidates by significance. The two mouse releases lack comparable p-values, so the mouse merge gives aging coordinates priority. [Build summary](src/mouse_get/resources/mm10-development-aging.json) · [Human atlas Methods](https://escholarship.org/content/qt7z7914tt/qt7z7914tt_noSplash_6b9f5b210f1c6910806e102dc7ed9921.pdf#page=16)
+1. Keep all 1,340,936 published 501-bp mouse aging peaks on chr1–chr19 and chrX. Call MACS3 summits independently on the original ATAC insertions of all 140 developmental L3 profiles. Require the summit base to fall in a published developmental interval. A broad interval can contribute several summits. [Summit recovery and checks](docs/reference-workflow.md#how-developmental-summits-are-recovered)
+2. Center a 501-bp window on each summit. Exclude overlaps with aging and process the remaining candidates by increasing MACS3 p-value, keeping a window if it clears all earlier winners. This adds **152,998 developmental coordinates**. [Additions BED](docs/development-additions.bed.gz) · [Per-L3 audit](docs/development-summit-audit.tsv) · [Build summary](src/mouse_get/resources/mm10-development-aging.json)
 3. For each pseudobulk with **at least 1,000 observed ATAC nuclei**, keep joint peaks with positive insertion counts. Group 200 consecutive accessible peaks on one chromosome into each example. Each peak has 282 mm10 motif-cluster scores in human GET order and one accessibility value.
 
 Across the current stores, 132 of 144 aging Table S2 collapsed main types and 133 of 140 developmental L3 types qualify. The [pretraining pilot](docs/atac-pilot.md) uses 40 of those profiles and 3,000 peaks for an execution check.

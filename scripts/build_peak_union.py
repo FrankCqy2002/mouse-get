@@ -69,8 +69,11 @@ def select_peaks(aging, development, size):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    for name in ["development", "development-centers", "aging", "chrom-sizes", "out"]:
+    for name in ["development", "aging", "chrom-sizes", "out"]:
         p.add_argument("--" + name, type=Path, required=True)
+    group = p.add_mutually_exclusive_group(required=True)
+    group.add_argument("--development-summits", type=Path, help="Per-L3 results from development_summits.py")
+    group.add_argument("--development-centers", type=Path, help="Reproduce the historical pooled-window estimate")
     a = p.parse_args()
     sizes = pd.read_csv(a.chrom_sizes, sep="\t", names=["chrom", "size"]).set_index("chrom")["size"]
     dev = pd.read_csv(a.development, usecols=["chr","start","end"]).rename(columns={"chr":"chrom"})
@@ -82,17 +85,25 @@ def main():
     # The published aging intervals span 501 bp independently of the model width.
     age["center"] = (age.start + age.end) // 2
     age["signal"] = pd.array([pd.NA]*len(age), dtype="Int64")
-    provenance = json.loads((a.development_centers/"sources.json").read_text())
-    if provenance["source_sha256"] != file_hash(a.development):
-        raise ValueError("Center estimates belong to a different developmental atlas")
     summary = dict(assembly="mm10", width_bp=ATLAS_PEAK_WIDTH, coordinate_system="zero-based half-open",
-                   method="Published two-atlas union. Preserve aging MACS3 summits, then greedily retain development centers ranked by peak 200-bp pooled insertion count.",
-                   overlap_policy=f"Direct overlap of half-open {ATLAS_PEAK_WIDTH}-bp windows. Age anchors first. Development ties: smaller center, native start, then native end.",
-                   center_ties="Highest 200-bp insertion sum, closest window to native midpoint, then leftmost. Zero signal uses the same tie rule.",
                    sources={"development": dict(file=a.development.name, sha256=file_hash(a.development),
-                          excluded_nonprimary=omitted_dev, width_bp=width_stats(dev), center_estimation=provenance),
+                          excluded_nonprimary=omitted_dev, width_bp=width_stats(dev)),
                             "aging": dict(file=a.aging.name, sha256=file_hash(a.aging),
                           excluded_nonprimary=omitted_age, width_bp=width_stats(age))})
+    if a.development_summits:
+        if __package__:
+            from .summit_union import build_from_summits
+        else:
+            from summit_union import build_from_summits
+        return build_from_summits(a, dev, age, sizes, summary)
+
+    provenance = json.loads((a.development_centers/"sources.json").read_text())
+    if provenance["source_sha256"] != summary["sources"]["development"]["sha256"]:
+        raise ValueError("Center estimates belong to a different developmental atlas")
+    summary["sources"]["development"]["center_estimation"] = provenance
+    summary.update(method="Historical pooled-window estimate. Preserve aging MACS3 summits, then greedily retain development centers ranked by peak 200-bp pooled insertion count.",
+                   overlap_policy=f"Direct overlap of half-open {ATLAS_PEAK_WIDTH}-bp windows. Age anchors first. Development ties: smaller center, native start, then native end.",
+                   center_ties="Highest 200-bp insertion sum, closest window to native midpoint, then leftmost. Zero signal uses the same tie rule.")
     total_age = total_dev = shared = no_signal = 0
     with staged_directory(a.out) as out:
         bed = out/"joint-peaks.bed"

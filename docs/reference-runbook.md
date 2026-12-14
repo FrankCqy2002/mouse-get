@@ -52,21 +52,35 @@ printf 'context_id\th5ad\trna_main_type\naging/Liver/Hepatocytes\t%s\tHepatocyte
 
 ### Reproduce the genome-wide peak BED
 
-The developmental input contains the atlas authors’ L3 calls. The aging study publishes one universal peak set across tissues. Its GEO peak-count H5AD files carry chromosome, start and end in `var`. The liver and lung files produced byte-identical sorted coordinate exports. The following uses the neighboring aging project's HTTP range reader to fetch just the feature coordinates. A local H5AD path also works. [Aging atlas](https://pmc.ncbi.nlm.nih.gov/articles/PMC13711641/) · [Development atlas](https://pmc.ncbi.nlm.nih.gov/articles/PMC13081831/)
+The aging reference comes from the feature coordinates in the study’s GEO H5AD files. The liver and lung exports agree byte for byte. The HTTP range reader belongs to the neighboring aging preprocessing project. A local H5AD can also be supplied. The developmental source is the published merged L3 table plus the 140 per-base insertion profiles. [Aging atlas](https://pmc.ncbi.nlm.nih.gov/articles/PMC13711641/) · [Developmental atlas](https://pmc.ncbi.nlm.nih.gov/articles/PMC13081831/)
+
+Use a separate MACS3 3.1.0 Python environment for summit calling. The workflow uses the compiled `FWTrack.add_loc_arrays` API from that version. It can stream insertions from a different Python environment running BPCells. The preprocessing host used Bioconda's Linux x86-64 build `macs3=3.1.0=py312h9639c01_0` with Python 3.12. This step is CPU-only. It uses the full insertion stores and requires scratch space for MACS3. The scheduler estimates memory per chromosome including temporary pileups. Tune the worker count and budget to the host.
 
 ```bash
 AGING_URL=$(awk '/GSM8774005_Liver_peak_count.h5ad$/' "$AGING/raw/manifests/h5ad_urls.txt")
 PYTHONPATH="$AGING/script:$PYTHONPATH" "$PY" scripts/extract_aging_peaks.py "$AGING_URL" "$W/aging.bed"
-"$PY" scripts/development_centers.py --development "$DEV" --workers 4 --out "$W/development-centers"
-"$PY" scripts/build_peak_union.py --development "$DEV_CSV" --development-centers "$W/development-centers" \
-  --aging "$W/aging.bed" \
-  --chrom-sizes "$DEV/raw/reference/mm10.chrom.sizes" --out "$W/mm10-union"
+conda create -y -p "$W/macs-env" -c conda-forge -c bioconda python=3.12 macs3=3.1.0
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+"$PY" scripts/development_summits.py --development "$DEV" --macs-python "$W/macs-env/bin/python" \
+  --workers 4 --memory-mb 20000 --out "$W/calls"
+"$PY" scripts/build_peak_union.py --development "$DEV_CSV" --development-summits "$W/calls" \
+  --aging "$W/aging.bed" --chrom-sizes "$DEV/raw/reference/mm10.chrom.sizes" --out "$W/mm10-union"
 gzip -dc "$ATLAS_BED" | cmp - "$W/mm10-union/joint-peaks.bed"
 ```
 
-Each native aging interval already spans 501 bp, with its summit at start + 250. Its two BED boundaries are preserved. The development table supplies merged L3 boundaries. The center-estimation step reads all 140 existing L3 insertion stores and finds the most accessible 200-bp window within each published interval. It uses raw insertion counts pooled across L3 groups. This gives abundant cell types more weight. Ties go to the window nearest the native midpoint, then to the left. This same rule centers a zero-signal interval at its midpoint. The build summary reports how many intervals had zero signal. A broad developmental call contributes one candidate. [Detailed scan with a real peak](reference-workflow.md#how-the-developmental-center-is-estimated) The union preserves published aging summits first. Remaining development candidates are processed in descending insertion score, with genomic coordinates breaking ties. A candidate survives if its 501-bp window overlaps no previously accepted window. Touching boundaries are allowed. The source tables lack comparable MACS p-values for a pooled rank across studies. [Aging peak-calling Methods](https://pmc.ncbi.nlm.nih.gov/articles/PMC13711641/) · [Development L3 calls](https://chengxiangqiu.github.io/jax-atac-website/)
+An interrupted call can resume with the same command and source manifest. Each completed chromosome is an atomic NPZ file in `calls/<subtype_uid>/`. Its `calls` array contains the MACS3 start, end, summit, pileup, −log10(p) and −log10(q) in that order. The merge checks the complete set of chromosome outputs against the insertion totals for every L3 profile. Keep the BED, metadata and all downstream feature matrices on the same version. The launcher checks the union hash before mixed-cohort training.
 
-The final BED uses `[center − 250, center + 251)` on chr1–chr19 and chrX. `native-members.tsv.gz` records the native coordinates, proposed center, score where measured, and one directly overlapping retained representative for every candidate. `summary.json` records source hashes, counts, and the hash of the uncompressed BED. The added-development count measures coordinate contributions. Accessibility in both cohorts is quantified independently on every retained row. Each L3 store’s completion receipt is fingerprinted in the developmental provenance. The change in width requires a new pass over all candidates and fresh motif, ATAC and RNA exports. The launcher checks the union hash before mixed-cohort training.
+| Output under `mm10-union/` | Contents |
+| --- | --- |
+| `development-summits.bed.gz` | One base per recovered MACS3 summit with its L3 store ID in column four |
+| `development-501.bed.gz` | Full-width candidates with summits inside published developmental intervals, before removing overlaps. Repeated coordinates across profiles are expected. |
+| `development-additions.bed.gz` | Final developmental BED3 additions after competition |
+| `joint-peaks.bed` | Sorted non-overlapping aging and developmental coordinates, ready for motif scoring and ATAC recounting |
+| `winning-calls.tsv.gz` | Winning L3 type, original call, summit position, scores and published interval for each addition |
+| `development-intervals.tsv.gz` | Candidate and addition counts by published developmental interval, including intervals with zero calls |
+| `profile-audit.tsv` and `summary.json` | Per-profile dispositions, parameters, hashes and totals |
+
+The [summit workflow](reference-workflow.md#how-developmental-summits-are-recovered) explains the analysis choices. The older `--development-centers` option is retained for reproducing the historical pooled-window build. Its coordinates and derived arrays are incompatible with this release.
 
 ## 2. Score motifs and pool ATAC
 
