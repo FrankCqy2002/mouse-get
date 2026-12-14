@@ -4,17 +4,19 @@ The prepared input is `data/genome-265-ac05/mm10-reference` on the preprocessing
 
 ## What enters training
 
-Use **265 atlas-specific profiles** with at least 1,000 observed ATAC nuclei. Aging uses the publication’s Table S2 collapsed main types pooled across organs. Development uses L3 pooled across stages. Names can recur across atlases. The [386-parent organ-level experiment](aging-paper-reconciliation.md) needs separate evidence and stores.
+Use **one integrated mouse atlas** for one pretraining run. All 265 qualifying profiles (10,611,469 observed nuclei) share the same ordered 1,493,934 peaks and the same 282-column motif matrix. A peak is eligible in any profile regardless of which source contributed its coordinates.
 
-| Cohort | Eligible / available | Accessible peak–profile pairs | Train | Validation | Test |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Aging | 132 / 144 | 19,782,914 | 132,395 | 8,076 | 13,922 |
-| Development | 133 / 140 | 17,717,572 | 113,148 | 6,817 | 11,275 |
-| Total | 265 / 284 | 37,500,486 | 245,543 | 14,893 | 25,197 |
+The 1,000-nucleus cutoff retains 265 of 284 profiles. Across those profiles, **1,320,769 distinct peaks** pass the accessibility cutoff at least once, yielding **37,500,486 peak–profile pairs**. The other 173,165 peaks remain in the coordinate reference and count denominator. No profile selects them as model inputs.
 
-All 265 profiles contribute to every split at seed 0. These are [window counts before batching](genome-windows.tsv). Each example contains 200 accessible peaks on the same chromosome, with 282 motif clusters and one binary ATAC feature. Hold out chr10 for validation and chr11 for the final test. Split construction uses the current GET Zarr sampler’s jittered step of 100 and 5 Mb span check. The [comparison with human GET](reference-workflow.md#which-reconstruction-loss-and-sampler-run) explains the differences in masking, reconstruction targets and sampling.
+| Split | Chromosomes | Windows |
+| --- | --- | ---: |
+| Training | chr1–chr9, chr12–chr19, chrX | 245,543 |
+| Validation | chr10 | 14,893 |
+| Reserved test | chr11 | 25,197 |
 
-The joint mm10 BED keeps 1,340,936 aging peaks and adds 152,998 non-overlapping windows centered on recovered developmental summits. Every region is 501 bp. For each profile separately, filter at `log10(1 + 100000 × peak insertions / total insertions in the joint BED) > 0.05` before scaling. Sum overlapping mm10 Vierstra archetype BED scores in the 282-column order fixed by GET. Compute each profile’s column maxima over its passing peaks before chromosome splitting, as in the released loader. RNA pairing is only needed for expression fine-tuning.
+All 265 profiles contribute to every split at seed 0. These are [window counts before batching](genome-windows.tsv). Each example contains 200 accessible peaks on the same chromosome, with 282 motif clusters and one binary ATAC feature. GET constructs each window within a single profile, then shuffles the training windows together. Profiles contribute in proportion to their eligible window counts. The source labels identify the original measurements and support annotation checks. They supply no feature, sampling weight or batch quota. Split construction uses the current GET Zarr sampler’s jittered step of 100 and 5 Mb span check. The [comparison with human GET](reference-workflow.md#which-reconstruction-loss-and-sampler-run) explains the differences in masking, reconstruction targets and sampling.
+
+The [joint mm10 BED](../src/mouse_get/resources/mm10-development-aging.bed.gz) contains non-overlapping 501-bp regions. For each profile separately, filter at `log10(1 + 100000 × peak insertions / total insertions in the joint BED) > 0.05` before scaling. Sum overlapping mm10 Vierstra archetype BED scores in the 282-column order fixed by GET. Compute each profile’s column maxima over its passing peaks before chromosome splitting, as in the released loader. RNA pairing is only needed for expression fine-tuning.
 
 ## How human GET allocated compute
 
@@ -65,7 +67,7 @@ The extracted store uses about 3.2 GiB. Keep the Zarr and shared files together.
 ```bash
 export MOUSE_GET_STORE="$PWD/data/genome-265-ac05/mm10-reference"
 export MOUSE_GET_OUTPUT="$PWD/runs"
-ARGS=(--stage pretrain --store "$MOUSE_GET_STORE" --collapsed-aging --loader shared
+ARGS=(--stage pretrain --store "$MOUSE_GET_STORE" --loader shared
       --devices 4 --batch-size 16 --workers 2 --name mouse-265 --output "$MOUSE_GET_OUTPUT")
 python -m mouse_get.reference_run "${ARGS[@]}"
 python -m mouse_get.reference_run "${ARGS[@]}" --forward
@@ -85,7 +87,7 @@ For Slurm, activate the installed environment, export the same store and output 
 sbatch --account="$ACCOUNT" --partition="$PARTITION" --time="$LIMIT" scripts/pretrain.sbatch
 ```
 
-The template defines its own device and batch settings. Checkpoints go under `$MOUSE_GET_OUTPUT/mouse-get/mouse-265/checkpoints`. The trainer keeps the best validation checkpoint and `last.ckpt`. To resume, append `--resume "$MOUSE_GET_OUTPUT/mouse-get/mouse-265/checkpoints/last.ckpt"` to the original launch command with identical settings. Use a separate name for an independent run. The [40-profile execution pilot](atac-pilot.md) is available for checking a GPU before committing to the full run.
+The template defines its own device and batch settings. Checkpoints go under `$MOUSE_GET_OUTPUT/mouse-get/mouse-265/checkpoints`. The trainer keeps the best validation checkpoint and `last.ckpt`. To resume, append `--resume "$MOUSE_GET_OUTPUT/mouse-get/mouse-265/checkpoints/last.ckpt"` to the original launch command with identical settings. Use a separate name for an independent run. For a short run on the same integrated dataset, append `--epochs 2 --name mouse-265-pilot` to the direct command. The [earlier 40-profile pilot](atac-pilot.md) remains a regression fixture.
 
 ## Rebuild from the two mouse atlases
 

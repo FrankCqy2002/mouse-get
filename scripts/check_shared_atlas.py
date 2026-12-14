@@ -65,7 +65,9 @@ def check_arrays(ds, store, peaks, track):
         np.testing.assert_array_equal(ds.atpm[subset], data[ix])
         maxima = ds.motifs[ix].max(axis=0)
         np.testing.assert_array_equal(ds.scale[i], np.where(maxima == 0, 1, maxima))
-    print(f"Checked {len(peaks):,} coordinates and motif rows, {len(ds.rows):,} positive ATAC entries")
+    accessible = np.count_nonzero(np.bincount(ds.rows, minlength=len(peaks)))
+    print(f"Checked {len(peaks):,} joint peaks and motif rows. {accessible:,} peaks pass in at least "
+          f"one profile, with {len(ds.rows):,} positive ATAC entries in total.")
 
 
 def main():

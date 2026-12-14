@@ -71,6 +71,27 @@ class WindowTests(unittest.TestCase):
 
 @unittest.skipUnless(os.getenv("MOUSE_GET_SHARED_PILOT"), "requires the shared pilot and pinned GET")
 class PilotParityTests(unittest.TestCase):
+    def test_one_pretraining_pool_without_source_flags(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        from unittest.mock import patch
+        from mouse_get.io import read_tsv
+        from mouse_get.reference_run import get_dataset, main
+
+        store = Path(os.environ["MOUSE_GET_SHARED_PILOT"])
+        profiles = read_tsv(store / "contexts.tsv")
+        self.assertEqual(set(profiles.cohort), {"aging", "development"})
+        argv = ["reference_run", "--stage", "pretrain", "--store", str(store), "--forward"]
+        with patch("sys.argv", argv), patch("mouse_get.reference_run.run_model") as run, redirect_stdout(StringIO()):
+            main()
+        run.assert_called_once()
+        args, cfg, spec = run.call_args.args
+        self.assertEqual(spec["contexts"], sorted(profiles.zarr_key))
+        self.assertEqual(spec["aging_mode"], "collapsed")
+        self.assertEqual(spec["training"]["epochs"], 800)
+        ds = get_dataset(args, cfg, "train")
+        self.assertEqual({key for key, _, _ in ds.sample_indices}, set(profiles.zarr_key))
+
     def test_distributed_batch_and_step_counts(self):
         from mouse_get.reference_run import reference_config, microbatches_per_rank
 

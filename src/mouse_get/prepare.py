@@ -114,8 +114,7 @@ def catalog(args):
         raise ValueError("No eligible contexts for a requested cohort. Check the coverage report and filters.")
     selected = table[table.context_id.isin(eligible.context_id) & table.observed_cells.gt(0)]
     write_tsv(selected.sort_values(["context_id", "store"]), args.output)
-    print(eligible.groupby("cohort").agg(contexts=("context_id", "size"),
-                                         observed_cells=("observed_cells", "sum")).to_string())
+    print(f"Selected {len(eligible):,} profiles with {eligible.observed_cells.sum():,} observed nuclei")
     if args.aging_root and table.level.eq("main").any() and parents is None:
         print("All-atlas inventory. Supply the published parent roster for a production aging export.")
 

@@ -16,6 +16,6 @@ cd "$SLURM_SUBMIT_DIR"
 : "${MOUSE_GET_OUTPUT:?Export the absolute output directory}"
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 srun --kill-on-bad-exit=1 python -m mouse_get.reference_run \
-  --stage pretrain --store "$MOUSE_GET_STORE" --collapsed-aging --loader shared \
+  --stage pretrain --store "$MOUSE_GET_STORE" --loader shared \
   --devices "$SLURM_NTASKS" --workers 2 --batch-size 16 \
   --output "$MOUSE_GET_OUTPUT" --name mouse-265 --fit "$@"

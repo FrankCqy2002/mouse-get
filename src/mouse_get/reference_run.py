@@ -290,6 +290,13 @@ def run_model(args, cfg, spec):
             print(key, "model output and target", tuple(pred[key].shape))
 
 
+def uses_collapsed_labels(stage, keys):
+    """Identify Table S2 metadata for validation without partitioning the training set."""
+    aging = [key for key in keys if key.startswith("aging%2F")]
+    return (stage == "pretrain" and bool(aging)
+            and all(key.startswith("aging%2Fcollapsed%2F") for key in aging))
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--store", required=True, type=Path, help="Directory containing regions.zarr and provenance.json")
@@ -307,11 +314,10 @@ def main():
     p.add_argument("--loader", choices=["auto", "shared", "upstream"], default="auto",
                    help="Automatically use the shared cache for ATAC pretraining when present")
     p.add_argument("--quantitative", action="store_true")
+    # Accept old command lines. New runs infer annotation checks from the store.
     grouping = p.add_mutually_exclusive_group()
-    grouping.add_argument("--collapsed-aging-pilot", action="store_true",
-                          help="Two-epoch preflight on the cross-tissue Table S2 aging pilot")
-    grouping.add_argument("--collapsed-aging", action="store_true",
-                          help="Full pretraining on cross-tissue Table S2 aging contexts")
+    grouping.add_argument("--collapsed-aging-pilot", action="store_true", help=argparse.SUPPRESS)
+    grouping.add_argument("--collapsed-aging", action="store_true", help=argparse.SUPPRESS)
     p.add_argument("--fp16", action="store_true")
     mode.add_argument("--fit", action="store_true", help="Start training (default only checks the dataset)")
     p.add_argument("--epochs", type=int, help="Stop after this many epochs of the archived schedule")
@@ -354,14 +360,12 @@ def main():
     if not {a.val_chrom, a.test_chrom}.issubset(chromosomes):
         p.error("The store must include the chosen validation and test chromosomes")
     cohorts = {key.split("%2F")[0] for key in keys}
-    collapsed = a.collapsed_aging or a.collapsed_aging_pilot
+    collapsed = uses_collapsed_labels(a.stage, keys)
+    if (a.collapsed_aging or a.collapsed_aging_pilot) and not collapsed:
+        p.error("Collapsed aging requires pretraining with Table S2 collapsed aging contexts")
+    if a.collapsed_aging_pilot and a.epochs is None:
+        a.epochs = 2
     a.aging_mode = ("collapsed" if collapsed else "organ") if "aging" in cohorts else None
-    if collapsed:
-        aging = [key for key in keys if key.startswith("aging%2F")]
-        if a.stage != "pretrain" or not aging or not all(key.startswith("aging%2Fcollapsed%2F") for key in aging):
-            p.error("Collapsed aging requires pretraining with Table S2 collapsed aging contexts")
-        if a.collapsed_aging_pilot and a.epochs is None:
-            a.epochs = 2
     mouse_atlas = cohorts & {"aging", "development"}
     if mouse_atlas and provenance.get("accessibility") != ATLAS_ACCESSIBILITY:
         message = f"Re-export mouse ATAC with the {ATAC_CUTOFF} cutoff on the full atlas before scaling"
@@ -369,7 +373,7 @@ def main():
             p.error(message)
         warnings.warn(f"Inspecting a legacy store. {message} before training.")
     if (a.fit or collapsed) and mouse_atlas:
-        contexts = read_tsv(a.store / "contexts.tsv").set_index("zarr_key")
+        contexts = read_tsv(a.store / "contexts.tsv").set_index("zarr_key", verify_integrity=True)
         if "observed_nuclei" not in contexts or not set(keys) <= set(contexts.index):
             p.error("Re-export with observed nuclei counts to verify the ATAC depth cutoff")
         if not contexts.loc[keys, "observed_nuclei"].ge(MIN_ATAC_NUCLEI).all():
@@ -377,7 +381,7 @@ def main():
         if collapsed:
             if not {"label", "level"} <= set(contexts):
                 p.error("Re-export with Table S2 collapsed aging labels")
-            selected_aging = contexts.loc[aging]
+            selected_aging = contexts.loc[[key for key in keys if key.startswith("aging%2F")]]
             if not (selected_aging.level.eq("collapsed") &
                     selected_aging.label.isin(read_tsv(LABELS).collapsed_label)).all():
                 p.error("Aging context labels must match the collapsed main types in Table S2")
@@ -398,7 +402,8 @@ def main():
     else:
         for split in ["train", "val"]:
             ds = get_dataset(a, cfg, split)
-            print(split, dict(inspect(ds, a.stage)))
+            counts = inspect(ds, a.stage)
+            print(f"{split} has {len(ds):,} windows from {len(counts):,} profiles")
             del ds
 
 

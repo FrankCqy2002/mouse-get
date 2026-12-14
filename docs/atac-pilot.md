@@ -1,12 +1,8 @@
-# Two-atlas mouse GET pretraining pilot
+# Mouse GET pilot fixture
 
 The December 2026 pilot uses the [per-L3 MACS3 summit build](reference-workflow.md#how-developmental-summits-are-recovered) with mouse ATAC alone and initializes the pinned GET region model with random weights. Count nuclei from each profile's QC record after matching cells to insertions. Include a context when its observed count is at least 1,000.
 
-| Current BPCells release | Profiles | Pass | Excluded | Observed nuclei retained |
-| --- | ---: | ---: | ---: | ---: |
-| Aging, Table S2 collapsed main types pooled across tissues | 144 | 132 | 12 | 6,677,177 |
-| Development, L3 types pooled across stages | 140 | 133 | 7 | 3,934,292 |
-| Total atlas-specific profiles | 284 | 265 | 19 | 10,611,469 |
+The [integrated pretraining run](genome-pretraining.md) uses all 265 qualifying profiles. The following instructions reproduce the earlier, smaller test fixture. Its profile selection only applies to this fixture.
 
 The pilot uses the 20 largest eligible profiles from each atlas by observed nuclei. It favors abundant types. Pool insertions within each profile on the complete **1,493,934-peak** catalogue. Keep a peak only when `log10(1 + 100000 × peak insertions / total in-peak insertions) > 0.05`. Zero excluded values, divide by the profile maximum across the full catalogue, then take the pilot coordinates. This order preserves the same accessible peaks at a locus in the pilot and genome-wide exports. [Human and mouse distributions](accessibility-comparison.pdf)
 
@@ -26,15 +22,15 @@ Use the [pinned GET installation](genome-pretraining.md#install-and-check-the-in
 
 ```bash
 ROOT="$PWD/data/pilot-1000-macs3-501bp-ac05/mm10-reference"
-python -m mouse_get.reference_run --stage pretrain --store "$ROOT" --collapsed-aging-pilot
-python -m mouse_get.reference_run --stage pretrain --store "$ROOT" --collapsed-aging-pilot --forward
+python -m mouse_get.reference_run --stage pretrain --store "$ROOT" --epochs 2
+python -m mouse_get.reference_run --stage pretrain --store "$ROOT" --epochs 2 --forward
 ```
 
 For a later two-epoch execution test on one CUDA GPU, the following command starts optimization. The [full atlas](genome-pretraining.md) has a separate run name and starts from random weights.
 
 ```bash
 python -m mouse_get.reference_run --stage pretrain --store "$ROOT" \
-  --collapsed-aging-pilot --epochs 2 --fit --name pilot-1000-macs3-501bp-ac05 --output "$PWD/runs"
+  --epochs 2 --fit --name pilot-1000-macs3-501bp-ac05 --output "$PWD/runs"
 ```
 
 ## Rebuild on the preprocessing host

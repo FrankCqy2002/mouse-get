@@ -4,6 +4,8 @@ Mouse GET pretrains the GET region transformer from random weights on mouse chro
 
 ## Start here
 
+All **265 profiles** share one peak list and one motif matrix. Each example uses the accessible peaks of one profile. GET shuffles the resulting training windows together for a single model, with no quotas by source.
+
 The [genome-wide pretraining guide](docs/genome-pretraining.md) covers the prepared 265-profile inputs, the CPU check, the human GET hardware and checkpoint evidence, and direct GPU and Slurm launches. The complete ATAC export passed CPU inference with **zero optimizer steps**. Training requires an explicit `--fit`.
 
 | Split | Pretraining windows | Profiles represented |
@@ -18,9 +20,9 @@ The [genome-wide pretraining guide](docs/genome-pretraining.md) covers the prepa
 
 1. Keep all 1,340,936 published 501-bp mouse aging peaks on chr1–chr19 and chrX. Call MACS3 summits independently on the original ATAC insertions of all 140 developmental L3 profiles. Require the summit base to fall in a published developmental interval. A broad interval can contribute several summits. [Summit recovery and checks](docs/reference-workflow.md#how-developmental-summits-are-recovered)
 2. Center a 501-bp window on each summit. Exclude overlaps with aging and process the remaining candidates by increasing MACS3 p-value, keeping a window if it clears all earlier winners. This adds **152,998 developmental coordinates**. [Additions BED](docs/development-additions.bed.gz) · [Per-L3 audit](docs/development-summit-audit.tsv) · [Build summary](src/mouse_get/resources/mm10-development-aging.json)
-3. For each pseudobulk with **at least 1,000 observed ATAC nuclei**, keep joint peaks with **accessibility score > 0.05** in that profile. Apply this rule independently to both atlases. Calculate `log10(1 + 100000 × peak insertions / total in-peak insertions)` over the full joint BED before scaling or selecting pilot regions. Group 200 consecutive accessible peaks on one chromosome into each example. Each peak has 282 mm10 motif-cluster scores in human GET order and one accessibility value. [Mouse and human score distributions](docs/accessibility-comparison.pdf)
+3. For each pseudobulk with **at least 1,000 observed ATAC nuclei**, keep joint peaks with **accessibility score > 0.05** in that profile. A peak can pass in any profile regardless of where it was first called. Calculate `log10(1 + 100000 × peak insertions / total in-peak insertions)` over the full joint BED before scaling or selecting pilot regions. Group 200 consecutive accessible peaks on one chromosome into each example. Each peak has 282 mm10 motif-cluster scores in human GET order and one accessibility value. [Mouse and human score distributions](docs/accessibility-comparison.pdf)
 
-Across the current stores, 132 of 144 aging Table S2 collapsed main types and 133 of 140 developmental L3 types qualify. The [pretraining pilot](docs/atac-pilot.md) uses 40 of those profiles and 30,000 candidate peaks for an execution check.
+Of the 284 available profiles, 265 qualify. **1,320,769 distinct peaks** pass the accessibility cutoff in at least one qualifying profile. The [pretraining pilot](docs/atac-pilot.md) uses 40 of those profiles and 30,000 candidate peaks for an execution check.
 
 A separate organ-level design starts from the aging authors’ 386-parent subtype cohort. It still requires a complete named roster and corresponding organ-specific profiles. The [annotation audit](docs/aging-paper-reconciliation.md) documents which parents have direct evidence.
 
