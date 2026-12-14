@@ -28,6 +28,11 @@
       "clip_grad": null,
       "drop_path": 0.0,
       "batch_size": 16,
+      "device": "cuda",
+      "distributed": true,
+      "dist_backend": "nccl",
+      "num_workers": 10,
+      "pin_mem": true,
       "world_size": 16,
       "seed": 0
     }
@@ -60,6 +65,11 @@
       "layer_decay": 0.75,
       "drop_path": 0.1,
       "batch_size": 64,
+      "device": "cuda",
+      "distributed": true,
+      "dist_backend": "nccl",
+      "num_workers": 10,
+      "pin_mem": true,
       "world_size": 4,
       "update_freq": 1,
       "seed": 0
@@ -93,6 +103,11 @@
       "layer_decay": 0.75,
       "drop_path": 0.1,
       "batch_size": 16,
+      "device": "cuda",
+      "distributed": true,
+      "dist_backend": "nccl",
+      "num_workers": 10,
+      "pin_mem": true,
       "world_size": 16,
       "update_freq": 1,
       "seed": 0

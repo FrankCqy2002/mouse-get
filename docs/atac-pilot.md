@@ -20,47 +20,26 @@ The [three intervals](pilot-intervals.bed) each contain 10,000 consecutive 501-b
 
 The 40 profiles have 40 distinct binary peak sets. Each retains 3,110–5,680 of the 30,000 candidate peaks. The CPU preflight returned a finite masked loss with zero optimizer steps. A submitted two-epoch pilot would use 46 complete microbatches of eight per epoch. Accumulating 32 microbatches gives two updates per epoch including the last partial accumulation. The first update has zero learning rate under the archived warmup. [Comparison with human GET](reference-workflow.md)
 
-## Stage on Colab
+## Check the pilot on a GPU host
 
-Run these commands from the mouse-get checkout on the preprocessing host. Use `data/pilot-1000-macs3-501bp-ac05/pilot-inputs.tar.gz`. The launcher checks the accessibility rule and rejects the earlier unfiltered exports. The pilot archive contains the peak-aligned arrays, context counts and provenance. The separate source archive carries the matching launcher. [Google Colab CLI](https://github.com/googlecolab/google-colab-cli)
-
-```bash
-uv tool install google-colab-cli
-colab new -s mouse-get-pilot --gpu L4
-colab drivemount -s mouse-get-pilot
-git archive --format=tar.gz -o /tmp/mouse-get-pilot-source.tar.gz HEAD
-colab upload -s mouse-get-pilot /tmp/mouse-get-pilot-source.tar.gz /content/source.tar.gz
-colab upload -s mouse-get-pilot data/pilot-1000-macs3-501bp-ac05/pilot-inputs.tar.gz /content/inputs.tar.gz
-colab exec -s mouse-get-pilot --timeout 0 <<'PY'
-%%bash
-set -eu
-mkdir -p /content/mouse-get /content/inputs
-tar -xzf /content/source.tar.gz -C /content/mouse-get
-tar -xzf /content/inputs.tar.gz -C /content/inputs
-python -m pip install -e '/content/mouse-get[reference]' 'get_model @ git+https://github.com/GET-Foundation/get_model.git@fb05735325350d83c104b5020e50b8ae8ebf13cb'
-nvidia-smi
-python -m mouse_get.reference_run --stage pretrain --store /content/inputs/mm10-reference --collapsed-aging-pilot
-PY
-```
-
-## Submit the two-epoch pilot
-
-The following is the training command. It saves the run and checkpoints under Google Drive.
+Use the [pinned GET installation](genome-pretraining.md#install-and-check-the-inputs) and the local directory below. On another host, extract `pilot-inputs.tar.gz` and set `ROOT` to its `mm10-reference` directory. The first command checks the windows. The second runs inference on the CPU.
 
 ```bash
-colab exec -s mouse-get-pilot --timeout 0 <<'PY'
-%%bash
-set -eu
-python -m mouse_get.reference_run --stage pretrain --store /content/inputs/mm10-reference \
-  --collapsed-aging-pilot --epochs 2 --fit --name pilot-1000-macs3-501bp-ac05 --output /content/drive/MyDrive/mouse-get-runs
-PY
+ROOT="$PWD/data/pilot-1000-macs3-501bp-ac05/mm10-reference"
+python -m mouse_get.reference_run --stage pretrain --store "$ROOT" --collapsed-aging-pilot
+python -m mouse_get.reference_run --stage pretrain --store "$ROOT" --collapsed-aging-pilot --forward
 ```
 
-Look for finite training and validation losses and a saved `mouse-get/pilot-1000-macs3-501bp-ac05/checkpoints/last.ckpt`. Stop the runtime with `colab stop -s mouse-get-pilot` after checking the persisted outputs.
+For a later two-epoch execution test on one CUDA GPU, the following command starts optimization. The [full atlas](genome-pretraining.md) has a separate run name and starts from random weights.
+
+```bash
+python -m mouse_get.reference_run --stage pretrain --store "$ROOT" \
+  --collapsed-aging-pilot --epochs 2 --fit --name pilot-1000-macs3-501bp-ac05 --output "$PWD/runs"
+```
 
 ## Rebuild on the preprocessing host
 
-Run from the repository root, alongside the two atlas projects. Set `ORDER` to `tutorials/human_motif_cluster_id` in the upstream checkout at the commit above. The local indexed motif slice covers the pilot bounds. The [reference runbook](reference-runbook.md#2-score-motifs-and-pool-atac) documents how to retrieve that slice from the mm10 release.
+Run from the repository root, alongside the two atlas projects. Set `ORDER` to `tutorials/human_motif_cluster_id` in the upstream checkout at `fb05735325350d83c104b5020e50b8ae8ebf13cb`. The local indexed motif slice covers the pilot bounds. The [reference runbook](reference-runbook.md#2-score-motifs-and-pool-atac) documents how to retrieve that slice from the mm10 release.
 
 ```bash
 export PYTHONPATH="$PWD/src"
@@ -80,4 +59,4 @@ bedtools intersect -u -a src/mouse_get/resources/mm10-development-aging.bed.gz \
 tar -czf "$W/pilot-inputs.tar.gz" -C "$W" mm10-reference
 ```
 
-The coverage TSV includes all 284 source profiles. The full catalog contains all 265 eligible contexts. The pilot manifest contains 40. Organ-level training from the paper's 386 aging parents still needs their verified identities and organ-resolved insertion profiles. Genome-wide training also needs the complete mm10 motif and context accessibility export over all 1,493,934 peaks. RNA pairing enters at expression fine-tuning. [Organ-level annotation audit](aging-paper-reconciliation.md)
+The coverage TSV includes all 284 source profiles. The full catalog contains all 265 eligible contexts. The pilot manifest contains 40. Organ-level training from the paper's 386 aging parents still needs their verified identities and organ-resolved insertion profiles. The genome-wide pooled export covers all 1,493,934 peaks. RNA pairing enters at expression fine-tuning. [Organ-level annotation audit](aging-paper-reconciliation.md)

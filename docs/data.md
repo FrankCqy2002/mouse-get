@@ -1,6 +1,6 @@
 # Prepare the individual-PWM baseline
 
-For the 282-cluster GET model, use the [reference runbook](reference-runbook.md). This page reproduces the earlier 1,245-PWM experiment.
+For the 282-cluster GET model, use the [genome-wide pretraining guide](genome-pretraining.md). This page reproduces the earlier 1,245-PWM experiment.
 
 Run preparation on the machine with the original projects, an indexed UCSC mm10 FASTA, and the existing BPCells Python reader. The two local stores were produced on mm10 (GRCm38), with chromosomes chr1–chr19 and chrX. The RNA annotation here is [GENCODE M25](https://www.gencodegenes.org/mouse/release_M25.html). Use plain FASTA with a `.fai` or BGZF FASTA with both `.fai` and `.gzi`.
 
@@ -16,13 +16,13 @@ MOTIFS="$DEV/raw/reference/p53_downstream/hocomoco14"
 CANDIDATES="$DEV/processed/p53_atac_v14_atlas_union_cpm1_in3_2026-11-23/candidate_sources"
 ```
 
-To recreate the Colab panel with 16 development L3 contexts, 16 aging subtypes across six tissues, and four pooled aging liver contexts:
+To recreate the baseline panel with 16 development L3 contexts, 16 aging subtypes across six tissues, and four pooled aging liver contexts:
 
 ```bash
-scripts/prepare_colab_panel.sh "$DEV" "$AGING" "$FASTA" data/colab_panel
+scripts/prepare_baseline_panel.sh "$DEV" "$AGING" "$FASTA" data/baseline_panel
 ```
 
-The script writes the local input manifests, pooled expression targets and a transferable `data/colab_panel.tar.gz` archive.
+The script writes the local input manifests, pooled expression targets and a transferable `data/baseline_panel.tar.gz` archive.
 
 In a different environment, install `.[prepare]` and the BPCells reader compatible with the project stores. The reader used here is [BPCells at dd29e49](https://github.com/bnprks/BPCells/tree/dd29e494471cd7fa25cca88213f486bddc0fc0df).
 
@@ -49,7 +49,7 @@ With the historical organ-specific input release, that command includes tissue-s
 
 `atlas_L3.bed` and `SCREEN.bed` are the genome-wide developmental peak and mouse ENCODE candidate sets. Use these candidate sources from the named directory. BED intervals are centered to 256 bp by default and deduplicated by exact coordinates. Protein-coding GENCODE gene boundaries supply strand-aware TSS windows, with one TSS per gene. Additional coordinate-compatible mouse ATAC peak BEDs can be included with `--peaks`. BED follows zero-based half-open coordinates.
 
-Sequence features are both-strand motif hit counts from the [HOCOMOCO v14 mouse PWMs](https://hocomoco14.autosome.org/) at the supplied 0.0001 threshold. Each distinct start contributes one hit per motif. Accessibility is `log1p(1e6 * region insertions / pooled library insertions)`. The shared region list can include overlapping intervals. All overlapping regions stay in their chromosome's split. For a Colab-sized panel, `--max-regions-per-chrom` samples contiguous blocks distributed across each chromosome. Keep at least three chromosomes for train, validation and test.
+Sequence features are both-strand motif hit counts from the [HOCOMOCO v14 mouse PWMs](https://hocomoco14.autosome.org/) at the supplied 0.0001 threshold. Each distinct start contributes one hit per motif. Accessibility is `log1p(1e6 * region insertions / pooled library insertions)`. The shared region list can include overlapping intervals. All overlapping regions stay in their chromosome's split. For a small panel, `--max-regions-per-chrom` samples contiguous blocks distributed across each chromosome. Keep at least three chromosomes for train, validation and test.
 
 ## RNA targets
 
@@ -88,6 +88,6 @@ For a native-subtype-only aging input, omit `--aging-pairs`. Those contexts can 
 | `atlas/atac_logcpm.npy` | Context × region, float32 |
 | `rna/expression.npy` | Context × gene, float32 with NaN for missing targets |
 
-Pack `atlas` and `rna` together for Colab. The bundle identifier ties the expression matrix and checkpoints to their exact export. Preparation creates new output directories. Rebuilding therefore produces a new bundle and requires a new pretraining run.
+Pack `atlas` and `rna` together for transfer. The bundle identifier ties the expression matrix and checkpoints to their exact export. Preparation creates new output directories. Rebuilding therefore produces a new bundle and requires a new pretraining run.
 
 Masked reconstruction samples both cohorts in equal proportion during training. Same-chromosome windows contain up to 128 regions by default. The encoder predicts masked motif log-counts and quantitative ATAC, with a zero-prediction reference loss. Fine-tuning predicts expression at the promoter token using neighboring regions within 500 kb of the TSS, and reports a training-mean reference error. Evaluation holds out complete chromosomes in both stages. Because the region catalog includes atlas-wide candidate peaks, the test measures prediction at held-out genomic locations given the predefined candidate set. All prepared cell types and tissues can contribute examples across the chromosome splits.

@@ -2,21 +2,33 @@
 
 Mouse GET pretrains the GET region transformer from random weights on mouse chromatin accessibility and motif features. The [joint mm10 BED](src/mouse_get/resources/mm10-development-aging.bed.gz) contains **1,493,934 non-overlapping 501-bp peaks**. This preserves the published mouse aging coordinates. The main human fetal–adult GET atlas uses 400 bp.
 
+## Start here
+
+The [genome-wide pretraining guide](docs/genome-pretraining.md) covers the prepared 265-profile inputs, the CPU check, the human GET hardware and checkpoint evidence, and direct GPU and Slurm launches. The complete ATAC export passed CPU inference with **zero optimizer steps**. Training requires an explicit `--fit`.
+
+| Split | Pretraining windows | Profiles represented |
+| --- | ---: | ---: |
+| Train, excluding chr10 and chr11 | 245,543 | 265 |
+| Validation, chr10 | 14,893 | 265 |
+| Reserved test, chr11 | 25,197 | 265 |
+
+[Windows per profile](docs/genome-windows.tsv) · [Smaller execution pilot](docs/atac-pilot.md)
+
 ## How the mouse training peaks are selected
 
 1. Keep all 1,340,936 published 501-bp mouse aging peaks on chr1–chr19 and chrX. Call MACS3 summits independently on the original ATAC insertions of all 140 developmental L3 profiles. Require the summit base to fall in a published developmental interval. A broad interval can contribute several summits. [Summit recovery and checks](docs/reference-workflow.md#how-developmental-summits-are-recovered)
 2. Center a 501-bp window on each summit. Exclude overlaps with aging and process the remaining candidates by increasing MACS3 p-value, keeping a window if it clears all earlier winners. This adds **152,998 developmental coordinates**. [Additions BED](docs/development-additions.bed.gz) · [Per-L3 audit](docs/development-summit-audit.tsv) · [Build summary](src/mouse_get/resources/mm10-development-aging.json)
-3. For each pseudobulk with **at least 1,000 observed ATAC nuclei**, keep joint peaks with **accessibility score > 0.05** in both atlases. Calculate `log10(1 + 100000 × peak insertions / total in-peak insertions)` over the full joint BED before scaling or selecting pilot regions. Group 200 consecutive accessible peaks on one chromosome into each example. Each peak has 282 mm10 motif-cluster scores in human GET order and one accessibility value. [Mouse and human score distributions](docs/accessibility-comparison.pdf)
+3. For each pseudobulk with **at least 1,000 observed ATAC nuclei**, keep joint peaks with **accessibility score > 0.05** in that profile. Apply this rule independently to both atlases. Calculate `log10(1 + 100000 × peak insertions / total in-peak insertions)` over the full joint BED before scaling or selecting pilot regions. Group 200 consecutive accessible peaks on one chromosome into each example. Each peak has 282 mm10 motif-cluster scores in human GET order and one accessibility value. [Mouse and human score distributions](docs/accessibility-comparison.pdf)
 
 Across the current stores, 132 of 144 aging Table S2 collapsed main types and 133 of 140 developmental L3 types qualify. The [pretraining pilot](docs/atac-pilot.md) uses 40 of those profiles and 30,000 candidate peaks for an execution check.
 
-The organ-level production design starts from the aging authors’ 386-parent subtype cohort. It still requires a complete named roster and corresponding organ-specific profiles. The [annotation audit](docs/aging-paper-reconciliation.md) documents which parents have direct evidence.
+A separate organ-level design starts from the aging authors’ 386-parent subtype cohort. It still requires a complete named roster and corresponding organ-specific profiles. The [annotation audit](docs/aging-paper-reconciliation.md) documents which parents have direct evidence.
 
 - [Human-to-mouse workflow and comparison plan](docs/reference-workflow.md) traces the published study, the original preprocessing repository, the current PBMC tutorial and the decisions for these two mouse atlases.
-- [Build the reference inputs and run on Google Colab CLI](docs/reference-runbook.md) covers motif scoring, accessibility, strand-specific labels, validation and the commands for later training.
+- [Build inputs and launch on a GPU host](docs/reference-runbook.md) covers motif scoring, accessibility, strand-specific labels, validation and the commands for later training.
 
 ## Earlier individual-PWM experiment
 
-The `mouse-get prepare`, `mouse-get pretrain` and `scripts/submit_colab.sh` entry points implement the earlier compact transformer with 1,245 HOCOMOCO v14 PWM features, fixed intervals and separate expression heads. Use these to reproduce that exploratory baseline. The reference implementation uses the `mouse_get.reference*` modules in the runbook. [Baseline data guide](docs/data.md) · [Baseline Colab guide](docs/colab.md)
+The `mouse-get prepare` and `mouse-get pretrain` entry points implement the earlier compact transformer with 1,245 HOCOMOCO v14 PWM features, fixed intervals and separate expression heads. Use these to reproduce that exploratory baseline. The reference implementation uses the `mouse_get.reference*` modules in the runbook. [Baseline data guide](docs/data.md)
 
 The repository contains the code, test intervals and documentation. The mouse stores and prepared arrays stay on the preprocessing host. The original model and its usage terms are available from the authors. [GET repository](https://github.com/GET-Foundation/get_model) · [Fu et al., Nature](https://doi.org/10.1038/s41586-024-08391-z)

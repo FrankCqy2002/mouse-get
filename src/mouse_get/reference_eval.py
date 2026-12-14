@@ -46,7 +46,8 @@ def evaluate(model, ds, args, batch_size):
     destination = args.output / "mouse-get" / args.name / "held-out"
     with staged_directory(destination) as out:
         if pretrain:
-            names = next(iter(ds.region_motifs.values())).motif_names.tolist() + ["accessibility"]
+            motifs = ds.motif_names if hasattr(ds, "motif_names") else next(iter(ds.region_motifs.values())).motif_names.tolist()
+            names = list(motifs) + ["accessibility"]
             rows = [(key, name, nmasked[key], score / nmasked[key])
                     for key in sums if nmasked[key] for name, score in zip(names, sums[key])]
             write_tsv(pd.DataFrame(rows, columns=["context", "feature", "masked_regions", "mse"]),

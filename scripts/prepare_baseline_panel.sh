@@ -20,7 +20,7 @@ if [[ -e "$output" || -e "$output.tar.gz" ]]; then
   echo "Choose a new output directory and archive name" >&2
   exit 1
 fi
-stage=$(mktemp -d "$(dirname "$output")/.colab-panel-XXXXXXXX")
+stage=$(mktemp -d "$(dirname "$output")/.baseline-panel-XXXXXXXX")
 trap 'rm -rf -- "$stage"' EXIT
 candidates="$development/processed/p53_atac_v14_atlas_union_cpm1_in3_2026-11-23/candidate_sources"
 motifs="$development/raw/reference/p53_downstream/hocomoco14"

@@ -2,7 +2,10 @@
 import argparse
 import hashlib
 import json
+import multiprocessing
 from bisect import bisect_left, bisect_right
+from concurrent.futures import ProcessPoolExecutor
+from math import isfinite
 from pathlib import Path
 from urllib.parse import quote
 
@@ -110,6 +113,86 @@ def write_scores(track, peaks, names, data):
                 first = last
 
 
+def _score_block(task):
+    """Merge sorted BED8 hits into sorted, non-overlapping peaks with a moving cursor."""
+    import pysam
+
+    track, names, offset, chrom, starts, ends = task
+    columns = {name: i for i, name in enumerate(names)}
+    sums = np.zeros((len(starts), len(names)), dtype=np.float64)
+    first = 0
+    with pysam.TabixFile(str(track)) as db:
+        for line in db.fetch(chrom, starts[0], ends[-1]):
+            fields = line.split("\t")
+            if len(fields) != 8 or fields[3] not in columns:
+                raise ValueError(f"Invalid archetype BED8 record on {chrom}: {fields[:4]}")
+            begin, end = int(fields[1]), int(fields[2])
+            while first < len(ends) and ends[first] <= begin:
+                first += 1
+            i = first
+            while i < len(starts) and starts[i] < end:
+                value = float(fields[4])
+                if not isfinite(value):
+                    raise ValueError(f"Non-finite archetype score at {chrom}:{begin}")
+                sums[i, columns[fields[3]]] += value
+                i += 1
+    return offset, sums.astype(np.float32)
+
+
+def parallel_scores(track, peaks, names, data, workers):
+    """One indexed reader per worker. Only the parent process writes Zarr chunks."""
+    if workers < 1:
+        raise ValueError("Expected at least one scoring worker")
+    block_size = 4096
+    tasks = []
+    for chrom, part in peaks.groupby("chrom", sort=False):
+        if (part.start.to_numpy()[1:] < part.end.to_numpy()[:-1]).any():
+            raise ValueError("Use one scoring worker for overlapping peaks")
+        for i in range(0, len(part), block_size):
+            block = part.iloc[i:i + block_size]
+            tasks.append((track, names, int(block.index[0]), chrom, block.start.tolist(), block.end.tolist()))
+    with ProcessPoolExecutor(workers, mp_context=multiprocessing.get_context("spawn")) as pool:
+        for n, (offset, scores) in enumerate(pool.map(_score_block, tasks), 1):
+            data[offset:offset + len(scores)] = scores
+            if n % 20 == 0 or n == len(tasks):
+                print(f"Scored {offset + len(scores):,}/{len(peaks):,} regions", flush=True)
+
+
+class AuditedCounts:
+    """Reuse the full-catalogue single-store counts from the cell-type comparison."""
+
+    def __init__(self, folder, universe):
+        self.folder = folder
+        axis = pd.read_csv(folder / "peak-prevalence.tsv.gz", sep="\t", usecols=COORDS)
+        if not axis.equals(universe):
+            raise ValueError("Count audit does not match the ordered joint BED")
+        self.n_peaks = len(axis)
+        self.rows = read_tsv(folder / "profiles.tsv").set_index("context_id", verify_integrity=True)
+        with np.load(folder / "peak-presence.npz", allow_pickle=False) as archive:
+            if int(archive["n_peaks"]) != len(axis):
+                raise ValueError("Incorrect peak axis length in count audit")
+            self.present = dict(zip(archive["profile"], archive["present"], strict=True))
+        self.digest = hashlib.sha256()
+
+    def read(self, context, stores):
+        if len(stores) != 1 or context not in self.rows.index:
+            raise ValueError(f"Expected a single audited insertion store for {context}")
+        row = self.rows.loc[context]
+        key = "mm10_" + Path(stores.iloc[0]).name
+        if key != row.key:
+            raise ValueError(f"Store mismatch for {context}")
+        counts = np.load(self.folder / "counts" / (key + ".npy"), allow_pickle=False)
+        if (counts.shape != (self.n_peaks,) or counts.dtype.kind not in "ui"
+                or counts.sum(dtype=np.int64) != row.in_peak_insertions):
+            raise ValueError(f"Invalid cached counts for {context}")
+        counts = counts.astype(np.int64)
+        if not np.array_equal(np.packbits(atlas_accessibility(counts) > 0, bitorder="little"),
+                              self.present[row.ref]):
+            raise ValueError(f"Accessibility mask mismatch for {context}")
+        self.digest.update(counts.astype("<i8", copy=False).tobytes())
+        return counts
+
+
 def insertion_counts(path, peaks):
     """Count ordered mm10 peaks in bounded genomic blocks."""
     from bpcells.experimental.fragments import PrecalculatedInsertionMatrix
@@ -149,6 +232,8 @@ def main():
     for key in ["track", "cluster-order", "out"]:
         parser.add_argument("--" + key, type=Path, required=True)
     parser.add_argument("--contexts", type=Path, help="Optional mouse-get catalog TSV for mm10 ATAC")
+    parser.add_argument("--score-workers", type=int, default=1, help="Parallel tabix readers for disjoint peaks")
+    parser.add_argument("--atac-audit", type=Path, help="Reuse verified full-union counts for single-store contexts")
     parser.add_argument("--aging-parents", type=Path, help="Same 386-parent roster used for the production catalog")
     args = parser.parse_args()
     if hashlib.sha256(args.cluster_order.read_bytes()).hexdigest() != ORDER_SHA256:
@@ -169,6 +254,9 @@ def main():
         universe = read_peaks(UNION_BED, "mm10")
         selected = validate_union_subset(peaks, universe)
     union_hash = json.loads(UNION_SUMMARY.read_text())["joint_bed_sha256"] if atlas_contexts or canonical else None
+    if args.atac_audit and not atlas_contexts:
+        parser.error("--atac-audit requires mouse atlas contexts")
+    cached = AuditedCounts(args.atac_audit, universe) if args.atac_audit else None
     with staged_directory(args.out) as stage:
         root = zarr.open_group(str(stage / "regions.zarr"), mode="w", zarr_format=2)
         matrix = root.create_array("data", shape=(len(peaks), len(names)), dtype="float32",
@@ -176,16 +264,22 @@ def main():
         keys = peaks.chrom + ":" + peaks.start.astype(str) + "-" + peaks.end.astype(str)
         root.create_array("peak_names", data=np.asarray(keys, dtype=str))
         root.create_array("motif_names", data=np.asarray(names, dtype=str))
-        write_scores(args.track, peaks, names, matrix)
+        if args.score_workers == 1:
+            write_scores(args.track, peaks, names, matrix)
+        else:
+            parallel_scores(args.track, peaks, names, matrix, args.score_workers)
         if manifest is not None:
             if manifest.empty or manifest.store.duplicated().any() or manifest.context_id.eq("").any():
                 raise ValueError("Provide distinct BPCells store paths and valid context IDs")
             atac = root.create_group("atpm")
             rows = []
             for context, stores in manifest.groupby("context_id").store:
-                counts = np.zeros(len(universe), dtype=np.int64)
-                for path in stores:
-                    counts += insertion_counts(path, universe)
+                if cached:
+                    counts = cached.read(context, stores)
+                else:
+                    counts = np.zeros(len(universe), dtype=np.int64)
+                    for path in stores:
+                        counts += insertion_counts(path, universe)
                 if atlas_contexts:
                     values = atlas_accessibility(counts)[selected]
                 else:
@@ -215,6 +309,7 @@ def main():
             "atlas_union_sha256": union_hash,
             "track_file": args.track.name, "track_sha256": file_hash(args.track),
             "contexts_sha256": file_hash(args.contexts) if args.contexts else None,
+            **({"audited_counts_sha256": cached.digest.hexdigest()} if cached else {}),
             "accessibility": ATLAS_ACCESSIBILITY if atlas_contexts else (
                 "pooled BPCells insertions, PBMC transform over input peak set" if manifest is not None else None),
         })

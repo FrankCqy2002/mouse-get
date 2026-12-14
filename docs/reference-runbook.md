@@ -1,8 +1,8 @@
 # Build and run the 282-cluster mouse GET
 
-For the current 1,000-nucleus cutoff, use the [two-atlas ATAC pretraining pilot](atac-pilot.md). The organ-level workflow below needs tissue-resolved aging stores.
+For the prepared 265 profiles, use the [genome-wide ATAC pretraining guide](genome-pretraining.md) or the [40-profile pilot](atac-pilot.md). Both use cross-tissue aging labels. The separate organ-level workflow below needs tissue-resolved aging stores.
 
-The historical **500-bp three-context validation fixture** is `data/published-peaks-500/mouse-get-reference-pilot.tar.gz` on the preprocessing host. It contains `mm10-reference/` with three ATAC contexts and `mm10-expression/` with paired RNA. Use that fixture only to reproduce earlier loader checks. The current genome-wide [501-bp peak BED](../src/mouse_get/resources/mm10-development-aging.bed.gz) is included in the repository. Full-scale motif and pseudobulk matrices must be exported before an atlas-scale submission. The [scientific workflow](reference-workflow.md) specifies the human controls, QC and comparisons.
+The historical **500-bp three-context validation fixture** is `data/published-peaks-500/mouse-get-reference-pilot.tar.gz` on the preprocessing host. It contains `mm10-reference/` with three ATAC contexts and `mm10-expression/` with paired RNA. Use that fixture only to reproduce earlier loader checks. The current genome-wide [501-bp peak BED](../src/mouse_get/resources/mm10-development-aging.bed.gz) is included in the repository. The [scientific workflow](reference-workflow.md) specifies the human controls, QC and comparisons.
 
 ## 1. Select coordinates and biological units on the preprocessing host
 
@@ -137,80 +137,46 @@ CHECK_TRACK="$TRACK"
   --peaks "tests/reference/$ASM.bed" --track "$CHECK_TRACK" --store "$W/$ASM-fixture"
 ```
 
-## 4. Stage and inspect on Colab
+## 4. Check the inputs
 
-From the checkout, transfer the source and the prepared Zarr stores. This keeps the private GitHub repository and raw atlas files on the host. Use the paired archive built in section 3 here. The [current ATAC-only pilot](atac-pilot.md) has its own upload command. [Colab CLI](https://github.com/googlecolab/google-colab-cli)
+Follow the [GPU host setup](genome-pretraining.md#install-and-check-the-inputs) and set `W` to the directory containing the ATAC and expression exports from sections 2 and 3. Omit the third command for ATAC-only data.
 
 ```bash
-uv tool install google-colab-cli
-colab new -s mouse-get-ref --gpu L4
-colab drivemount -s mouse-get-ref
-git archive --format=tar.gz -o /tmp/mouse-get-reference-source.tar.gz HEAD
-colab upload -s mouse-get-ref /tmp/mouse-get-reference-source.tar.gz /content/source.tar.gz
-colab upload -s mouse-get-ref "$W/mouse-get-reference.tar.gz" /content/inputs.tar.gz
-colab exec -s mouse-get-ref --timeout 0 <<'PY'
-%%bash
-set -eu
-mkdir -p /content/mouse-get /content/inputs
-tar -xzf /content/source.tar.gz -C /content/mouse-get
-tar -xzf /content/inputs.tar.gz -C /content/inputs
-python -m pip install -e '/content/mouse-get[reference]' 'get_model @ git+https://github.com/GET-Foundation/get_model.git@fb05735325350d83c104b5020e50b8ae8ebf13cb'
-python -m mouse_get.reference_run --stage pretrain --store /content/inputs/mm10-reference
-python -m mouse_get.reference_run --stage pretrain --store /content/inputs/mm10-reference --forward
-python -m mouse_get.reference_run --stage finetune --store /content/inputs/mm10-expression --forward
-PY
+python -m mouse_get.reference_run --stage pretrain --store "$W/mm10-reference"
+python -m mouse_get.reference_run --stage pretrain --store "$W/mm10-reference" --forward
+python -m mouse_get.reference_run --stage finetune --store "$W/mm10-expression" --forward
 ```
 
-The default command inspects train and validation windows with the real loader. `--forward` additionally instantiates the full upstream head on CPU and checks its predictions, targets and loss without taking an optimizer step. The pretraining-only store may emit upstream warnings about placeholder expression. Its masked pretraining objective reads motif and ATAC inputs. Fine-tuning requires real expression arrays. Local CPU checks have run successfully. A hosted Colab GPU session has not been run here. For reproducibility retain the installed environment with `python -m pip freeze` alongside each run.
+The default command inspects training and validation windows. The `--forward` command checks predictions, targets and loss on CPU without taking an optimizer step. Pretraining ignores placeholder expression. Expression fine-tuning requires matched RNA. For the earlier three-context fixture, set `MOUSE_GET_REFERENCE_PILOT` to its extracted directory and run `python -m unittest discover -s tests -p test_reference_windows.py`.
 
-With GET installed and the pilot extracted, this check independently enumerates GET's windows for both stages and compares their indices and motif scaling across the train, validation and test chromosomes. It also checks the optimizer configuration without fitting a model. Run from the source checkout.
+## 5. Train a separate organ-level model when the roster and stores are available
 
-```bash
-MOUSE_GET_REFERENCE_PILOT=/content/inputs python -m unittest discover -s tests -p test_reference_windows.py
-```
-
-## 5. Submit training when ready
-
-These commands start optimization when submitted. They use GET’s native Zarr windows, the saved human atlas optimizer arguments and one GPU. The launcher prints the resolved settings before inspection or training and includes them in mouse checkpoints. For training, stage the Zarr stores exported with the verified aging roster in place of the three-context validation pilot. The launcher checks the recorded 386-parent roster before an organ-level aging fit. [Parameter sources and schedules](reference-workflow.md#training-arguments-and-their-sources)
+The following commands start optimization. Use the verified 386-parent roster for organ-level aging. To train on the existing 265 profiles, use [the pooled pretraining command](genome-pretraining.md#launch-on-a-gpu-host) instead. [Parameter sources and schedules](reference-workflow.md#training-arguments-and-their-sources)
 
 ```bash
-colab exec -s mouse-get-ref --timeout 0 <<'PY'
-%%bash
-set -eu
-OUT=/content/drive/MyDrive/mouse-get-runs
-python -m mouse_get.reference_run --fit --stage pretrain --store /content/inputs/mm10-reference \
+OUT="$PWD/runs"
+python -m mouse_get.reference_run --fit --stage pretrain --store "$W/mm10-reference" \
   --name pretrain-batac --output "$OUT"
-PY
 ```
 
 Use `last.ckpt` from the completed 800-epoch mouse pretraining run to match the released human checkpoint milestone. The fine-tuning launcher accepts checkpoints tagged by the mouse pretraining launcher and checks the upstream revision, feature order, peak union, accessibility mode, window size, sampling step and chromosome split. It copies the shared projection, encoder and CLS parameters. Use `--contexts` with URL-encoded keys from the store's `contexts.tsv`. Below is an aging-only example. For development, select its matched keys and use a separate run name.
 
 ```bash
-colab exec -s mouse-get-ref --timeout 0 <<'PY'
-%%bash
-set -eu
-OUT=/content/drive/MyDrive/mouse-get-runs
-python -m mouse_get.reference_run --fit --stage finetune --store /content/inputs/mm10-expression \
+python -m mouse_get.reference_run --fit --stage finetune --store "$W/mm10-expression" \
   --contexts 'aging%2FLiver%2FHepatocytes' --name aging-batac --output "$OUT" \
   --mouse-checkpoint "$OUT/mouse-get/pretrain-batac/checkpoints/last.ckpt"
-PY
 ```
 
 The launcher saves `best.ckpt` by validation loss and `last.ckpt` for interruption recovery. To continue the same submission, repeat its original arguments and add `--resume /path/to/last.ckpt`. Match epoch budget, precision, batch size and contexts when resuming. The reference fit uses one GPU. Use `--epochs` to stop earlier along the same archived LR schedule. The default PC microbatch is eight. An explicit `--batch-size` must divide the global batch of 256. The launcher adjusts accumulation automatically. Set `--quantitative` consistently in both stages for the quantitative ATAC comparison.
 
 ## 6. Score the reserved chromosome
 
-Select the checkpoint on chr10, then run the final chr11 evaluation. On the same Colab session:
+Select the checkpoint on chr10, then run the final chr11 evaluation.
 
 ```bash
-colab exec -s mouse-get-ref --timeout 0 <<'PY'
-%%bash
-set -eu
-OUT=/content/drive/MyDrive/mouse-get-runs
-python -m mouse_get.reference_run --stage finetune --store /content/inputs/mm10-expression \
+python -m mouse_get.reference_run --stage finetune --store "$W/mm10-expression" \
   --contexts 'aging%2FLiver%2FHepatocytes' --name aging-batac --output "$OUT" \
   --evaluate-checkpoint "$OUT/mouse-get/aging-batac/checkpoints/best.ckpt"
-PY
 ```
 
-The evaluator writes `held-out/promoters.tsv` and `metrics.tsv` under the run directory. It averages repeated predictions for the same context, peak and strand before calculating correlations and R². For masked reconstruction, use `--stage pretrain`, the ATAC store and its matching checkpoint to produce per-feature `reconstruction.tsv`. Use identical test masks, seeds and evaluation unit across arms. Cross-cell-type, gene-level, bootstrap and assay comparisons follow the analysis plan. Use `colab stop -s mouse-get-ref` after downloading outputs or checking that they are persisted in Drive.
+The evaluator writes `held-out/promoters.tsv` and `metrics.tsv` under the run directory. It averages repeated predictions for the same context, peak and strand before calculating correlations and R². For masked reconstruction, use `--stage pretrain`, the ATAC store and its matching checkpoint to produce per-feature `reconstruction.tsv`. Use identical test masks, seeds and evaluation unit across arms. Cross-cell-type, gene-level, bootstrap and assay comparisons follow the analysis plan.

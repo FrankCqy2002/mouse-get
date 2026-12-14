@@ -1,0 +1,266 @@
+zarr_key	cohort	label	passing	train	val	test
+aging%2Fcollapsed%2Fmain_0112d0e407bc8aed5bc3	aging	Type IIB myonuclei	143069	931	50	106
+aging%2Fcollapsed%2Fmain_057d10dc620abf119309	aging	Pericytes	147538	981	70	104
+aging%2Fcollapsed%2Fmain_078cbf79a78b0b777094	aging	Skeletal muscle cells	152192	1011	59	114
+aging%2Fcollapsed%2Fmain_0835671e78fd8c4f0e6b	aging	Myeloid cells_Granulocyte progenitors	138851	887	64	92
+aging%2Fcollapsed%2Fmain_098b5913022f5f6b75ff	aging	Adipose stem and progenitor cells	158467	1106	75	116
+aging%2Fcollapsed%2Fmain_09f2f7a718f105d37898	aging	Mesothelial cells	151226	1009	57	112
+aging%2Fcollapsed%2Fmain_0e24cb758c8f9af73d88	aging	Type I myonuclei	154427	1042	66	111
+aging%2Fcollapsed%2Fmain_0f410a2e00844bd20cea	aging	Thymic epithelial cells	165204	1183	74	113
+aging%2Fcollapsed%2Fmain_0f5c3c82202dc307dafd	aging	Endocardial endothelial cells	160538	1120	67	108
+aging%2Fcollapsed%2Fmain_0fb1fa652d2269711d94	aging	Lymphoid cells_ILC3	119107	695	52	84
+aging%2Fcollapsed%2Fmain_110a57cb32987e8f58e8	aging	Basal epithelial cells	189054	1395	85	130
+aging%2Fcollapsed%2Fmain_12229c5204cc7ad9c983	aging	Erythroid cells	97087	487	29	65
+aging%2Fcollapsed%2Fmain_12458459a0f8a96fc15e	aging	Melanocytes	140201	906	55	102
+aging%2Fcollapsed%2Fmain_1356cac3ad5a6881df32	aging	Muller glia cells	133672	853	48	85
+aging%2Fcollapsed%2Fmain_137a8640eba320ef6509	aging	Type A intercalated cells	148099	974	63	97
+aging%2Fcollapsed%2Fmain_1718c9b480d1e2d0acbc	aging	Type I alveolar epithelial cells	142873	950	49	92
+aging%2Fcollapsed%2Fmain_1bef9495543d5ccd13db	aging	Parietal cells	164306	1144	65	114
+aging%2Fcollapsed%2Fmain_1cbd48b9dcd8540270c0	aging	Ciliary body epithelial cells	175284	1277	74	123
+aging%2Fcollapsed%2Fmain_1d96651c07b146f5b4bd	aging	Fibro-adipogenic progenitors	148408	1011	70	102
+aging%2Fcollapsed%2Fmain_1edd6e4940253b5ae928	aging	Myeloid cells_Basophils	137074	843	59	99
+aging%2Fcollapsed%2Fmain_1f2ddbc7d675f1ea3b6b	aging	Retinal horizontal cells	189815	1431	90	119
+aging%2Fcollapsed%2Fmain_1fd31865587199281878	aging	Lymphoid cells_Plasma cells	106755	558	36	79
+aging%2Fcollapsed%2Fmain_24bec63c854f13ffc424	aging	Secretory cells	148023	999	53	101
+aging%2Fcollapsed%2Fmain_27d7418d38da96526338	aging	Paneth cells	118093	686	42	83
+aging%2Fcollapsed%2Fmain_2a693fdc3fb1ae847272	aging	Upper HF cells	165661	1148	71	121
+aging%2Fcollapsed%2Fmain_2ec2711ad22bf6c9a6ca	aging	Thick ascending limb of LOH cells	152200	1020	67	106
+aging%2Fcollapsed%2Fmain_31327c36247860c29803	aging	Dermal papilla cells	167424	1173	72	127
+aging%2Fcollapsed%2Fmain_3221496739c5c174843d	aging	Tuft cells	156635	1076	65	114
+aging%2Fcollapsed%2Fmain_360c571e773e86c5abdb	aging	Type II alveolar epithelial cells	141808	912	54	103
+aging%2Fcollapsed%2Fmain_3661ef0ab6996e3fc63a	aging	Lymphoid cells_ILC1	121085	705	52	84
+aging%2Fcollapsed%2Fmain_37c28a168d2ecda37b49	aging	Cholangiocytes	155504	1049	65	110
+aging%2Fcollapsed%2Fmain_3e80ea81ff1762e49c15	aging	Retinal pigment epithelial cells	160924	1112	58	117
+aging%2Fcollapsed%2Fmain_41525023445a409bc222	aging	Goblet cells_Muc6	131349	818	44	94
+aging%2Fcollapsed%2Fmain_4418981727028ce3b54f	aging	Myeloid cells_Interstitial macrophages	134330	841	61	95
+aging%2Fcollapsed%2Fmain_47f22506a9fb4a2db71e	aging	Myeloid cells_Langerhans cells	178517	1239	75	143
+aging%2Fcollapsed%2Fmain_4816a41051faf0b180ec	aging	GABAergic amacrine cells_Chat	157518	1092	60	107
+aging%2Fcollapsed%2Fmain_48d8e78034564623f368	aging	Myeloid cells_Monocytes	126777	766	57	85
+aging%2Fcollapsed%2Fmain_49781ee2ffba1c155733	aging	Myeloid cells_Granulocytes	112513	627	46	73
+aging%2Fcollapsed%2Fmain_49b224f3e0c6751dc2c1	aging	Neuromuscular junction myonuclei	150859	1007	61	109
+aging%2Fcollapsed%2Fmain_4b874127dde672da71fb	aging	Lymphoid cells_T cells	129414	805	51	93
+aging%2Fcollapsed%2Fmain_517f9a9b9469927b2092	aging	Rod bipolar cells	145495	964	56	93
+aging%2Fcollapsed%2Fmain_525edcc3bb82bde6b224	aging	Principal cells	134404	860	54	91
+aging%2Fcollapsed%2Fmain_52ad2e955bd3abcc7a5b	aging	Adipocytes	159540	1101	59	114
+aging%2Fcollapsed%2Fmain_557992f28f6b49d0ab1d	aging	Lymphoid cells_B cells	121296	700	48	78
+aging%2Fcollapsed%2Fmain_57c38c4f2121418f90af	aging	Rod photoreceptor cells	103860	563	32	71
+aging%2Fcollapsed%2Fmain_596344a8c3ef654c66e5	aging	Dilator muscle cells	161453	1166	78	105
+aging%2Fcollapsed%2Fmain_5988911c2093540ba876	aging	Myeloid cells_Macrophages	133406	821	55	94
+aging%2Fcollapsed%2Fmain_5aeed637d6a7f22adc73	aging	Myeloid cells_Alveolar macrophages	128507	804	47	82
+aging%2Fcollapsed%2Fmain_5e7cf4a5fc5e2f7c913b	aging	Goblet cells	154932	1044	61	109
+aging%2Fcollapsed%2Fmain_5fc63b051426081c8f6b	aging	Dermal sheath cells	204661	1509	102	149
+aging%2Fcollapsed%2Fmain_6008a16f9534a2979390	aging	Connecting tubule cells	124557	750	45	87
+aging%2Fcollapsed%2Fmain_60dd06e54d6b4d982ea4	aging	Proximal tubule cells_S3T2	142904	929	61	100
+aging%2Fcollapsed%2Fmain_624ae0e08b636bb413dc	aging	Corneal epithelial cells	135308	861	47	103
+aging%2Fcollapsed%2Fmain_64793d3902030af00d95	aging	Cone bipolar cells	144452	943	56	92
+aging%2Fcollapsed%2Fmain_6486014d98505edb820e	aging	Vascular endothelial cells	123463	730	46	86
+aging%2Fcollapsed%2Fmain_65b13cfcd673e03e2e0e	aging	Immature myonuclei	146767	966	57	116
+aging%2Fcollapsed%2Fmain_660975d4be80dcacd39f	aging	Myeloid cells_Neutrophils	112720	623	45	78
+aging%2Fcollapsed%2Fmain_66a7a36ad8c0c4d8b107	aging	Ciliated cells	159225	1086	61	115
+aging%2Fcollapsed%2Fmain_6d27b6abad5606e65b04	aging	Amacrine cells	160556	1111	67	107
+aging%2Fcollapsed%2Fmain_6e455604369c6b01e0a4	aging	Myeloid cells_Eosinophils	130256	777	57	93
+aging%2Fcollapsed%2Fmain_731e934f0d5c3febedf9	aging	Parietal epithelial cells	154179	1048	65	106
+aging%2Fcollapsed%2Fmain_75aa2d5a203f64b755ce	aging	Cone photoreceptor cells	146574	968	56	100
+aging%2Fcollapsed%2Fmain_765f736974c48fb23f8c	aging	Enteroendocrine cells	157951	1080	59	112
+aging%2Fcollapsed%2Fmain_79927f3b628fbcab9737	aging	Pancreatic β-cells	150126	1040	60	100
+aging%2Fcollapsed%2Fmain_7ae6278c98c54fe8f9fd	aging	Schwann cells	146358	973	59	107
+aging%2Fcollapsed%2Fmain_7cd62c3317043603a10e	aging	Short descending limb of LOH cells	152449	1052	64	100
+aging%2Fcollapsed%2Fmain_7d81b2b75817a4359ab4	aging	Sebaceous gland basal progenitors	171020	1216	73	123
+aging%2Fcollapsed%2Fmain_7e1b3b5d8b76db66e545	aging	Proximal tubule cells	132207	841	51	89
+aging%2Fcollapsed%2Fmain_7ea763c07241ca2d1a5a	aging	Lymphoid cells_ILC2	117010	663	45	82
+aging%2Fcollapsed%2Fmain_7f3861a13d7d48f6ca8b	aging	Theca cells	160714	1124	59	114
+aging%2Fcollapsed%2Fmain_84285bda010617f3833c	aging	Epithelial cells_Oviductal secretory	185813	1375	81	131
+aging%2Fcollapsed%2Fmain_87486da62e9cd097ae5f	aging	Epididymal cells	176555	1265	73	133
+aging%2Fcollapsed%2Fmain_8767433563ce21899485	aging	Hepatocytes	129729	824	48	80
+aging%2Fcollapsed%2Fmain_8a9abdb398ea0ddba671	aging	Distal convoluted tubule cells	149220	985	60	106
+aging%2Fcollapsed%2Fmain_8dba30331fe705b5438e	aging	Hair shaft cuticle cortex cells	177781	1250	72	143
+aging%2Fcollapsed%2Fmain_9606cf7f0f91864b15f0	aging	Iris pigment epithelial cells	153837	1075	68	106
+aging%2Fcollapsed%2Fmain_974cc3a67554e74bbf9a	aging	Smooth muscle cells	156712	1084	70	104
+aging%2Fcollapsed%2Fmain_9a7ed1ab4e6b737fd065	aging	Inner root sheath cells	211796	1575	91	170
+aging%2Fcollapsed%2Fmain_9d160077592ab67dacff	aging	Urothelial cells	164132	1136	67	122
+aging%2Fcollapsed%2Fmain_9d39094faa2f5e99e034	aging	Male epithelial cells_Dcdc2a+	139712	909	47	103
+aging%2Fcollapsed%2Fmain_9eeffa10dde57c9181ba	aging	Chief cells	137777	874	48	94
+aging%2Fcollapsed%2Fmain_a003440ae3ec0ebc36dc	aging	Retinal ganglion cells	167222	1208	70	113
+aging%2Fcollapsed%2Fmain_a0a90410a39261cc29fe	aging	Type B intercalated cells	143605	930	61	95
+aging%2Fcollapsed%2Fmain_a0d14246a45e8484adc8	aging	Pancreatic acinar cells	133095	823	50	92
+aging%2Fcollapsed%2Fmain_a60131648c4c51ce8a2f	aging	Outer root sheath cells	175112	1236	79	137
+aging%2Fcollapsed%2Fmain_adbd835f887191443eee	aging	Hepatic stellate cells	124453	763	49	84
+aging%2Fcollapsed%2Fmain_ae9f48a38f96df7a740f	aging	Muscle satellite cells	138564	915	55	89
+aging%2Fcollapsed%2Fmain_aeb57b480a4cfededfac	aging	Lens fiber cells	152740	1040	59	107
+aging%2Fcollapsed%2Fmain_af5479176c163d45af54	aging	Thin descending limb of LOH cells	129092	812	50	88
+aging%2Fcollapsed%2Fmain_b05efbfff74987082fa4	aging	Interfollicular epidermal cells	172852	1212	64	130
+aging%2Fcollapsed%2Fmain_b104c0034c71d7d8e850	aging	Ventricular cardiomyocytes	167604	1196	66	112
+aging%2Fcollapsed%2Fmain_b518870cf04044bba8f0	aging	Bulge stem cells	166615	1161	70	121
+aging%2Fcollapsed%2Fmain_b568510e0a8726bd96b1	aging	Myeloid cells_Dendritic cells	153476	1030	66	109
+aging%2Fcollapsed%2Fmain_b640a307cd9d82ec8110	aging	Enteric neurons	176759	1286	81	120
+aging%2Fcollapsed%2Fmain_b941d95f9c29841ac879	aging	Follicular dendritic cells	156221	1087	71	110
+aging%2Fcollapsed%2Fmain_bcaaa5003b52aa94207a	aging	Sebocytes	179672	1286	83	132
+aging%2Fcollapsed%2Fmain_be4004141072867f08b4	aging	Vascular endothelial cells_Aerocytes	111628	630	36	84
+aging%2Fcollapsed%2Fmain_be4e577f1525883b0e94	aging	Colonic epithelial cells	157029	1066	64	116
+aging%2Fcollapsed%2Fmain_c7139986760fb729f9ca	aging	Interstitial cells of Cajal	158506	1113	66	114
+aging%2Fcollapsed%2Fmain_ca61f97f6f0876254f86	aging	Glycinergic amacrine cells	157683	1070	70	101
+aging%2Fcollapsed%2Fmain_cac6917ab0a4c5215542	aging	Sphincter muscle cells	153883	1049	57	115
+aging%2Fcollapsed%2Fmain_cc9b76386ac92d07b9b3	aging	Ciliary body cells	156369	1087	70	100
+aging%2Fcollapsed%2Fmain_cd529c3c2031295e2ee5	aging	Pancreatic α-cells	148242	996	59	105
+aging%2Fcollapsed%2Fmain_cd5b1804f631bce1b621	aging	Gastric mucous cells	160636	1103	64	113
+aging%2Fcollapsed%2Fmain_cecda6b4159a20f0e399	aging	Female epithelial cells	160558	1115	69	112
+aging%2Fcollapsed%2Fmain_d68074e092d887843a9b	aging	Thin ascending limb of LOH cells	161711	1098	67	128
+aging%2Fcollapsed%2Fmain_d6d649c745bfd59d4637	aging	Myotendinous junction myonuclei	149992	1006	57	109
+aging%2Fcollapsed%2Fmain_d931d058a0f49a45730f	aging	Cecal epithelial cells	158979	1081	69	119
+aging%2Fcollapsed%2Fmain_dba30f748770659f603c	aging	Esophageal epithelial cells	176723	1269	72	128
+aging%2Fcollapsed%2Fmain_dd70d856cdc2441e500b	aging	Myeloid cells_Mast cells	109200	581	45	74
+aging%2Fcollapsed%2Fmain_dde88cab0bfddb43104b	aging	Pancreatic ductal cells	147875	991	58	100
+aging%2Fcollapsed%2Fmain_dff361efd1e30e22747e	aging	Myeloid cells_Promonocytes	127332	769	54	81
+aging%2Fcollapsed%2Fmain_e74721fcef016915189d	aging	Fibroblasts	154182	1053	70	108
+aging%2Fcollapsed%2Fmain_e846475c25ba9b7230a1	aging	Enteric glia	143737	945	54	111
+aging%2Fcollapsed%2Fmain_e9daf7626c672282dc9b	aging	Type IIA_IIX myonuclei	144899	959	51	105
+aging%2Fcollapsed%2Fmain_ea6f6714b428f7634c7d	aging	Infundibulum suprabasal cells	179014	1262	74	135
+aging%2Fcollapsed%2Fmain_ea9424ebc4b3094f8fb9	aging	Lymphatic endothelial cells	134788	865	52	92
+aging%2Fcollapsed%2Fmain_ec3213a77bb9597be255	aging	Glycinergic amacrine cells_Prdm13	157055	1071	66	113
+aging%2Fcollapsed%2Fmain_edd086d3ebd708e908ed	aging	Epithelial cells	182041	1320	81	126
+aging%2Fcollapsed%2Fmain_ee409d86cabf791465f4	aging	Tenocytes	149597	1034	68	98
+aging%2Fcollapsed%2Fmain_efd1baf2afaa353e0631	aging	Myeloid cells_Kupffer cells	118208	667	51	82
+aging%2Fcollapsed%2Fmain_f016dfb601a8f804befe	aging	Inner bulge cells	178369	1238	78	135
+aging%2Fcollapsed%2Fmain_f06d877b4b2eec835014	aging	Granulosa cells	168277	1219	77	109
+aging%2Fcollapsed%2Fmain_f0aa464dd9da5e4c224d	aging	Hematopoietic stem and progenitor cells	152276	1030	69	102
+aging%2Fcollapsed%2Fmain_f30be479a0a4a27d84f8	aging	Lymphoid cells_NK cells	110136	604	39	73
+aging%2Fcollapsed%2Fmain_f382c2e210aea5456764	aging	Brown adipocytes	162187	1130	58	113
+aging%2Fcollapsed%2Fmain_f3f7604d75b9672c55b8	aging	Atrial cardiomyocytes	190031	1418	76	128
+aging%2Fcollapsed%2Fmain_f6434778bf814f3c85ad	aging	Myeloid cells_Microglia	160843	1097	67	110
+aging%2Fcollapsed%2Fmain_f8d21b30bd2b44f325c5	aging	Matrix transit-amplifying cells	166112	1154	63	127
+aging%2Fcollapsed%2Fmain_fb4ceb0251e3b28416a5	aging	Podocytes	139679	914	57	86
+aging%2Fcollapsed%2Fmain_fc1c31ce7d6a54bc64fc	aging	Intestinal epithelial cells	131085	813	48	94
+aging%2Fcollapsed%2Fmain_fd688ae5e5660b85a4ff	aging	Juxtaglomerular cells	155675	1059	65	117
+development%2FActivated_T_cells_5abd17e9ced6	development	Activated_T_cells	130530	806	54	92
+development%2FAdipocyte_cells_5e2ea6dd163d	development	Adipocyte_cells	123098	727	39	76
+development%2FAdipocyte_cells_Cyp2e1_d2491f40ec62	development	Adipocyte_cells_Cyp2e1	139529	895	50	92
+development%2FAirway_club_and_goblet_cells_4243e6ea6f2c	development	Airway_club_and_goblet_cells	152907	1050	62	97
+development%2FAirway_smooth_muscle_cells_beebf3be15e6	development	Airway_smooth_muscle_cells	154970	1081	68	99
+development%2FAllantois_and_extraembryonic_mesoderm_69a1046c1eb5	development	Allantois_and_extraembryonic_mesoderm	129868	813	48	84
+development%2FAlveolar_Type_1_cells_16c1671f1728	development	Alveolar_Type_1_cells	125250	770	38	72
+development%2FAlveolar_Type_2_cells_4e56747723da	development	Alveolar_Type_2_cells	139294	915	57	83
+development%2FAmacrine_Horizontal_precursor_cells_bc7c18669def	development	Amacrine_Horizontal_precursor_cells	146798	1003	60	89
+development%2FArterial_endothelial_cells_fe314743b0d6	development	Arterial_endothelial_cells	137219	899	53	87
+development%2FAstrocytes_f71305dd061c	development	Astrocytes	120617	738	36	75
+development%2FB_cells_ea010d5742c7	development	B_cells	108209	585	37	71
+development%2FBasal_keratinocytes_cc13ad6917f4	development	Basal_keratinocytes	131578	818	41	96
+development%2FBiliary_epithelial_cells_c9703e3965bb	development	Biliary_epithelial_cells	153891	1049	68	103
+development%2FBorder_associated_macrophages_02e9a2aee7aa	development	Border_associated_macrophages	129497	779	58	90
+development%2FBrain_capillary_endothelial_cells_ca482a34bd33	development	Brain_capillary_endothelial_cells	149806	1020	59	97
+development%2FBranchial_arch_epithelium_0a5cface4ea2	development	Branchial_arch_epithelium	132743	856	56	78
+development%2FCajal_Retzius_cells_964c2f4c39d4	development	Cajal_Retzius_cells	120888	721	40	66
+development%2FCerebellum_related_cells_7353ade9a395	development	Cerebellum_related_cells	134538	883	52	85
+development%2FChondrocytes_Atp1a2_aff07caa6d22	development	Chondrocytes_Atp1a2	129800	824	48	85
+development%2FChoroid_plexus_e81d39f7f659	development	Choroid_plexus	145626	984	56	93
+development%2FCollecting_duct_cells_374478c8767f	development	Collecting_duct_cells	141100	926	61	83
+development%2FConjunctival_goblet_cells_6e57d91dba3b	development	Conjunctival_goblet_cells	171456	1248	72	115
+development%2FConventional_dendritic_cells_f22638c73f13	development	Conventional_dendritic_cells	180277	1303	85	128
+development%2FCortical_interneurons_Prox1_8abc9bc8e119	development	Cortical_interneurons_Prox1	155239	1102	60	92
+development%2FCorticofugal_neurons_1b1b60a41e08	development	Corticofugal_neurons	158561	1121	61	100
+development%2FDeep_layer_neurons_3eaa14066bdb	development	Deep_layer_neurons	115320	677	39	55
+development%2FDefinitive_early_erythroblasts_96b0bbfe1ca8	development	Definitive_early_erythroblasts	83152	361	22	50
+development%2FDefinitive_erythroblasts_Cd36_955c025f795c	development	Definitive_erythroblasts_Cd36	73757	298	17	57
+development%2FDental_epithelial_cells_ced078fc1708	development	Dental_epithelial_cells	142695	959	60	95
+development%2FDermatome_73675d202a8d	development	Dermatome	128636	820	48	87
+development%2FDorsal_root_ganglion_neurons_82a2a7d5718b	development	Dorsal_root_ganglion_neurons	141653	984	59	73
+development%2FEarly_PNS_glia_ce3a31856179	development	Early_PNS_glia	125152	772	43	81
+development%2FEarly_PNS_neurons_756e8bdb1827	development	Early_PNS_neurons	133620	865	46	81
+development%2FEarly_chondrocytes_b6f4fea73c5f	development	Early_chondrocytes	120571	721	46	75
+development%2FEarly_endothelial_cells_136738ca5f5a	development	Early_endothelial_cells	138984	919	62	91
+development%2FEarly_gut_cells_917b9cdb6fd9	development	Early_gut_cells	136571	886	49	87
+development%2FEndocardial_cells_cc85f3f59c96	development	Endocardial_cells	159290	1116	68	102
+development%2FEpendymal_cells_22ad93849672	development	Ependymal_cells	161974	1123	68	112
+development%2FErythroid_progenitors_2162dd5d5d85	development	Erythroid_progenitors	58638	173	10	38
+development%2FEye_field_99477d42d9ec	development	Eye_field	135472	874	48	89
+development%2FFibroblasts_e74721fcef01	development	Fibroblasts	123094	747	53	81
+development%2FFloor_plate_fb02173d8070	development	Floor_plate	127399	806	47	83
+development%2FForebrain_7731b6d949bf	development	Forebrain	114527	665	34	66
+development%2FForegut_epithelial_cells_60c6388194f1	development	Foregut_epithelial_cells	144767	968	51	93
+development%2FGABAergic_cortical_interneurons_82eeccc7bd2c	development	GABAergic_cortical_interneurons	107469	576	30	55
+development%2FGastrointestinal_smooth_muscle_cells_d47bb2a2ad54	development	Gastrointestinal_smooth_muscle_cells	134517	856	44	91
+development%2FGlomerular_endothelial_cells_3edc3e3eaa67	development	Glomerular_endothelial_cells	129202	799	52	89
+development%2FGlutamatergic_and_GABAergic_neurons_322c6b86cf33	development	Glutamatergic_and_GABAergic_neurons	100025	498	31	50
+development%2FGranular_keratinocytes_3dafd18be4f2	development	Granular_keratinocytes	142716	894	52	110
+development%2FGranulocytes_e6a659172945	development	Granulocytes	134232	834	47	94
+development%2FGut_mesenchyme_5c5ba24dfe05	development	Gut_mesenchyme	127601	786	52	83
+development%2FHeart_field_442943fea8ab	development	Heart_field	155235	1072	58	111
+development%2FHematopoietic_stem_cells_Cd34_c2db97e70467	development	Hematopoietic_stem_cells_Cd34	121268	719	45	79
+development%2FHematopoietic_stem_cells_Mpo_2bcd3291dc4d	development	Hematopoietic_stem_cells_Mpo	159478	1118	77	100
+development%2FHepatic_mesenchyme_48e8e957129b	development	Hepatic_mesenchyme	137754	886	58	88
+development%2FHepatocytes_8767433563ce	development	Hepatocytes	123170	747	45	76
+development%2FHindbrain_and_spinal_cord_7febe8c7ac0b	development	Hindbrain_and_spinal_cord	111038	621	35	65
+development%2FIntermediate_neuronal_progenitors_24c9d17778c2	development	Intermediate_neuronal_progenitors	122407	761	35	67
+development%2FIntestinal_goblet_cells_664a4e12db50	development	Intestinal_goblet_cells	160711	1123	67	105
+development%2FKupffer_cells_1c439bfeb2ae	development	Kupffer_cells	139513	886	63	97
+development%2FLimb_mesenchyme_progenitors_bea8566e753a	development	Limb_mesenchyme_progenitors	120167	737	42	70
+development%2FLiver_sinusoidal_endothelial_cells_8faba71287f7	development	Liver_sinusoidal_endothelial_cells	129108	811	53	84
+development%2FLoop_of_Henle_and_distal_convoluted_tubule_a9a6ba4371ba	development	Loop_of_Henle_and_distal_convoluted_tubule	138369	893	61	88
+development%2FLung_cells_Eln_3ed7d596f76d	development	Lung_cells_Eln	134264	848	51	91
+development%2FLung_mesenchyme_f828c02ebae1	development	Lung_mesenchyme	131561	837	54	88
+development%2FLung_progenitor_cells_440f8cf82311	development	Lung_progenitor_cells	132882	859	44	84
+development%2FLymphatic_vessel_endothelial_cells_549d3c8d0538	development	Lymphatic_vessel_endothelial_cells	150667	1007	71	99
+development%2FMast_cells_bd7404bcba51	development	Mast_cells	163875	1120	76	125
+development%2FMegakaryocytes_df71da9eca67	development	Megakaryocytes	149519	977	70	105
+development%2FMelanocyte_cells_2179f425638f	development	Melanocyte_cells	184153	1377	87	116
+development%2FMeninges_92a41c191dea	development	Meninges	130118	805	52	87
+development%2FMesothelial_cells_2478b7e2ea6c	development	Mesothelial_cells	131181	824	45	91
+development%2FMetanephric_mesenchyme_800b2119dd17	development	Metanephric_mesenchyme	140549	951	55	91
+development%2FMicroglia_a4d4642b1180	development	Microglia	145592	964	65	101
+development%2FMicrovascular_endothelial_cells_c57223a84c11	development	Microvascular_endothelial_cells	150366	1019	70	105
+development%2FMidbrain_bd7f010872c8	development	Midbrain	112465	637	37	65
+development%2FMidgut_Hindgut_epithelial_cells_f1f70b85ff23	development	Midgut_Hindgut_epithelial_cells	132586	826	51	91
+development%2FMonocytes_e721d5c02b60	development	Monocytes	126185	774	51	77
+development%2FMonocytic_myeloid_derived_suppressor_cells_3626e9df175b	development	Monocytic_myeloid_derived_suppressor_cells	102198	529	37	61
+development%2FMotor_neurons_616e8a8736dc	development	Motor_neurons	126003	799	40	66
+development%2FMuscle_progenitor_cells_Prdm1_7830db939ec5	development	Muscle_progenitor_cells_Prdm1	175467	1314	86	104
+development%2FMuscle_progenitor_cells_a0515789f6b7	development	Muscle_progenitor_cells	134960	896	55	78
+development%2FMyelinating_Schwann_cells_Tgfb2_e3ceabb6169e	development	Myelinating_Schwann_cells_Tgfb2	128771	811	46	85
+development%2FMyelinating_Schwann_cells_a65aa5c331f6	development	Myelinating_Schwann_cells	119567	711	48	76
+development%2FMyoblasts_25fbfc4d8a26	development	Myoblasts	122399	738	48	77
+development%2FMyofibroblasts_80e26ad4da71	development	Myofibroblasts	130309	825	46	84
+development%2FMyotubes_02aa7f3097bd	development	Myotubes	132706	830	47	100
+development%2FNMPs_and_spinal_cord_progenitors_555058cb106f	development	NMPs_and_spinal_cord_progenitors	108418	597	27	66
+development%2FNaive_retinal_progenitor_cells_76fb2e89795f	development	Naive_retinal_progenitor_cells	111368	616	39	59
+development%2FNatural_killer_cells_02adb3be1eba	development	Natural_killer_cells	142714	922	60	103
+development%2FNephron_progenitors_b87162caa981	development	Nephron_progenitors	137651	890	60	84
+development%2FNeural_progenitor_cells_Ror1_1761209e9248	development	Neural_progenitor_cells_Ror1	132484	856	46	82
+development%2FNeural_progenitor_cells_f2ca97925f01	development	Neural_progenitor_cells	115677	662	35	70
+development%2FOlfactory_bulb_cells_3d9596e4696a	development	Olfactory_bulb_cells	137218	897	55	82
+development%2FOlfactory_ensheathing_cells_e4d4a0743913	development	Olfactory_ensheathing_cells	146717	994	58	100
+development%2FOlfactory_epithelial_cells_497a0373f8c3	development	Olfactory_epithelial_cells	129998	837	51	79
+development%2FOlfactory_sensory_neurons_393ee3e6233b	development	Olfactory_sensory_neurons	138869	893	52	88
+development%2FOligodendrocyte_progenitor_cells_7ad06e840fb1	development	Oligodendrocyte_progenitor_cells	111509	655	38	63
+development%2FOtic_epithelial_cells_4a6221b8dada	development	Otic_epithelial_cells	131578	844	49	82
+development%2FPMN_myeloid_derived_suppressor_cells_8ac8cda2960b	development	PMN_myeloid_derived_suppressor_cells	100834	491	30	63
+development%2FPancreatic_acinar_cells_8b7d0f34c3df	development	Pancreatic_acinar_cells	131065	826	49	83
+development%2FPancreatic_islets_724ff904c3b8	development	Pancreatic_islets	182358	1335	81	118
+development%2FParasympathetic_neurons_2e936d1467ae	development	Parasympathetic_neurons	131813	829	47	85
+development%2FPericytes_057d10dc620a	development	Pericytes	114972	653	40	76
+development%2FPhotoreceptor_precursor_cells_9252cd8ec4ef	development	Photoreceptor_precursor_cells	125066	769	46	75
+development%2FPlacodal_area_0ab5bab76fcf	development	Placodal_area	128327	813	42	83
+development%2FPodocytes_fb4ceb0251e3	development	Podocytes	162613	1161	69	99
+development%2FPre_epidermal_keratinocytes_6bb8638296ca	development	Pre_epidermal_keratinocytes	119212	701	39	75
+development%2FPre_osteoblasts_785783e807cd	development	Pre_osteoblasts	128629	796	50	89
+development%2FPrimitive_erythroid_3958cbe30cbb	development	Primitive_erythroid	82325	351	20	59
+development%2FProepicardium_3b76eb9e0611	development	Proepicardium	132420	856	44	83
+development%2FProximal_tubule_cells_33b1ea85b794	development	Proximal_tubule_cells	133771	856	54	77
+development%2FRegulatory_T_cells_8ecd0c2397aa	development	Regulatory_T_cells	149932	1006	65	107
+development%2FRenal_stromal_cells_93647bca67ec	development	Renal_stromal_cells	133513	854	54	86
+development%2FRetinal_ganglion_cells_012fdf1d54bc	development	Retinal_ganglion_cells	154057	1094	60	91
+development%2FRetinal_progenitor_cells_659097213dc0	development	Retinal_progenitor_cells	119047	705	43	70
+development%2FSatellite_glial_cells_da5aab6dfbf3	development	Satellite_glial_cells	124975	765	48	76
+development%2FSclerotome_and_facial_mesenchyme_8a4c61e0ee4a	development	Sclerotome_and_facial_mesenchyme	112323	645	38	67
+development%2FSplanchnic_and_somatic_mesoderm_48cf56b184bc	development	Splanchnic_and_somatic_mesoderm	117522	687	39	73
+development%2FSubplate_neurons_193ddb8c9801	development	Subplate_neurons	123692	769	45	61
+development%2FSympathetic_neurons_01474f9681b0	development	Sympathetic_neurons	131310	832	43	81
+development%2FT_cells_23f7e3eb215c	development	T_cells	111008	622	39	70
+development%2FThalamic_neuronal_precursors_9b3e8d052741	development	Thalamic_neuronal_precursors	117784	692	45	48
+development%2FThymic_epithelial_cells_68eff8dba228	development	Thymic_epithelial_cells	159477	1147	79	98
+development%2FThyroid_gland_cells_3e5f5ad20832	development	Thyroid_gland_cells	150975	1037	66	102
+development%2FTooth_junctional_epithelium_aeb0a40c325b	development	Tooth_junctional_epithelium	156344	1068	65	107
+development%2FUpper_layer_neurons_570aa4e26d52	development	Upper_layer_neurons	119722	727	37	56
+development%2FUreteric_bud_e79b6d050558	development	Ureteric_bud	140701	928	61	88
+development%2FUreteric_bud_stalk_cells_398a997af666	development	Ureteric_bud_stalk_cells	171941	1256	79	110
+development%2FVascular_smooth_muscle_cells_adcf65cdd5e9	development	Vascular_smooth_muscle_cells	143274	941	57	98
+development%2FVenous_and_capillary_endothelial_cells_f2b0130a457c	development	Venous_and_capillary_endothelial_cells	127271	781	51	91
+development%2FVentricular_cardiomyocytes_711dd826195c	development	Ventricular_cardiomyocytes	144214	947	54	99

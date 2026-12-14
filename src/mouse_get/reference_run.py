@@ -36,10 +36,15 @@ def reference_config(args, keys):
         args.seed = human["seed"]
     if args.batch_size is not None:
         cfg.machine.batch_size = args.batch_size
+    if getattr(args, "devices", None) is not None:
+        cfg.machine.num_devices = args.devices
+    if getattr(args, "workers", None) is not None:
+        cfg.machine.num_workers = args.workers
     global_batch = human["batch_size"] * human["world_size"] * human.get("update_freq", 1)
-    if global_batch % cfg.machine.batch_size:
-        raise ValueError(f"Choose a microbatch that divides the archived global batch of {global_batch}")
-    cfg.training.accumulate_grad_batches = global_batch // cfg.machine.batch_size
+    per_step = cfg.machine.batch_size * cfg.machine.num_devices
+    if per_step < 1 or global_batch % per_step:
+        raise ValueError(f"Devices times per-device batch size must divide {global_batch}")
+    cfg.training.accumulate_grad_batches = global_batch // per_step
     stop_epoch = record["saved_epoch"] + 1 if pretrain else human["epochs"]
     cfg.training.epochs = stop_epoch if args.epochs is None else args.epochs
     if not 1 <= cfg.training.epochs <= human["epochs"]:
@@ -72,6 +77,14 @@ def reference_config(args, keys):
 
 
 def get_dataset(args, cfg, split):
+    if getattr(args, "loader", None) == "shared":
+        from .shared import SharedPretrainDataset
+        if args.stage != "pretrain":
+            raise ValueError("The shared ATAC loader is for pretraining only")
+        ds = SharedPretrainDataset(args, cfg, split)
+        check_size(ds, cfg, split)
+        return ds
+
     from get_model.dataset.zarr_dataset import RegionMotifDataset
 
     state = np.random.get_state()
@@ -111,9 +124,19 @@ def get_dataset(args, cfg, split):
                 break
         if not usable:
             raise ValueError("No expressed validation TSS in a complete batch for checkpoint selection")
-    if not keep or (split != "test" and len(keep) < cfg.machine.batch_size):
-        raise ValueError(f"{split} has {len(keep)} eligible windows for batch size {cfg.machine.batch_size}")
+    check_size(ds, cfg, split)
     return ds
+
+
+def microbatches_per_rank(windows, cfg):
+    # DistributedSampler pads to equal ranks, then GET drops incomplete microbatches.
+    devices = cfg.machine.num_devices
+    return ((windows + devices - 1) // devices) // cfg.machine.batch_size
+
+
+def check_size(ds, cfg, split):
+    if not len(ds) or (split != "test" and not microbatches_per_rank(len(ds), cfg)):
+        raise ValueError(f"{split} has too few eligible windows ({len(ds)}) for the selected devices and batch")
 
 
 def inspect(ds, stage):
@@ -144,16 +167,19 @@ def experiment_spec(args, cfg, keys, provenance):
                 model=cfg.model._target_, order=ORDER_SHA256, contexts=keys,
                 peak_union=provenance.get("atlas_union_sha256"), cohort_input=provenance,
                 accessibility=provenance.get("accessibility"),
+                loader=args.loader, aging_mode=args.aging_mode,
                 quantitative=dataset.quantitative_atac, num_region_per_sample=dataset.num_region_per_sample,
                 sampling_step=dataset.sampling_step, mask_ratio=dataset.mask_ratio, seed=args.seed,
                 val_chrom=args.val_chrom, test_chrom=args.test_chrom, batch_size=cfg.machine.batch_size,
                 num_workers=cfg.machine.num_workers, num_devices=cfg.machine.num_devices,
+                effective_batch_size=(cfg.machine.batch_size * cfg.machine.num_devices
+                                      * cfg.training.accumulate_grad_batches),
                 optimizer=OmegaConf.to_container(cfg.optimizer, resolve=True),
                 training=OmegaConf.to_container(cfg.training, resolve=True))
 
 
 def atlas_optimizer(model, cfg, n_windows):
-    """Use GET's optimizer and cosine scheduler on single-GPU optimizer updates."""
+    """Use GET's optimizer and advance the schedule once per distributed update."""
     from get_model.optim import create_optimizer, LayerDecayValueAssigner
     from get_model.utils import cosine_scheduler
     from torch.optim.lr_scheduler import LambdaLR
@@ -166,7 +192,7 @@ def atlas_optimizer(model, cfg, n_windows):
                                  get_layer_scale=layers.get_scale if decay != 1 else None)
     # The released dataloader drops the last incomplete microbatch. Lightning
     # also updates on the final accumulation group when the epoch ends early.
-    microbatches = n_windows // cfg.machine.batch_size
+    microbatches = microbatches_per_rank(n_windows, cfg)
     accumulate = cfg.training.accumulate_grad_batches
     updates = (microbatches + accumulate - 1) // accumulate
     if updates == 0:
@@ -229,7 +255,10 @@ def run_model(args, cfg, spec):
         if args.fit and any(key.startswith("aging%2F") for key in previous.get("contexts", [])):
             pretrain_roster = previous["cohort_input"].get("aging_parents_sha256")
             current_roster = spec["cohort_input"].get("aging_parents_sha256")
-            if not pretrain_roster or (current_roster and pretrain_roster != current_roster):
+            if previous.get("aging_mode") == "collapsed":
+                if current_roster:
+                    raise ValueError("The aging grouping differs from the pretraining checkpoint")
+            elif not pretrain_roster or (current_roster and pretrain_roster != current_roster):
                 raise ValueError("The mouse pretraining checkpoint lacks the required matching aging roster")
         shared = {k: ckpt["state_dict"]["model." + k] for k in model.model.state_dict()
                   if k == "cls_token" or k.startswith(("region_embed.", "encoder."))}
@@ -273,9 +302,16 @@ def main():
     mode.add_argument("--forward", action="store_true", help="Also run a CPU inference-only model and target check")
     p.add_argument("--seed", type=int, help="Override the seed from the archived GET run")
     p.add_argument("--batch-size", type=int, help="Override the upstream machine batch size")
+    p.add_argument("--devices", type=int, help="Number of GPUs on this host for pretraining")
+    p.add_argument("--workers", type=int, help="Persistent workers per rank per data loader")
+    p.add_argument("--loader", choices=["auto", "shared", "upstream"], default="auto",
+                   help="Automatically use the shared cache for ATAC pretraining when present")
     p.add_argument("--quantitative", action="store_true")
-    p.add_argument("--collapsed-aging-pilot", action="store_true",
-                   help="Use the cross-tissue Table S2 aging stores for pilot pretraining")
+    grouping = p.add_mutually_exclusive_group()
+    grouping.add_argument("--collapsed-aging-pilot", action="store_true",
+                          help="Two-epoch preflight on the cross-tissue Table S2 aging pilot")
+    grouping.add_argument("--collapsed-aging", action="store_true",
+                          help="Full pretraining on cross-tissue Table S2 aging contexts")
     p.add_argument("--fp16", action="store_true")
     mode.add_argument("--fit", action="store_true", help="Start training (default only checks the dataset)")
     p.add_argument("--epochs", type=int, help="Stop after this many epochs of the archived schedule")
@@ -284,6 +320,15 @@ def main():
     p.add_argument("--output", type=Path, default=Path("runs"))
     p.add_argument("--name", default="reference")
     a = p.parse_args()
+    if (a.devices is not None and a.devices < 1) or (a.workers is not None and a.workers < 1):
+        p.error("Devices and persistent workers must be positive")
+    if a.devices and a.devices > 1 and a.stage != "pretrain":
+        p.error("Distributed execution is supported for pretraining")
+    if a.loader == "auto":
+        shared = (a.store / "shared" / "manifest.json").is_file()
+        a.loader = "shared" if shared and a.stage == "pretrain" else "upstream"
+    if a.loader == "shared" and (a.stage != "pretrain" or not (a.store / "shared" / "manifest.json").is_file()):
+        p.error("Use a pretraining store prepared with python -m mouse_get.shared --store STORE")
     if a.val_chrom == a.test_chrom or (a.batch_size is not None and a.batch_size < 2):
         p.error("Use distinct held-out chromosomes and a batch size of at least two")
     if a.resume and not a.fit:
@@ -309,38 +354,40 @@ def main():
     if not {a.val_chrom, a.test_chrom}.issubset(chromosomes):
         p.error("The store must include the chosen validation and test chromosomes")
     cohorts = {key.split("%2F")[0] for key in keys}
-    if a.collapsed_aging_pilot:
+    collapsed = a.collapsed_aging or a.collapsed_aging_pilot
+    a.aging_mode = ("collapsed" if collapsed else "organ") if "aging" in cohorts else None
+    if collapsed:
         aging = [key for key in keys if key.startswith("aging%2F")]
         if a.stage != "pretrain" or not aging or not all(key.startswith("aging%2Fcollapsed%2F") for key in aging):
-            p.error("The collapsed aging pilot requires pretraining with Table S2 collapsed aging contexts")
-        if a.epochs is None:
+            p.error("Collapsed aging requires pretraining with Table S2 collapsed aging contexts")
+        if a.collapsed_aging_pilot and a.epochs is None:
             a.epochs = 2
     mouse_atlas = cohorts & {"aging", "development"}
     if mouse_atlas and provenance.get("accessibility") != ATLAS_ACCESSIBILITY:
         message = f"Re-export mouse ATAC with the {ATAC_CUTOFF} cutoff on the full atlas before scaling"
-        if a.fit or a.collapsed_aging_pilot or a.evaluate_checkpoint:
+        if a.fit or collapsed or a.evaluate_checkpoint:
             p.error(message)
         warnings.warn(f"Inspecting a legacy store. {message} before training.")
-    if (a.fit or a.collapsed_aging_pilot) and mouse_atlas:
+    if (a.fit or collapsed) and mouse_atlas:
         contexts = read_tsv(a.store / "contexts.tsv").set_index("zarr_key")
         if "observed_nuclei" not in contexts or not set(keys) <= set(contexts.index):
             p.error("Re-export with observed nuclei counts to verify the ATAC depth cutoff")
         if not contexts.loc[keys, "observed_nuclei"].ge(MIN_ATAC_NUCLEI).all():
             p.error(f"A selected ATAC context has fewer than {MIN_ATAC_NUCLEI} observed nuclei")
-        if a.collapsed_aging_pilot:
+        if collapsed:
             if not {"label", "level"} <= set(contexts):
                 p.error("Re-export with Table S2 collapsed aging labels")
             selected_aging = contexts.loc[aging]
             if not (selected_aging.level.eq("collapsed") &
                     selected_aging.label.isin(read_tsv(LABELS).collapsed_label)).all():
-                p.error("The pilot aging context labels must match the collapsed main types in Table S2")
-    if a.fit and "aging" in cohorts and not a.collapsed_aging_pilot:
+                p.error("Aging context labels must match the collapsed main types in Table S2")
+    if a.fit and "aging" in cohorts and not collapsed:
         roster = a.store / "aging-parents.tsv"
         if provenance.get("aging_parent_count") != 386 or not roster.is_file():
             p.error("Use the 386-parent starting roster for catalog and export before fitting an aging store")
         if roster_digest(read_parents(roster, read_tsv(LABELS))) != provenance.get("aging_parents_sha256"):
             p.error("The starting roster differs from the cohort recorded at export")
-    if (a.fit or a.collapsed_aging_pilot) and {"development", "aging"} <= cohorts:
+    if (a.fit or collapsed) and {"development", "aging"} <= cohorts:
         if provenance.get("atlas_union_sha256") != json.loads(UNION_SUMMARY.read_text())["joint_bed_sha256"]:
             p.error("Re-export the mixed-cohort store from the development–aging union before training")
     cfg = reference_config(a, keys)
