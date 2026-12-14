@@ -4,6 +4,7 @@ from collections import OrderedDict
 from hashlib import sha256
 from io import BytesIO
 import json
+from math import prod
 from pathlib import Path
 import pickle
 from zipfile import ZipFile
@@ -19,7 +20,9 @@ class OmittedValue:
 
 class MetadataReader(pickle.Unpickler):
     def find_class(self, module, name):
-        # Only the argument namespace and plain containers are needed.
+        # Retain tensor dimensions for parameter counts, without allocating weights.
+        if (module, name) == ("torch._utils", "_rebuild_tensor_v2"):
+            return lambda storage, offset, size, *args: tuple(size)
         if (module, name) == ("argparse", "Namespace"):
             return argparse.Namespace
         if (module, name) == ("collections", "OrderedDict"):
@@ -28,6 +31,22 @@ class MetadataReader(pickle.Unpickler):
 
     def persistent_load(self, storage):
         return None
+
+
+def pretrain_workload(saved):
+    states = saved["optimizer"]["state"]
+    steps = {state["step"] for state in states.values()}
+    if len(steps) != 1 or len(states) != len(saved["model"]):
+        raise ValueError("Expected one consistent Adam step count for all pretraining tensors")
+    step, = steps
+    epochs = saved["epoch"] + 1
+    batch = saved["args"].world_size * saved["args"].batch_size
+    parameters = sum(prod(shape) for shape in saved["model"].values())
+    print(f"pretrain: {parameters:,} parameters, {len(states)} Adam states at step {step:,}, "
+          f"{epochs} completed epochs, global batch {batch}")
+    print(f"pretrain: {step / epochs:,.2f} mean updates/epoch, "
+          f"{step * batch / epochs:,.2f} nominal windows/epoch, "
+          f"{step * batch:,} nominal training windows in total")
 
 
 def main():
@@ -47,6 +66,8 @@ def main():
         if actual != record["args"] or saved["epoch"] != record["saved_epoch"]:
             raise ValueError(f"Archived arguments differ from the extract for {stage}")
         print(f"{stage}: verified {len(actual)} arguments and checkpoint epoch {saved['epoch']}")
+        if stage == "pretrain":
+            pretrain_workload(saved)
 
 
 if __name__ == "__main__":

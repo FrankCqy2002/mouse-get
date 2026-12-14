@@ -30,11 +30,46 @@ One week on 16 V100s translates to about 2,688 V100 GPU-hours. The paper gives n
 
 All three saved argument sets specify CUDA, distributed execution, NCCL, 10 loader workers and pinned memory. The [historical driver](https://github.com/GET-Foundation/get_model/blob/72f0b57006df510990c082e6759ef51e9dd3f36a/pretrain.py#L260-L311) uses distributed sampling and data parallelism. The [verification script](../scripts/check_reference_args.py) checks the archived metadata without loading checkpoint weights. The [current PC tutorial](https://github.com/GET-Foundation/get_model/blob/fb05735325350d83c104b5020e50b8ae8ebf13cb/get_model/config/machine/pc.yaml) defaults to one device, eight examples and two workers. Its [region loaders](https://github.com/GET-Foundation/get_model/blob/fb05735325350d83c104b5020e50b8ae8ebf13cb/get_model/run_region.py#L79-L96) use persistent workers and drop incomplete batches. Its [trainer](https://github.com/GET-Foundation/get_model/blob/fb05735325350d83c104b5020e50b8ae8ebf13cb/get_model/utils.py#L41-L128) selects Lightning distributed data parallelism on multiple GPUs.
 
+### Comparing work across species
+
+Both the human pretraining checkpoint and the mouse pilot checkpoint contain 85,484,059 model parameters. A window has 200 regions × 283 input features. Both runs mask 50% of regions on average. Compare training windows processed per second or optimizer updates at the same global batch. Epochs alone represent different amounts of work.
+
+The [checkpoint verifier](../scripts/check_reference_args.py) checks the SHA-256 digest of the human checkpoint metadata and reads the optimizer counters and model tensor shapes. Run it from the project root with the three [released checkpoint directories](../src/mouse_get/resources/human-get-region-args.json) under the specified parent.
+
+```bash
+python scripts/check_reference_args.py /mnt/storage/get_demo/checkpoints/regulatory_inference_checkpoint_fetal_adult
+```
+
+All 164 Adam states in `pretrain_fetal_adult/checkpoint-799.pth` record 224,000 updates. Epoch 799 is zero-based. That gives an average of 280 updates per completed epoch. The [historical driver](https://github.com/GET-Foundation/get_model/blob/72f0b57006df510990c082e6759ef51e9dd3f36a/pretrain.py#L260-L311) distributes full batches over 16 processes. Assuming 256 windows per update, the checkpoint represents 57,344,000 training windows, counting repeated passes.
+
+For the human throughput estimate, assume the paper's approximate week on 16 V100s corresponds to that checkpoint. Dividing 57,344,000 by 604,800 seconds gives about 95 windows/s across the cluster, or 5.9 per V100. The paper does not link the timing to that exact checkpoint. The checkpoint names several additional cohorts and has no elapsed-time log. Its optimizer counters cannot measure skipped batches or restarts. The estimate is suitable for planning, with substantial uncertainty.
+
 ## Pilot on Insomnia
 
-Use [insomnia_pilot.sbatch](../scripts/insomnia_pilot.sbatch) for the ten-epoch pilot from random weights. It uses the full integrated 265-profile store with 245,543 training windows. The pilot requests one GPU, six CPU cores and 32 GiB of host RAM for up to 12 hours. It uses the `pmg` account, group partition `pmg1` and requests `h168` QoS. The scheduler may assign `h012` for a 12-hour request. The live partition advertised A6000 and R6000 GPUs when checked. The [Insomnia GPU examples](https://columbiauniversity.atlassian.net/wiki/spaces/rcs/pages/62145126/Insomnia%2B-%2BJob%2BExamples) describe `--gres=gpu:1`. Device assignment, GPU memory use and runtime will be known when the pilot runs.
+Use [insomnia_pilot.sbatch](../scripts/insomnia_pilot.sbatch) for the ten-epoch pilot from random weights. It uses the full integrated 265-profile store with 245,543 training windows. The pilot requests one GPU, six CPU cores and 32 GiB of host RAM for up to 12 hours. It uses the `pmg` account, group partition `pmg1` and requests `h168` QoS. The scheduler may assign `h012` for a 12-hour request. The live partition advertised A6000 and R6000 GPUs when checked. The [Insomnia GPU examples](https://columbiauniversity.atlassian.net/wiki/spaces/rcs/pages/62145126/Insomnia%2B-%2BJob%2BExamples) describe `--gres=gpu:1`.
 
 The pilot uses eight windows per microbatch and 32 accumulation steps per full update, giving 960 updates per epoch including a partial final group. All 9,600 planned updates fall within the 40-epoch warmup. Use the pilot to measure GPU memory, throughput, loss stability and checkpoint writing. It is too short to assess convergence.
+
+### Measured single-GPU throughput
+
+The initial two epochs on Insomnia took **4,409 seconds** of Slurm allocation time on one RTX A6000. This includes startup, four chr10 validations and checkpoint writes. It excludes queue time and the subsequent restart. Of 245,543 training windows per epoch, the loader processed 245,536 in 30,692 batches of eight. After 959 full optimizer updates, four remaining microbatches supplied a final update of 32 windows. The throughput denominator includes validation time and the numerator counts training windows only.
+
+| Pretraining metric | Human GET, inferred from paper and checkpoint | Mouse GET, measured first two epochs |
+| --- | ---: | ---: |
+| Hardware | 16 V100s | 1 RTX A6000 |
+| Full update | 16 ranks × 16 windows | 1 rank × 8 windows × 32 batches |
+| Training windows per epoch | ~71,680 | 245,536 |
+| Updates per epoch | ~280 | 960 |
+| Minutes per epoch | ~12.6 | 36.7 |
+| Updates per second | ~0.370 | 0.435 |
+| Training windows per second, all GPUs | ~94.8 | 111.4 |
+| GPU-hours per million training windows | ~46.9 | 2.49 |
+
+The pilot averaged **1.17× the estimated aggregate human throughput**. Dividing by allocated GPUs yields a nominal 18.8× difference per GPU. That ratio combines different systems, historical timing and a checkpoint-based estimate. It cannot establish a hardware speedup or relative utilization. The [target normalization and mask sampling](reference-workflow.md#which-reconstruction-loss-and-sampler-run), software, distributed overhead and evaluation schedules also differ. The human release contains no comparable utilization trace.
+
+During a 15-second training sample, `nvidia-smi` on the assigned GPU reported 96–99% GPU utilization (mean 97.7%), 3,028 of 49,140 MiB device memory in use and mean power of 299 W. Slurm reported about 11.9 GiB peak host RSS for the training step. The GPU sample measures time running kernels during that interval. It cannot establish peak memory or the fraction of theoretical FLOPs achieved.
+
+At this pace, 224,000 updates take about **6 days** on one A6000. The 800-epoch mouse schedule calls for **768,000 updates**, about **490 GPU-hours or 20.4 days** on one A6000, before queueing or recovery. Finishing 800 mouse epochs in a week would require about 325 training windows/s. Four comparable devices would need about 73% parallel efficiency relative to this pilot. Benchmark distributed throughput before relying on that projection.
 
 ### Access the staged project
 
@@ -62,7 +97,9 @@ sbatch --test-only scripts/insomnia_pilot.sbatch --fit
 sbatch scripts/insomnia_pilot.sbatch --fit
 ```
 
-Inspect `mouse-get-pilot-<jobid>.log` and `runs/mouse-get/mouse-265-pilot/checkpoints/`. To continue an interrupted pilot from an existing checkpoint, append `--resume "$PWD/runs/mouse-get/mouse-265-pilot/checkpoints/last.ckpt"` to the submission command. The epoch argument sets the total stopping epoch. Resuming a completed two-epoch run with the ten-epoch script adds eight epochs. Pretraining can extend an explicit stopping epoch while retaining the original optimizer state, LR schedule, dataset, split, seed and batch configuration. Keep the pilot and full-length run names distinct.
+Inspect `mouse-get-pilot-<jobid>.log` and `runs/mouse-get/mouse-265-pilot/checkpoints/`. To continue an interrupted pilot from an existing checkpoint, append `--resume "$PWD/runs/mouse-get/mouse-265-pilot/checkpoints/last.ckpt"` to the submission command. The epoch argument sets the total stopping epoch. Resuming a completed two-epoch checkpoint with the ten-epoch script adds eight epochs. Pretraining can extend an explicit stopping epoch while retaining the original optimizer state, LR schedule, dataset, split, seed and batch configuration. Keep the pilot and full-length run names distinct.
+
+The launcher saves `best.ckpt` on validation improvement and independently writes `last.ckpt` at each epoch boundary. Check older files before resuming. With the original combined callback in Lightning 2.6.1, both files could still point to the best validation within an unfinished epoch. In the initial pilot the first job finished 1,920 updates, but the saved state was at update 1,439. The continuation repeated roughly half an epoch. The shuffled loader cannot restore the exact mid-epoch data order. The monitor keeps the resumed measurements and removes superseded later steps from its summary. Original CSV files remain available by run version.
 
 ### Monitor loss
 
@@ -76,7 +113,7 @@ The training mean and median use logged loss samples every 25 updates. The last-
 
 ## Choose a mouse allocation
 
-For full pretraining, select resources after measuring the Insomnia pilot. The [generic four-GPU Slurm template](../scripts/pretrain.sbatch) requests six CPU cores per rank, two persistent workers per rank for each of the training and validation loaders, and 64 GiB of host RAM in total. These are planning choices. GPU memory, throughput and run time remain unmeasured. A one-process CPU inference check peaked near 2 GiB of resident memory. Backpropagation, optimizer state and distributed execution require additional resources.
+The [generic four-GPU Slurm template](../scripts/pretrain.sbatch) requests six CPU cores per rank, two persistent workers per rank for each of the training and validation loaders, and 64 GiB of host RAM in total. These are planning choices. Measure distributed throughput and peak memory separately before scheduling an extended run.
 
 | GPUs on one host | Windows per GPU | Accumulation | Full batch | Updates per epoch |
 | ---: | ---: | ---: | ---: | ---: |

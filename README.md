@@ -6,7 +6,7 @@ Mouse GET pretrains the GET region transformer from random weights on mouse chro
 
 All **265 profiles** share one peak list and one motif matrix. Each example uses the accessible peaks of one profile. GET shuffles the resulting training windows together for a single model, with no quotas by source.
 
-The [Insomnia pilot](docs/genome-pretraining.md#pilot-on-insomnia) uses the integrated atlas on one GPU for ten epochs. The [genome-wide pretraining guide](docs/genome-pretraining.md) covers the prepared 265-profile inputs, the CPU check, the human GET hardware and checkpoint evidence, and direct GPU and Slurm launches. The complete ATAC export passed CPU inference with **zero optimizer steps**. Training requires an explicit `--fit`.
+The [Insomnia pilot](docs/genome-pretraining.md#pilot-on-insomnia) uses the integrated atlas on one GPU for ten epochs. The first two epochs averaged **111 training windows/s on one RTX A6000**. See the [compute comparison with human GET](docs/genome-pretraining.md#measured-single-gpu-throughput) for the timing, checkpoint evidence and full-run projections. The [genome-wide pretraining guide](docs/genome-pretraining.md) also covers the 265-profile inputs, CPU checks and direct GPU and Slurm launches. Training requires an explicit `--fit`.
 
 | Split | Pretraining windows | Profiles represented |
 | --- | ---: | ---: |
