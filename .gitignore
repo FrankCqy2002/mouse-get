@@ -11,3 +11,4 @@ dist/
 /.local/
 
 /mouse-get-*.log
+/diagnose-*.json

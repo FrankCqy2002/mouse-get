@@ -4,6 +4,8 @@
 
 [Measurements and parameter checksums](ddp-pilot.json) · [Source revision](https://github.com/FrankCqy2002/mouse-get/tree/de7776f5b0de15d5274a02960d160d9aa20c3d68) · [Reproduction guide](experiments.md#four-gpu-pilot-on-insomnia)
 
+The [follow-up validation analysis](reconstruction-diagnosis.md) reproduces training and chr10 scores on a single GPU and compares the model to predictors using the visible peaks in each window.
+
 ## Loss during optimization
 
 Insomnia job `14445628` started from random weights on 15 December 2026. It used all 265 profiles, the integrated mm10 input and the same 85,484,059-parameter GET region architecture as the [single-GPU pilot](genome-pretraining.md#ten-epoch-loss-and-checkpoint-results). The 40-epoch warmup and 1,600-epoch schedule were unchanged. The first logged training MSE was 1.311927 at update 25.

@@ -11,6 +11,7 @@ Use the [installation guide](docs/genome-pretraining.md#install-and-check-the-in
 | Atlas validation, chromosome splits and memory-mapped input arrays | `reference_data.py` and `shared.py` |
 | Optimizer, Lightning hooks and checkpoint recovery | `reference_run.py` |
 | Distributed consistency checks and aggregate scores | `distributed.py` |
+| Frozen reconstruction controls and distance probe | `diagnose.py` and `position_probe.py` |
 | Per-feature or promoter-level held-out evaluation | `reference_eval.py` |
 | Scheduler requests and environment setup | `scripts/*.sbatch` |
 

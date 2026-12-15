@@ -22,6 +22,8 @@ The [single-GPU Insomnia pilot](docs/genome-pretraining.md#pilot-on-insomnia) co
 
 [Windows per profile](docs/genome-windows.tsv) · [Smaller execution pilot](docs/atac-pilot.md)
 
+The [validation diagnosis](docs/reconstruction-diagnosis.md) compares frozen checkpoints to a visible-peak average, checks chromosome separation and measures how much loss is unavoidable when all masked peaks in a window receive the same prediction.
+
 ## How the mouse training peaks are selected
 
 1. Keep all 1,340,936 published 501-bp mouse aging peaks on chr1–chr19 and chrX. Call MACS3 summits independently on the original ATAC insertions of all 140 developmental L3 profiles. Require the summit base to fall in a published developmental interval. A broad interval can contribute several summits. [Summit recovery and checks](docs/reference-workflow.md#how-developmental-summits-are-recovered)
