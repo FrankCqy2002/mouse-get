@@ -1,0 +1,6 @@
+store: ${oc.env:MOUSE_GET_STORE,data/genome-265-ac05/mm10-reference}
+loader: auto
+contexts: null
+val_chrom: chr10
+test_chrom: chr11
+quantitative: false

@@ -1,0 +1,14 @@
+defaults:
+  - data: atlas
+  - machine: single
+  - experiment: pretrain
+  - _self_
+
+# Inspection is safe by default. Fitting and held-out scoring are explicit actions.
+action: inspect
+name: ${experiment.name}
+output: ${oc.env:MOUSE_GET_OUTPUT,runs}
+seed: null
+resume: null
+pretrained: null
+checkpoint: null

@@ -11,15 +11,16 @@ requires-python = ">=3.10"
 dependencies = ["numpy>=1.26,<3", "pandas>=2.1,<4"]
 
 [project.optional-dependencies]
-reference = ["pysam>=0.22", "zarr>=3.0.9,<4", "h5py>=3.10", "scipy>=1.11"]
+reference = ["hydra-core>=1.3,<1.4", "pysam>=0.22", "zarr>=3.0.9,<4", "h5py>=3.10", "scipy>=1.11"]
 prepare = ["h5py>=3.10", "scipy>=1.11", "pysam>=0.22", "MOODS-python>=1.9.4.1"]
 train = ["torch>=2.5"]
 
 [project.scripts]
+mouse-get-run = "mouse_get.experiment:main"
 mouse-get = "mouse_get.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-mouse_get = ["resources/*.bed.gz", "resources/*.json", "resources/*.tsv"]
+mouse_get = ["conf/*.yaml", "conf/*/*.yaml", "resources/*.bed.gz", "resources/*.json", "resources/*.tsv"]

@@ -1,0 +1,4 @@
+stage: finetune
+name: mouse-expression
+epochs: null
+fixed_eval_masks: false

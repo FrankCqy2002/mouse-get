@@ -1,0 +1,4 @@
+devices: 4
+batch_size: 16
+workers: 2
+fp16: false

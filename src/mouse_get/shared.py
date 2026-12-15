@@ -129,6 +129,11 @@ class SharedPretrainDataset:
         self.num_region_per_sample = cfg.dataset.num_region_per_sample
         self.quantitative_atac = cfg.dataset.quantitative_atac
         self.mask_ratio = cfg.dataset.mask_ratio
+        # Training remains stochastic. Each evaluation window has the same mask
+        # regardless of worker scheduling, rank count or validation pass.
+        self.mask_seed = None
+        if getattr(args, "fixed_eval_masks", False) and (split != "train" or getattr(args, "score_splits", False)):
+            self.mask_seed = (args.seed, {"train": 0, "val": 1, "test": 2}[split])
         self.sample_indices = []
         self._open()
         rng = np.random.RandomState(args.seed)
@@ -170,7 +175,11 @@ class SharedPretrainDataset:
         values = np.empty((len(pos), motif.shape[1] + 1), dtype=np.float32)
         values[:, :-1] = motif
         values[:, -1] = signal / signal.max() if self.quantitative_atac else 1
-        mask = np.random.choice([0, 1], size=len(pos), p=[1 - self.mask_ratio, self.mask_ratio])
+        if self.mask_seed is None:
+            mask = np.random.choice([0, 1], size=len(pos), p=[1 - self.mask_ratio, self.mask_ratio])
+        else:
+            rng = np.random.default_rng((*self.mask_seed, index))
+            mask = (rng.random(len(pos)) < self.mask_ratio).astype(np.int64)
         return {
             "region_motif": values, "mask": mask, "atpm": signal[:, None],
             "chromosome": MM10_CHROMS[peaks[0, 0]], "peak_coord": peaks[:, 1:].astype(np.int64),

@@ -1,0 +1,5 @@
+stage: pretrain
+name: mouse-265
+# Null uses the released checkpoint milestone and its original LR schedule.
+epochs: null
+fixed_eval_masks: false

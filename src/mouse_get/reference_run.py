@@ -21,10 +21,12 @@ ATLAS_ARGS = json.loads((Path(__file__).with_name("resources") / "human-get-regi
 
 def reference_config(args, keys):
     from get_model.config.config import load_config
+    from .experiment import isolated_hydra
     from omegaconf import open_dict
 
     pretrain = args.stage == "pretrain"
-    cfg = load_config("pretrain_tutorial" if pretrain else "finetune_tutorial_pbmc")
+    with isolated_hydra():
+        cfg = load_config("pretrain_tutorial" if pretrain else "finetune_tutorial_pbmc")
     record = ATLAS_ARGS["finetune_quantitative" if args.quantitative and not pretrain else args.stage]
     human = record["args"]
     cfg.dataset.num_region_per_sample = human["num_region_per_sample"]
@@ -69,6 +71,8 @@ def reference_config(args, keys):
     cfg.machine.output_dir = str(args.output.resolve())
     cfg.log_image, cfg.eval_tss = False, not pretrain
     with open_dict(cfg.training):
+        if getattr(args, "fixed_eval_masks", False):
+            cfg.training.fixed_eval_masks = True
         cfg.training.checkpoint_monitor = "val_loss"
         cfg.training.schedule_epochs = human["epochs"]
         cfg.training.layer_decay = human.get("layer_decay", 1.0)
@@ -261,6 +265,18 @@ def run_model(args, cfg, spec):
         def configure_optimizers(self):
             return atlas_optimizer(self.model, self.cfg, len(self.dm.dataset_train))
 
+        def training_step(self, batch, batch_idx):
+            loss = super().training_step(batch, batch_idx)
+            self.log("train_epoch_loss", loss.detach(), on_step=False, on_epoch=True,
+                     batch_size=len(batch["mask"]), sync_dist=cfg.machine.num_devices > 1)
+            return loss
+
+        def on_train_end(self):
+            super().on_train_end()
+            if pretrain and cfg.machine.num_devices > 1:
+                from .distributed import verify_training
+                verify_training(self, cfg, len(self.dm.dataset_train))
+
         def on_save_checkpoint(self, checkpoint):
             super().on_save_checkpoint(checkpoint)
             checkpoint["mouse_get_spec"] = spec
@@ -280,6 +296,13 @@ def run_model(args, cfg, spec):
         if any(previous.get(field) != spec[field] for field in fields):
             raise ValueError("Held-out evaluation settings differ from the mouse checkpoint")
         model.load_state_dict(ckpt["state_dict"], strict=True)
+        if getattr(args, "score_splits", False):
+            from .distributed import score_splits
+            if previous.get("contexts") != spec["contexts"] or previous.get("loader") != spec["loader"]:
+                raise ValueError("Split scoring must use the original profiles and loader")
+            details = {"epoch": ckpt["epoch"] + 1, "global_step": ckpt["global_step"]}
+            del ckpt
+            return score_splits(model.model, args, cfg, details)
         del ckpt
         ds = get_dataset(args, cfg, "test")
         return evaluate(model.model, ds, args, cfg.machine.batch_size)
@@ -363,50 +386,63 @@ def main():
     p.add_argument("--resume", type=Path, help="Resume the same tagged mouse run from a Lightning checkpoint")
     p.add_argument("--output", type=Path, default=Path("runs"))
     p.add_argument("--name", default="reference")
-    a = p.parse_args()
+    try:
+        execute(p.parse_args())
+    except ValueError as exc:
+        p.error(str(exc))
+
+
+def execute(a):
+    """Validate all entry points against the same atlas and checkpoint rules."""
+    from .experiment import primary_process, snapshot
+
     if (a.devices is not None and a.devices < 1) or (a.workers is not None and a.workers < 1):
-        p.error("Devices and persistent workers must be positive")
+        raise ValueError("Devices and persistent workers must be positive")
     if a.devices and a.devices > 1 and a.stage != "pretrain":
-        p.error("Distributed execution is supported for pretraining")
+        raise ValueError("Distributed execution is supported for pretraining")
     if a.loader == "auto":
         shared = (a.store / "shared" / "manifest.json").is_file()
         a.loader = "shared" if shared and a.stage == "pretrain" else "upstream"
     if a.loader == "shared" and (a.stage != "pretrain" or not (a.store / "shared" / "manifest.json").is_file()):
-        p.error("Use a pretraining store prepared with python -m mouse_get.shared --store STORE")
+        raise ValueError("Use a pretraining store prepared with python -m mouse_get.shared --store STORE")
+    if getattr(a, "fixed_eval_masks", False) and a.loader != "shared":
+        raise ValueError("Fixed evaluation masks require the shared ATAC loader")
+    if getattr(a, "score_splits", False) and (a.loader != "shared" or not a.fixed_eval_masks):
+        raise ValueError("Split scoring requires the shared loader and fixed evaluation masks")
     if a.val_chrom == a.test_chrom or (a.batch_size is not None and a.batch_size < 2):
-        p.error("Use distinct held-out chromosomes and a batch size of at least two")
+        raise ValueError("Use distinct held-out chromosomes and a batch size of at least two")
     if a.resume and not a.fit:
-        p.error("Use --resume only to continue a fit")
+        raise ValueError("Use --resume only to continue a fit")
     if a.stage == "pretrain" and a.mouse_checkpoint:
-        p.error("Pretraining starts from random initialization")
+        raise ValueError("Pretraining starts from random initialization")
     if a.fit and a.stage == "finetune" and not (a.mouse_checkpoint or a.resume):
-        p.error("Supply --mouse-checkpoint for expression fine-tuning")
+        raise ValueError("Supply --mouse-checkpoint for expression fine-tuning")
     if a.fit and not a.resume and (a.output / "mouse-get" / a.name / "checkpoints").exists():
-        p.error("Choose a new run name or resume the matching mouse checkpoint")
+        raise ValueError("Choose a new run name or resume the matching mouse checkpoint")
     provenance = json.loads((a.store / "provenance.json").read_text())
     if provenance["assembly"] != "mm10" or provenance["cluster_order_sha256"] != ORDER_SHA256:
-        p.error("Expected an mm10 export with the pinned GET vocabulary")
+        raise ValueError("Expected an mm10 export with the pinned GET vocabulary")
     if a.loader == "shared":
         from .shared import shared_axes
         names, available, chromosomes = shared_axes(a.store, provenance["n_peaks"])
     else:
         if not (a.store / "regions.zarr").is_dir():
-            p.error("The upstream loader needs regions.zarr. Use --loader shared for the portable pretraining export.")
+            raise ValueError("The upstream loader needs regions.zarr. Use --loader shared for the portable pretraining export.")
         root = zarr.open_group(str(a.store / "regions.zarr"), mode="r")
         names = root["motif_names"][:].tolist()
         available = sorted(root["atpm"].array_keys())
         chromosomes = {name.split(":")[0] for name in root["peak_names"][:]}
     if hashlib.sha256(("\n".join(names) + "\n").encode()).hexdigest() != ORDER_SHA256:
-        p.error("Unexpected motif columns or order")
+        raise ValueError("Unexpected motif columns or order")
     keys = a.contexts.split(",") if a.contexts else available
     if not keys or not set(keys).issubset(available) or len(keys) != len(set(keys)):
-        p.error("Select distinct context keys from the store")
+        raise ValueError("Select distinct context keys from the store")
     if not {a.val_chrom, a.test_chrom}.issubset(chromosomes):
-        p.error("The store must include the chosen validation and test chromosomes")
+        raise ValueError("The store must include the chosen validation and test chromosomes")
     cohorts = {key.split("%2F")[0] for key in keys}
     collapsed = uses_collapsed_labels(a.stage, keys)
     if (a.collapsed_aging or a.collapsed_aging_pilot) and not collapsed:
-        p.error("Collapsed aging requires pretraining with Table S2 collapsed aging contexts")
+        raise ValueError("Collapsed aging requires pretraining with Table S2 collapsed aging contexts")
     if a.collapsed_aging_pilot and a.epochs is None:
         a.epochs = 2
     a.aging_mode = ("collapsed" if collapsed else "organ") if "aging" in cohorts else None
@@ -414,33 +450,36 @@ def main():
     if mouse_atlas and provenance.get("accessibility") != ATLAS_ACCESSIBILITY:
         message = f"Re-export mouse ATAC with the {ATAC_CUTOFF} cutoff on the full atlas before scaling"
         if a.fit or collapsed or a.evaluate_checkpoint:
-            p.error(message)
+            raise ValueError(message)
         warnings.warn(f"Inspecting a legacy store. {message} before training.")
     if (a.fit or collapsed) and mouse_atlas:
         contexts = read_tsv(a.store / "contexts.tsv").set_index("zarr_key", verify_integrity=True)
         if "observed_nuclei" not in contexts or not set(keys) <= set(contexts.index):
-            p.error("Re-export with observed nuclei counts to verify the ATAC depth cutoff")
+            raise ValueError("Re-export with observed nuclei counts to verify the ATAC depth cutoff")
         if not contexts.loc[keys, "observed_nuclei"].ge(MIN_ATAC_NUCLEI).all():
-            p.error(f"A selected ATAC context has fewer than {MIN_ATAC_NUCLEI} observed nuclei")
+            raise ValueError(f"A selected ATAC context has fewer than {MIN_ATAC_NUCLEI} observed nuclei")
         if collapsed:
             if not {"label", "level"} <= set(contexts):
-                p.error("Re-export with Table S2 collapsed aging labels")
+                raise ValueError("Re-export with Table S2 collapsed aging labels")
             selected_aging = contexts.loc[[key for key in keys if key.startswith("aging%2F")]]
             if not (selected_aging.level.eq("collapsed") &
                     selected_aging.label.isin(read_tsv(LABELS).collapsed_label)).all():
-                p.error("Aging context labels must match the collapsed main types in Table S2")
+                raise ValueError("Aging context labels must match the collapsed main types in Table S2")
     if a.fit and "aging" in cohorts and not collapsed:
         roster = a.store / "aging-parents.tsv"
         if provenance.get("aging_parent_count") != 386 or not roster.is_file():
-            p.error("Use the 386-parent starting roster for catalog and export before fitting an aging store")
+            raise ValueError("Use the 386-parent starting roster for catalog and export before fitting an aging store")
         if roster_digest(read_parents(roster, read_tsv(LABELS))) != provenance.get("aging_parents_sha256"):
-            p.error("The starting roster differs from the cohort recorded at export")
+            raise ValueError("The starting roster differs from the cohort recorded at export")
     if (a.fit or collapsed) and {"development", "aging"} <= cohorts:
         if provenance.get("atlas_union_sha256") != json.loads(UNION_SUMMARY.read_text())["joint_bed_sha256"]:
-            p.error("Re-export the mixed-cohort store from the development–aging union before training")
+            raise ValueError("Re-export the mixed-cohort store from the development–aging union before training")
     cfg = reference_config(a, keys)
     spec = experiment_spec(a, cfg, keys, provenance)
-    print(json.dumps(spec, sort_keys=True), flush=True)
+    if primary_process():
+        print(json.dumps(spec, sort_keys=True), flush=True)
+    if hasattr(a, "experiment") and (a.fit or a.evaluate_checkpoint):
+        snapshot(a, cfg, spec)
     if a.fit or a.forward or a.evaluate_checkpoint:
         run_model(a, cfg, spec)
     else:
