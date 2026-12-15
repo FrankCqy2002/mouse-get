@@ -1,0 +1,148 @@
+{
+  "commit": "de7776f5b0de15d5274a02960d160d9aa20c3d68",
+  "slurm_job": 14445628,
+  "elapsed_seconds": 1079,
+  "fit_seconds": 807,
+  "host_peak_rss_kib": 61106064,
+  "versions": {
+    "torch": "2.10.0",
+    "lightning": "2.6.1",
+    "hydra_core": "1.3.2",
+    "omegaconf": "2.3.0"
+  },
+  "inputs": {
+    "assembly": "mm10",
+    "upstream_revision": "fb05735325350d83c104b5020e50b8ae8ebf13cb",
+    "atlas_metadata_sha256": "5bf4f91b6c3e8fc2a6098a289649feaf5480fa31b2d3900d86b18a3dc40cf0c9",
+    "peak_union": "12d40c3fb595e6b74e63b9a3e2520f5cf1794f7ef26f3bdae73d67f510869577",
+    "val_chrom": "chr10",
+    "test_chrom": "chr11",
+    "batch_size": 16,
+    "effective_batch_size": 256,
+    "num_region_per_sample": 200,
+    "mask_ratio": 0.5,
+    "seed": 0,
+    "sampling_step": 100
+  },
+  "training": {
+    "save_ckpt_freq": 1,
+    "epochs": 3,
+    "warmup_epochs": 40,
+    "accumulate_grad_batches": 4,
+    "clip_grad": null,
+    "use_fp16": false,
+    "log_every_n_steps": 25,
+    "val_check_interval": 0.5,
+    "add_lr_monitor": false,
+    "save_every_n_epochs": null,
+    "fixed_eval_masks": true,
+    "checkpoint_monitor": "val_loss",
+    "schedule_epochs": 1600,
+    "layer_decay": 1.0,
+    "warmup_steps": -1
+  },
+  "optimizer": {
+    "lr": 0.00015,
+    "min_lr": 1e-05,
+    "weight_decay": 0.05,
+    "opt": "adamw",
+    "opt_eps": 1e-08,
+    "opt_betas": [
+      0.9,
+      0.95
+    ]
+  },
+  "distributed": {
+    "backend": "nccl",
+    "world_size": 4,
+    "steps": 2877,
+    "train_windows": 245543,
+    "batches_per_rank": 3836,
+    "windows_per_epoch": 245504,
+    "ranks": [
+      {
+        "rank": 0,
+        "device": 0,
+        "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+        "steps": 2877,
+        "peak_allocated_bytes": 4119038976,
+        "sha256": "766489458d9f88e521ef741253320e0a3537d00d245da0876b91ca4b55f4c8a3"
+      },
+      {
+        "rank": 1,
+        "device": 1,
+        "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+        "steps": 2877,
+        "peak_allocated_bytes": 4120431616,
+        "sha256": "766489458d9f88e521ef741253320e0a3537d00d245da0876b91ca4b55f4c8a3"
+      },
+      {
+        "rank": 2,
+        "device": 2,
+        "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+        "steps": 2877,
+        "peak_allocated_bytes": 4121923584,
+        "sha256": "766489458d9f88e521ef741253320e0a3537d00d245da0876b91ca4b55f4c8a3"
+      },
+      {
+        "rank": 3,
+        "device": 3,
+        "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+        "steps": 2877,
+        "peak_allocated_bytes": 4117023744,
+        "sha256": "766489458d9f88e521ef741253320e0a3537d00d245da0876b91ca4b55f4c8a3"
+      }
+    ]
+  },
+  "epochs": [
+    {
+      "epoch": 1,
+      "train_epoch_loss": 0.1221279501914978,
+      "val_midpoint": 0.0027752676978707314,
+      "val_end": 0.0025071045383810997
+    },
+    {
+      "epoch": 2,
+      "train_epoch_loss": 0.002436855575069785,
+      "val_midpoint": 0.002510020975023508,
+      "val_end": 0.0024996872525662184
+    },
+    {
+      "epoch": 3,
+      "train_epoch_loss": 0.0024459303822368383,
+      "val_midpoint": 0.0025297102984040976,
+      "val_end": 0.0025163048412650824
+    }
+  ],
+  "best": {
+    "epoch": 2,
+    "global_step": 1918
+  },
+  "last": {
+    "epoch": 3,
+    "global_step": 2877
+  },
+  "split_scores": {
+    "train": {
+      "windows": 245543,
+      "masked_regions": 24549831,
+      "mse": 0.0024320752203203086,
+      "mean_predictor_mse": 0.002427245934807065,
+      "profiles": 265
+    },
+    "val": {
+      "windows": 14893,
+      "masked_regions": 1489004,
+      "mse": 0.0025002316212492824,
+      "mean_predictor_mse": 0.002513398870326981,
+      "profiles": 265
+    },
+    "test": {
+      "windows": 25197,
+      "masked_regions": 2518796,
+      "mse": 0.002334113203030982,
+      "mean_predictor_mse": 0.00232512594129689,
+      "profiles": 265
+    }
+  }
+}

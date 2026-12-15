@@ -127,7 +127,7 @@ The training mean and median use logged loss samples every 25 updates. The last-
 
 ## Choose a mouse allocation
 
-The [generic four-GPU Slurm template](../scripts/pretrain.sbatch) requests six CPU cores per rank, two persistent workers per rank for each of the training and validation loaders, and 64 GiB of host RAM in total. These are planning choices. Measure distributed throughput and peak memory separately before scheduling an extended run.
+The [generic four-GPU Slurm template](../scripts/pretrain.sbatch) requests six CPU cores per rank, two persistent workers per rank for each of the training and validation loaders, and 64 GiB of host RAM in total. These are planning choices. The [four-GPU pilot](ddp-pilot.md) measured throughput and peak memory on RTX PRO 6000 Blackwell GPUs. Recheck memory use when resuming or changing hardware.
 
 | GPUs on one host | Windows per GPU | Accumulation | Full batch | Updates per epoch |
 | ---: | ---: | ---: | ---: | ---: |

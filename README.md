@@ -6,7 +6,7 @@ Mouse GET pretrains the GET region transformer from random weights on mouse chro
 
 All **265 profiles** share one peak list and one motif matrix. Each example uses the accessible peaks of one profile. GET shuffles the resulting training windows together for a single model, with no quotas by source.
 
-Use the [Hydra experiment guide](docs/experiments.md) for pretraining, fine-tuning and evaluation. The [four-GPU pilot](scripts/insomnia_ddp.sbatch) runs three epochs, verifies synchronized weights, then scores the validation-selected checkpoint on every window of all three splits. To inspect the prepared data without fitting, use the [pinned environment](docs/genome-pretraining.md#install-and-check-the-inputs) and run the following from the project root.
+Use the [Hydra experiment guide](docs/experiments.md) for pretraining, fine-tuning and evaluation. The [four-GPU pilot](docs/ddp-pilot.md) completed three epochs, verified identical weights across all workers, and scored all 285,633 windows. Test MSE was 0.39% above the training-mean baseline. To inspect the prepared data without fitting, use the [pinned environment](docs/genome-pretraining.md#install-and-check-the-inputs) and run the following from the project root.
 
 ```bash
 python -m mouse_get.experiment experiment=pilot machine=distributed

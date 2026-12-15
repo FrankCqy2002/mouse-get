@@ -30,6 +30,8 @@ This uses Compose without Hydra's working-directory changes, sweep launcher or a
 
 ## Four-GPU pilot on Insomnia
 
+See the [completed run and its three split losses](ddp-pilot.md) for the tested settings and observed behavior.
+
 Use `ssh -J pcssh "$USER@insomnia.rcs.columbia.edu"` to reach the submit host. With the staged environment and paths set, verify the request first. The second command submits three epochs from random weights on all 265 profiles and scores the selected checkpoint.
 
 ```bash
