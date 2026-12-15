@@ -33,6 +33,7 @@ if [[ -e $run ]]; then
 fi
 args=(experiment=pilot machine=distributed "machine.devices=$SLURM_NTASKS" "name=$name")
 launch=(srun --kill-on-bad-exit=1 --gpu-bind=none python -m mouse_get.experiment)
+srun --kill-on-bad-exit=1 --gpu-bind=none python scripts/check_ddp_devices.py
 echo "Starting distributed training at $(date -Is)"
 "${launch[@]}" "${args[@]}" action=fit
 echo "Finished fit at $(date -Is)"

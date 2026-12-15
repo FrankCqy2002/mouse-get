@@ -11,7 +11,7 @@ from .io import write_json
 
 def verify_training(module, cfg, train_windows):
     """Require synchronized parameters and the planned optimizer count on every rank."""
-    from .reference_run import microbatches_per_rank
+    from .reference_data import microbatches_per_rank
 
     world = dist.get_world_size()
     batches = microbatches_per_rank(train_windows, cfg)
@@ -86,7 +86,7 @@ def score_dataset(model, ds, device, batch_size, workers, rank, world, mean=None
 
 def score_splits(model, args, cfg, checkpoint):
     """Separate single-node srun or torchrun phase, after validation selection."""
-    from .reference_run import get_dataset
+    from .reference_data import get_dataset
 
     world = int(os.environ.get("WORLD_SIZE", os.environ.get("SLURM_NTASKS", "1")))
     rank = int(os.environ.get("RANK", os.environ.get("SLURM_PROCID", "0")))
