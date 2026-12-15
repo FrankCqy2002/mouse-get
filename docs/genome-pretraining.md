@@ -46,6 +46,8 @@ For the human throughput estimate, assume the paper's approximate week on 16 V10
 
 ## Pilot on Insomnia
 
+Use [the distributed pilot guide](experiments.md#four-gpu-pilot-on-insomnia) for three epochs of multi-GPU pretraining and frozen-checkpoint scoring. The following section describes the earlier ten-epoch single-GPU pilot.
+
 Use [insomnia_pilot.sbatch](../scripts/insomnia_pilot.sbatch) for the ten-epoch pilot from random weights. It uses the full integrated 265-profile store with 245,543 training windows. The pilot requests one GPU, six CPU cores and 32 GiB of host RAM for up to 12 hours. It uses the `pmg` account, group partition `pmg1` and requests `h168` QoS. The scheduler may assign `h012` for a 12-hour request. The live partition advertised A6000 and R6000 GPUs when checked. The [Insomnia GPU examples](https://columbiauniversity.atlassian.net/wiki/spaces/rcs/pages/62145126/Insomnia%2B-%2BJob%2BExamples) describe `--gres=gpu:1`.
 
 The pilot uses eight windows per microbatch and 32 accumulation steps per full update, giving 960 updates per epoch including a partial final group. All 9,600 planned updates fall within the 40-epoch warmup. Use the pilot to measure GPU memory, throughput, loss stability and checkpoint writing. It is too short to assess convergence.
@@ -170,18 +172,17 @@ Local SSD storage can reduce random I/O. These commands only inspect the splits 
 ```bash
 export MOUSE_GET_STORE="$PWD/data/genome-265-ac05/mm10-reference"
 export MOUSE_GET_OUTPUT="$PWD/runs"
-ARGS=(--stage pretrain --store "$MOUSE_GET_STORE" --loader shared
-      --devices 4 --batch-size 16 --workers 2 --name mouse-265 --output "$MOUSE_GET_OUTPUT")
-python -m mouse_get.reference_run "${ARGS[@]}"
-python -m mouse_get.reference_run "${ARGS[@]}" --forward
+ARGS=(experiment=pretrain machine=distributed data.loader=shared)
+python -m mouse_get.experiment "${ARGS[@]}"
+python -m mouse_get.experiment "${ARGS[@]}" action=forward
 ```
 
 ## Launch on a GPU host
 
-For the Insomnia pilot, use [the one-GPU script above](#pilot-on-insomnia). The following commands start full training on a suitable GPU host. Choose a single launch method. For direct execution, reuse the Bash variables above. On one GPU, change `--devices 4 --batch-size 16` in `ARGS` to `--devices 1 --batch-size 8` before the checks.
+For the Insomnia pilot, use [the one-GPU script above](#pilot-on-insomnia). The following commands start full training on a suitable GPU host. Choose a single launch method. For direct execution, reuse the Bash variables above. On one GPU, select `machine=single` in `ARGS` before the checks.
 
 ```bash
-python -m mouse_get.reference_run "${ARGS[@]}" --fit
+python -m mouse_get.experiment "${ARGS[@]}" action=fit
 ```
 
 For Slurm, activate the installed environment, export the same store and output variables, and submit from the checkout. Set the account, partition and time limit for the allocation. The template uses one task per GPU on one node. Each task needs visibility of all four GPUs so Lightning can use its local rank.
@@ -190,7 +191,7 @@ For Slurm, activate the installed environment, export the same store and output 
 sbatch --account="$ACCOUNT" --partition="$PARTITION" --time="$LIMIT" scripts/pretrain.sbatch
 ```
 
-The template defines its own device and batch settings. Checkpoints go under `$MOUSE_GET_OUTPUT/mouse-get/mouse-265/checkpoints`. The trainer keeps the best validation checkpoint and `last.ckpt`. To resume, append `--resume "$MOUSE_GET_OUTPUT/mouse-get/mouse-265/checkpoints/last.ckpt"` to the original launch command with identical settings. Use a separate name for an independent run. The [earlier 40-profile pilot](atac-pilot.md) remains a regression fixture.
+The template reads the distributed machine preset and matches the device count to the Slurm tasks. Checkpoints go under `$MOUSE_GET_OUTPUT/mouse-get/mouse-265/checkpoints`. The trainer keeps the best validation checkpoint and `last.ckpt`. To resume, append `"resume=$MOUSE_GET_OUTPUT/mouse-get/mouse-265/checkpoints/last.ckpt"` to the original launch command with identical settings. Use a separate name for an independent run. The [earlier 40-profile pilot](atac-pilot.md) remains a regression fixture.
 
 ## Rebuild from the two mouse atlases
 

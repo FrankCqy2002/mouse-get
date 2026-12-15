@@ -1,0 +1,6 @@
+defaults:
+  - pretrain
+  - _self_
+
+name: mouse-265-pilot
+epochs: 10

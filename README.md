@@ -6,7 +6,13 @@ Mouse GET pretrains the GET region transformer from random weights on mouse chro
 
 All **265 profiles** share one peak list and one motif matrix. Each example uses the accessible peaks of one profile. GET shuffles the resulting training windows together for a single model, with no quotas by source.
 
-The [Insomnia pilot](docs/genome-pretraining.md#pilot-on-insomnia) completed ten epochs in **6 h 23 min on one RTX A6000**, including a partial replay. The [compute comparison with human GET](docs/genome-pretraining.md#measured-single-gpu-throughput) gives timing and full-run projections. The [pilot results](docs/genome-pretraining.md#ten-epoch-loss-and-checkpoint-results) show validation loss against a simple baseline and identify the saved step. The [genome-wide pretraining guide](docs/genome-pretraining.md) also covers the 265-profile inputs, CPU checks and direct GPU and Slurm launches. Training requires an explicit `--fit`.
+Use the [Hydra experiment guide](docs/experiments.md) for pretraining, fine-tuning and evaluation. The [four-GPU pilot](scripts/insomnia_ddp.sbatch) runs three epochs, verifies synchronized weights, then scores the validation-selected checkpoint on every window of all three splits. To inspect the prepared data without fitting, use the [pinned environment](docs/genome-pretraining.md#install-and-check-the-inputs) and run the following from the project root.
+
+```bash
+python -m mouse_get.experiment experiment=pilot machine=distributed
+```
+
+The [single-GPU Insomnia pilot](docs/genome-pretraining.md#pilot-on-insomnia) completed ten epochs in **6 h 23 min on one RTX A6000**, including a partial replay. The [compute comparison with human GET](docs/genome-pretraining.md#measured-single-gpu-throughput) gives timing and full-run projections. The [pilot results](docs/genome-pretraining.md#ten-epoch-loss-and-checkpoint-results) show validation loss against a simple baseline and identify the saved step. The [genome-wide pretraining guide](docs/genome-pretraining.md) also covers the 265-profile inputs, CPU checks and direct GPU and Slurm launches. Training requires an explicit fit action.
 
 | Split | Pretraining windows | Profiles represented |
 | --- | ---: | ---: |
@@ -33,4 +39,4 @@ A separate organ-level design starts from the aging authors’ 386-parent subtyp
 
 The `mouse-get prepare` and `mouse-get pretrain` entry points implement the earlier compact transformer with 1,245 HOCOMOCO v14 PWM features, fixed intervals and separate expression heads. Use these to reproduce that exploratory baseline. The reference implementation uses the `mouse_get.reference*` modules in the runbook. [Baseline data guide](docs/data.md)
 
-The repository contains the code, test intervals and documentation. The mouse stores and prepared arrays stay on the preprocessing host. The original model and its usage terms are available from the authors. [GET repository](https://github.com/GET-Foundation/get_model) · [Fu et al., Nature](https://doi.org/10.1038/s41586-024-08391-z)
+See [contributor guidance](CONTRIBUTING.md) for module responsibilities and tests. The repository contains code, test intervals and documentation. Large inputs and run artifacts stay on the preprocessing host and Insomnia. The original model and its usage terms are available from the authors. [GET repository](https://github.com/GET-Foundation/get_model) · [Fu et al., Nature](https://doi.org/10.1038/s41586-024-08391-z)

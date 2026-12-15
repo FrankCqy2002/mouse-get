@@ -11,7 +11,7 @@ def main():
 
     overrides = sys.argv[1:]
     if overrides == ["--help"]:
-        print("mouse-get-run [experiment=pretrain|pilot|finetune] [machine=single|distributed] "
+        print("mouse-get-run [experiment=pretrain|pilot|single_pilot|finetune] [machine=single|distributed] "
               "[action=inspect|forward|fit|evaluate|score_splits] [key=value ...]")
         print(OmegaConf.to_yaml(compose_experiment([])))
         return

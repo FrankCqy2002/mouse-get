@@ -9,3 +9,5 @@ dist/
 /data/
 /runs/
 /.local/
+
+/mouse-get-*.log

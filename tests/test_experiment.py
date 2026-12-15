@@ -77,3 +77,30 @@ class ExperimentTests(unittest.TestCase):
         self.assertAlmostEqual(train["mean_predictor_mse"], 2 / 3)
         test, _ = score_dataset(Zero(), items[-1:], "cpu", 2, 0, 0, 1, mean)
         self.assertAlmostEqual(test["mean_predictor_mse"], 1)
+
+
+class ConfigTests(unittest.TestCase):
+    def test_presets_use_the_same_data_and_distinct_names(self):
+        from mouse_get.experiment import compose_experiment, options
+
+        runs = [options(compose_experiment([f"experiment={name}"]))
+                for name in ("pretrain", "single_pilot", "pilot")]
+        self.assertEqual([r.epochs for r in runs], [None, 10, 3])
+        self.assertEqual(len({r.name for r in runs}), 3)
+        self.assertEqual(len({r.store for r in runs}), 1)
+        self.assertFalse(any(r.fit or r.evaluate_checkpoint for r in runs))
+        self.assertTrue(runs[-1].fixed_eval_masks)
+        self.assertFalse(runs[1].fixed_eval_masks)
+
+    def test_preserve_outer_context_and_reject_unsafe_choices(self):
+        from hydra import compose, initialize_config_module
+        from mouse_get.configuration import isolated_hydra
+        from mouse_get.experiment import compose_experiment, options
+
+        with isolated_hydra(), initialize_config_module(config_module="mouse_get.conf", version_base="1.3"):
+            self.assertEqual(compose_experiment(["machine=distributed"]).machine.devices, 4)
+            self.assertEqual(compose(config_name="config").machine.devices, 1)
+        for changes in (["action=score_splits"], ["action=fit", "checkpoint=best.ckpt"],
+                        ["machine.devices=0"], ["name=../escape"], ["data.contexts=[]"]):
+            with self.subTest(overrides=changes), self.assertRaises(ValueError):
+                options(compose_experiment(changes))

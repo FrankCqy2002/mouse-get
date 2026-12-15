@@ -20,11 +20,10 @@ if [[ -x .venv/bin/python ]]; then
   export PATH="$PWD/.venv/bin:$PATH"
 fi
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONUNBUFFERED=1
-store=${MOUSE_GET_STORE:-"$PWD/data/genome-265-ac05/mm10-reference"}
-output=${MOUSE_GET_OUTPUT:-"$PWD/runs"}
-args=(--stage pretrain --store "$store" --loader shared
-      --devices 1 --batch-size 8 --workers 2 --epochs 10
-      --name mouse-265-pilot --output "$output")
+export MOUSE_GET_STORE=${MOUSE_GET_STORE:-"$PWD/data/genome-265-ac05/mm10-reference"}
+export MOUSE_GET_OUTPUT=${MOUSE_GET_OUTPUT:-"$PWD/runs"}
+export PYTHONPATH="$PWD/src${PYTHONPATH:+:$PYTHONPATH}"
+args=(experiment=single_pilot machine=single data.loader=shared)
 
 case "${1:-}" in
   --check) [[ $# == 1 ]] || exit 2 ;;
@@ -38,7 +37,7 @@ case "${1:-}" in
      exit 2 ;;
 esac
 
-python - "$store" <<'PY'
+python - "$MOUSE_GET_STORE" <<'PY'
 import json
 from pathlib import Path
 import sys
@@ -51,11 +50,11 @@ if meta["n_peaks"] != 1493934 or len(manifest["keys"]) != 265:
 PY
 
 if [[ $1 == --check ]]; then
-  python -m mouse_get.reference_run "${args[@]}"
-  exec python -m mouse_get.reference_run "${args[@]}" --forward
+  python -m mouse_get.experiment "${args[@]}"
+  exec python -m mouse_get.experiment "${args[@]}" action=forward
 fi
 
-run="$output/mouse-get/mouse-265-pilot"
+run="$MOUSE_GET_OUTPUT/mouse-get/mouse-265-pilot"
 python scripts/pilot_loss.py "$run" --watch &
 monitor=$!
 finish_monitor() {
@@ -64,4 +63,7 @@ finish_monitor() {
   python scripts/pilot_loss.py "$run" --save || echo "Check pilot loss logs" >&2
 }
 trap finish_monitor EXIT
-srun --kill-on-bad-exit=1 python -m mouse_get.reference_run "${args[@]}" "$@"
+if [[ $# == 3 ]]; then
+  args+=("resume=$3")
+fi
+srun --kill-on-bad-exit=1 python -m mouse_get.experiment "${args[@]}" action=fit

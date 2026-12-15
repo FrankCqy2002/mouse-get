@@ -15,7 +15,15 @@ cd "$SLURM_SUBMIT_DIR"
 : "${MOUSE_GET_STORE:?Export the absolute path to mm10-reference}"
 : "${MOUSE_GET_OUTPUT:?Export the absolute output directory}"
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
-srun --kill-on-bad-exit=1 python -m mouse_get.reference_run \
-  --stage pretrain --store "$MOUSE_GET_STORE" --loader shared \
-  --devices "$SLURM_NTASKS" --workers 2 --batch-size 16 \
-  --output "$MOUSE_GET_OUTPUT" --name mouse-265 --fit "$@"
+export PYTHONPATH="$PWD/src${PYTHONPATH:+:$PYTHONPATH}"
+srun --kill-on-bad-exit=1 --gpu-bind=none python scripts/check_ddp_devices.py
+if [[ ${1:-} == --* ]]; then
+  # Preserve flag-based submissions made with earlier versions of the template.
+  exec srun --kill-on-bad-exit=1 --gpu-bind=none python -m mouse_get.reference_run \
+    --stage pretrain --store "$MOUSE_GET_STORE" --loader shared \
+    --devices "$SLURM_NTASKS" --workers 2 --batch-size 16 \
+    --output "$MOUSE_GET_OUTPUT" --name mouse-265 --fit "$@"
+fi
+exec srun --kill-on-bad-exit=1 --gpu-bind=none python -m mouse_get.experiment \
+  experiment=pretrain machine=distributed "machine.devices=$SLURM_NTASKS" \
+  data.loader=shared action=fit "$@"

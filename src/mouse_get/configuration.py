@@ -1,9 +1,9 @@
 """Hydra composition, checkpoint-derived settings and experiment provenance."""
 import argparse
 from contextlib import contextmanager
+import json
 import os
 from pathlib import Path
-import json
 
 from hydra import compose, initialize_config_module
 from hydra.core.global_hydra import GlobalHydra
@@ -166,7 +166,6 @@ def reference_config(args, keys):
 
 
 def experiment_spec(args, cfg, keys, provenance):
-
     dataset = cfg.dataset
     record = ATLAS_ARGS["finetune_quantitative" if args.stage == "finetune" and args.quantitative else args.stage]
     return dict(assembly=cfg.assembly, stage=args.stage, upstream_revision=UPSTREAM_REVISION,
