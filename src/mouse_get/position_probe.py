@@ -1,4 +1,4 @@
-"""Check the pilot split and measure position information lost by a shared prediction."""
+"""Reproduce the original scaled-target pilot's nearest-neighbor diagnostic."""
 import argparse
 from pathlib import Path
 
@@ -77,6 +77,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     cli = parser.parse_args()
     args = options(compose_experiment(["experiment=pilot", "machine=distributed",
+                                       "experiment.normalize_target=false", "experiment.mask_sampling=bernoulli",
                                        f"data.store={cli.store}"]))
     # Request exactly the fixed training masks used in frozen checkpoint scoring.
     args.score_splits = True

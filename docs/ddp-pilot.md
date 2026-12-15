@@ -1,5 +1,7 @@
 # Four-GPU mouse GET pilot
 
+This report covers the earlier scaled-target pilots. New pretraining runs use the [historical human GET objective](experiments.md#historical-pretraining-objective). Compare losses only within the same target scale.
+
 **The distributed run passed the systems checks. After three warmup epochs, the selected model performed about as well as a feature-wise training mean.** Test MSE was 0.39% higher than the baseline. This pilot establishes that the full data, training, checkpoint and scoring paths work together. It provides no clear evidence of improved test prediction.
 
 [Measurements and parameter checksums](ddp-pilot.json) · [Source revision](https://github.com/FrankCqy2002/mouse-get/tree/de7776f5b0de15d5274a02960d160d9aa20c3d68) · [Reproduction guide](experiments.md#four-gpu-pilot-on-insomnia)

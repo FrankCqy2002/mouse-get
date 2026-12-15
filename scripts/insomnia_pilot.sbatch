@@ -54,7 +54,7 @@ if [[ $1 == --check ]]; then
   exec python -m mouse_get.experiment "${args[@]}" action=forward
 fi
 
-run="$MOUSE_GET_OUTPUT/mouse-get/mouse-265-pilot"
+run="$MOUSE_GET_OUTPUT/mouse-get/mouse-265-standardized-pilot"
 python scripts/pilot_loss.py "$run" --watch &
 monitor=$!
 finish_monitor() {

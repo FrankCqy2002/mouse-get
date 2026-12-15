@@ -20,6 +20,7 @@ class Windows:
     max_spread: float
     reverse_change: float
     hidden_change: float
+    standardized_mean: np.ndarray | None = None
 
     def average(self, x):
         return np.average(x, axis=0, weights=self.n)
@@ -35,7 +36,9 @@ class Windows:
 def fit_baselines(train):
     """Fit each target feature to its own visible mean using training statistics only."""
     n = train.n[:, None]
-    mu = np.mean((n * train.hidden + (train.length - n) * train.visible) / train.length, axis=0)
+    mu = train.standardized_mean
+    if mu is None:
+        mu = np.mean((n * train.hidden + (train.length - n) * train.visible) / train.length, axis=0)
     x, y = train.average(train.visible), train.average(train.hidden)
     var = train.average((train.visible - x) ** 2)
     cov = train.average((train.visible - x) * (train.hidden - y))
@@ -59,10 +62,13 @@ def analyze(w, baselines, seed=0):
     mse = w.error_squares / w.n.sum()
     if w.max_spread > 1e-5 or not np.allclose(mse, w.score(w.pred), atol=1e-8, rtol=1e-5):
         raise ValueError("Predictions vary by masked row. The common-vector controls do not apply.")
-    scores = dict(model=mse, train_mean=w.score(mu), visible_mean=w.score(w.visible),
+    scores = dict(model=mse, train_mean=w.score(mu),
                   linear_visible=w.score(y + slope * (w.visible - x)),
                   shuffled_context=w.score(w.pred[donor]), hidden_mean_floor=w.floor(),
                   train_bias_corrected=w.score(w.pred - bias))
+    # Full-window standardization uses hidden values. A visible baseline must never see them.
+    if w.standardized_mean is None:
+        scores["visible_mean"] = w.score(w.visible)
     metrics = {k: float(v.mean()) for k, v in scores.items()}
     out = dict(windows=len(w.n), masked=int(w.n.sum()), max_masked_difference=w.max_spread,
                reverse_max_difference=w.reverse_change, replace_masked_max_difference=w.hidden_change,
@@ -81,7 +87,8 @@ def collect(model, ds, device, batch_size=16, workers=2):
 
     loader = torch.utils.data.DataLoader(ds, batch_size=batch_size, num_workers=workers)
     summaries = []
-    totals = torch.zeros((2, 283), dtype=torch.float64, device=device)
+    totals = torch.zeros((3, 283), dtype=torch.float64, device=device)
+    standardized = hasattr(model, "target_values")
     spread = torch.zeros((), device=device)
     length = ds.num_region_per_sample
 
@@ -100,9 +107,10 @@ def collect(model, ds, device, batch_size=16, workers=2):
             features = batch["region_motif"].to(device)
             mask = batch["mask"].to(device).bool()
             pred, target = predict(features, mask)
+            targets = model.target_values(features) if standardized else features
             if i == 0:
-                if not torch.equal(target, features[mask]):
-                    raise ValueError("Targets differ from the input masked rows")
+                if not torch.equal(target, targets[mask]):
+                    raise ValueError("Targets differ from the configured masked rows")
                 reversed_pred, _ = predict(features.flip(1), mask.flip(1))
                 # Reverse the masked rows within each batch member back to their original order.
                 sizes = mask.sum(1).tolist()
@@ -116,8 +124,10 @@ def collect(model, ds, device, batch_size=16, workers=2):
             spread = torch.maximum(spread, (pred - reference).abs().max())
             totals[0] += target.square().sum(0, dtype=torch.float64)
             totals[1] += (pred - target).square().sum(0, dtype=torch.float64)
+            if standardized:
+                totals[2] += targets.sum((0, 1), dtype=torch.float64)
             visible = (features * (~mask).unsqueeze(-1)).sum(1, dtype=torch.float64) / (length - n[:, None])
-            masked = (features * mask.unsqueeze(-1)).sum(1, dtype=torch.float64) / n[:, None]
+            masked = (targets * mask.unsqueeze(-1)).sum(1, dtype=torch.float64) / n[:, None]
             summaries.append(torch.cat([n[:, None], visible, masked, first], dim=1).cpu().numpy())
             if (i + 1) % 2000 == 0:
                 print("Evaluated", i + 1, "of", len(loader), "batches", flush=True)
@@ -125,9 +135,10 @@ def collect(model, ds, device, batch_size=16, workers=2):
     if len(values) != len(ds) or not np.isfinite(values).all():
         raise ValueError("Invalid or incomplete reconstruction summaries")
     counts, visible, masked, first = np.split(values, [1, 284, 567], axis=1)
-    squares, errors = totals.cpu().numpy()
+    squares, errors, target_sum = totals.cpu().numpy()
     return Windows(counts[:, 0].astype(np.int64), visible, masked, first, squares, errors,
-                   length, spread.item(), reverse, hidden)
+                   length, spread.item(), reverse, hidden,
+                   target_sum / (len(ds) * length) if standardized else None)
 
 
 def bias_audit(train, val):
@@ -152,7 +163,8 @@ def bias_audit(train, val):
 def main():
     import torch
     from hydra.utils import instantiate
-    from .configuration import compose_experiment, experiment_spec, options, reference_config
+    from .configuration import (check_objective, compose_experiment, experiment_spec,
+                                objective_settings, options, reference_config)
     from .reference_data import get_dataset, resolve_inputs
 
     parser = argparse.ArgumentParser(description=__doc__)
@@ -164,7 +176,11 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     cli = parser.parse_args()
     first = cli.run / "checkpoints/best.ckpt"
+    saved = torch.load(first, weights_only=False, mmap=True, map_location="cpu")["mouse_get_spec"]
+    objective = objective_settings(saved)
     args = options(compose_experiment(["experiment=pilot", "machine=distributed",
+                                       f"experiment.normalize_target={objective['normalize_target']}",
+                                       f"experiment.mask_sampling={objective['mask_sampling']}",
                                        "action=score_splits", f"checkpoint={first}", f"data.store={cli.store}"]))
     keys, provenance = resolve_inputs(args)
     cfg = reference_config(args, keys)
@@ -176,6 +192,7 @@ def main():
     def load(path):
         ckpt = torch.load(path, weights_only=False, map_location="cpu")
         previous = ckpt["mouse_get_spec"]
+        check_objective(previous, spec)
         for field in ("stage", "contexts", "seed", "upstream_revision", "model", "quantitative",
                       "mask_ratio", "val_chrom", "test_chrom", "cohort_input", "sampling_step",
                       "num_region_per_sample", "order", "loader"):
@@ -183,7 +200,7 @@ def main():
                 raise ValueError(f"Checkpoint differs on {field}")
         model.load_state_dict({k.removeprefix("model."): v for k, v in ckpt["state_dict"].items()
                                if k.startswith("model.")}, strict=True)
-        return dict(epoch=ckpt["epoch"] + 1, step=ckpt["global_step"],
+        return dict(epoch=ckpt["epoch"] + 1, step=ckpt["global_step"], objective=objective,
                     lr=float(ckpt["optimizer_states"][0]["param_groups"][0]["lr"]),
                     scheduler_step=int(ckpt["lr_schedulers"][0]["last_epoch"]))
 

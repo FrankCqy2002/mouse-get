@@ -1,5 +1,7 @@
 # What the mouse GET reconstruction loss measures
 
+This report covers the earlier scaled-target pilots. New pretraining runs use the [historical human GET objective](experiments.md#historical-pretraining-objective). Compare losses only within the same target scale.
+
 [Four-GPU pilot](ddp-pilot.md) · [Measurements](reconstruction-diagnosis.json) · [Inference code](../src/mouse_get/diagnose.py) · [Distance probe](../src/mouse_get/position_probe.py)
 
 **The selected checkpoint uses visible context, but a simple visible-peak average beats it on both splits.** The higher chr10 loss is largely explained by differences in the targets themselves. The current reconstruction head predicts one vector for all masked peaks in each window. About **87% of the train-to-validation MSE gap** is the difference in the within-window variance that such a head cannot reconstruct.
@@ -78,7 +80,7 @@ The first term is an error floor for **any** prediction shared across hidden pea
 
 ## Relation to human GET
 
-The [archived human arguments](../src/mouse_get/resources/human-get-region-args.json) specify `normlize_target=True`. The [historical engine](https://github.com/GET-Foundation/get_model/blob/72f0b57006df510990c082e6759ef51e9dd3f36a/engine.py#L69-L94) standardizes each feature across all 200 positions before extracting the masked targets. The [historical mask generator](https://github.com/GET-Foundation/get_model/blob/72f0b57006df510990c082e6759ef51e9dd3f36a/dataset/augmentation.py#L47-L68) selects exactly 100 positions. The mouse pilot follows the newer release, using loader-scaled values directly and independent 50% mask draws. Switching target units changes the loss scale. It does not supply information that distinguishes masked peaks. The exact source revision of the human training run is unknown. The symmetry checks here apply to the pinned region implementation and the mouse checkpoints.
+The [archived human arguments](../src/mouse_get/resources/human-get-region-args.json) specify `normlize_target=True`. The [historical engine](https://github.com/GET-Foundation/get_model/blob/72f0b57006df510990c082e6759ef51e9dd3f36a/engine.py#L69-L94) standardizes each feature across all 200 positions before extracting the masked targets. The [historical mask generator](https://github.com/GET-Foundation/get_model/blob/72f0b57006df510990c082e6759ef51e9dd3f36a/dataset/augmentation.py#L47-L68) selects exactly 100 positions. The mouse pilot analyzed here followed the newer release, using loader-scaled values directly and independent 50% mask draws. Switching target units changes the loss scale. It does not supply information that distinguishes masked peaks. The exact source revision of the human training run is unknown. The symmetry checks here apply to the pinned region implementation and the mouse checkpoints.
 
 ## Implications for the next pilot
 

@@ -14,7 +14,7 @@ The 1,000-nucleus cutoff retains 265 of 284 profiles. Across those profiles, **1
 | Validation | chr10 | 14,893 |
 | Reserved test | chr11 | 25,197 |
 
-All 265 profiles contribute to every split at seed 0. These are [window counts before batching](genome-windows.tsv). Each example contains 200 accessible peaks on the same chromosome, with 282 motif clusters and one binary ATAC feature. GET constructs each window within a single profile, then shuffles the training windows together. Profiles contribute in proportion to their eligible window counts. The source labels identify the original measurements and support annotation checks. They supply no feature, sampling weight or batch quota. Split construction uses the current GET Zarr sampler’s jittered step of 100 and 5 Mb span check. The [comparison with human GET](reference-workflow.md#which-reconstruction-loss-and-sampler-run) explains the differences in masking, reconstruction targets and sampling.
+All 265 profiles contribute to every split at seed 0. These are [window counts before batching](genome-windows.tsv). Each example contains 200 accessible peaks on the same chromosome, with 282 motif clusters and one binary ATAC feature. GET constructs each window within a single profile, then shuffles the training windows together. Profiles contribute in proportion to their eligible window counts. The source labels identify the original measurements and support annotation checks. They supply no feature, sampling weight or batch quota. Split construction uses the current GET Zarr sampler’s jittered step of 100 and 5 Mb span check. New runs use [historical GET targets](experiments.md#historical-pretraining-objective) and mask exactly 100 rows. The [comparison with human GET](reference-workflow.md#which-reconstruction-loss-and-sampler-run) covers the remaining sampling differences.
 
 The [joint mm10 BED](../src/mouse_get/resources/mm10-development-aging.bed.gz) contains non-overlapping 501-bp regions. For each profile separately, filter at `log10(1 + 100000 × peak insertions / total insertions in the joint BED) > 0.05` before scaling. Sum overlapping mm10 Vierstra archetype BED scores in the 282-column order fixed by GET. Compute each profile’s column maxima over its passing peaks before chromosome splitting, as in the released loader. RNA pairing is only needed for expression fine-tuning.
 
@@ -46,7 +46,7 @@ For the human throughput estimate, assume the paper's approximate week on 16 V10
 
 ## Pilot on Insomnia
 
-Use [the distributed pilot guide](experiments.md#four-gpu-pilot-on-insomnia) for three epochs of multi-GPU pretraining and frozen-checkpoint scoring. The following section describes the earlier ten-epoch single-GPU pilot.
+Use [the distributed pilot guide](experiments.md#four-gpu-pilot-on-insomnia) for three epochs of multi-GPU pretraining and frozen-checkpoint scoring. The timing and losses below describe the earlier ten-epoch single-GPU pilot. Both completed pilots used loader-scaled targets. New launches use [standardized targets](experiments.md#historical-pretraining-objective) and distinct output paths.
 
 Use [insomnia_pilot.sbatch](../scripts/insomnia_pilot.sbatch) for the ten-epoch pilot from random weights. It uses the full integrated 265-profile store with 245,543 training windows. The pilot requests one GPU, six CPU cores and 32 GiB of host RAM for up to 12 hours. It uses the `pmg` account, group partition `pmg1` and requests `h168` QoS. The scheduler may assign `h012` for a 12-hour request. The live partition advertised A6000 and R6000 GPUs when checked. The [Insomnia GPU examples](https://columbiauniversity.atlassian.net/wiki/spaces/rcs/pages/62145126/Insomnia%2B-%2BJob%2BExamples) describe `--gres=gpu:1`.
 
@@ -111,7 +111,7 @@ sbatch --test-only scripts/insomnia_pilot.sbatch --fit
 sbatch scripts/insomnia_pilot.sbatch --fit
 ```
 
-Inspect `mouse-get-pilot-<jobid>.log` and `runs/mouse-get/mouse-265-pilot/checkpoints/`. To continue an interrupted pilot from an existing checkpoint, append `--resume "$PWD/runs/mouse-get/mouse-265-pilot/checkpoints/last.ckpt"` to the submission command. The epoch argument sets the total stopping epoch. Resuming a completed two-epoch checkpoint with the ten-epoch script adds eight epochs. Pretraining can extend an explicit stopping epoch while retaining the original optimizer state, LR schedule, dataset, split, seed and batch configuration. Keep the pilot and full-length run names distinct.
+Inspect `mouse-get-pilot-<jobid>.log` and `runs/mouse-get/mouse-265-standardized-pilot/checkpoints/`. To continue an interrupted standardized pilot from a matching checkpoint, append `--resume "$PWD/runs/mouse-get/mouse-265-standardized-pilot/checkpoints/last.ckpt"` to the submission command. The epoch argument sets the total stopping epoch. Resuming a completed two-epoch checkpoint with the ten-epoch script adds eight epochs. Pretraining can extend an explicit stopping epoch while retaining the original optimizer state, LR schedule, dataset, split, seed and batch configuration. Keep the pilot and full-length run names distinct.
 
 The launcher saves `best.ckpt` on validation improvement and independently writes `last.ckpt` at each epoch boundary. Check older files before resuming. With the original combined callback in Lightning 2.6.1, both files could still point to the best validation within an unfinished epoch. In the initial pilot the first job finished 1,920 updates, but the saved state was at update 1,439. The continuation repeated roughly half an epoch. The shuffled loader cannot restore the exact mid-epoch data order. The monitor keeps the resumed measurements and removes superseded later steps from its summary. Original CSV files remain available by run version.
 
@@ -120,7 +120,7 @@ The launcher saves `best.ckpt` on validation improvement and independently write
 The [monitor](../scripts/pilot_loss.py) reads Lightning's CSV files across restarts and writes `loss-trend.tsv` in the run directory. It reports one-based epochs, with the original zero-based logged step. Use this command to view the latest measurements, including a partial epoch.
 
 ```bash
-python scripts/pilot_loss.py runs/mouse-get/mouse-265-pilot
+python scripts/pilot_loss.py runs/mouse-get/mouse-265-standardized-pilot
 ```
 
 The training mean and median use logged loss samples every 25 updates. The last-five mean describes recent behavior within that epoch. Validation runs on chr10 twice per epoch, so compare the final validation losses of completed epochs. Evaluate the trend across multiple samples. The monitor writes warnings to the Slurm log on non-finite loss or three consecutive increases and leaves the optimization parameters unchanged. The reserved test chromosome stays out of monitoring.

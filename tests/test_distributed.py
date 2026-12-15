@@ -21,6 +21,15 @@ def check_rank(rank, rendezvous):
         def before_loss(self, output, batch):
             return {"masked": output * 0.25}, {"masked": output}
 
+    class StandardizedProbe(Probe):
+        @staticmethod
+        def target_values(x):
+            return (x - x.mean(dim=1, keepdim=True)) / (x.std(dim=1, keepdim=True) + 1e-6)
+
+        def before_loss(self, output, batch):
+            y = self.target_values(batch["region_motif"])[batch["mask"].bool()]
+            return {"masked": torch.zeros_like(y)}, {"masked": y}
+
     dist.init_process_group("gloo", init_method=rendezvous, rank=rank, world_size=2,
                             timeout=timedelta(seconds=60))
     try:
@@ -31,6 +40,12 @@ def check_rank(rank, rendezvous):
         single, expected = score_dataset(Probe(), ds, "cpu", 2, 0, 0, 1)
         if scores != single or not torch.equal(mean, expected) or scores["masked_regions"] != 7:
             raise AssertionError(f"Rank {rank} disagrees with single-process scoring")
+        for item in ds:
+            item["region_motif"][1] += 1.
+            item["mask"][1] = 0
+        scores, mean = score_dataset(StandardizedProbe(), ds, "cpu", 2, 0, rank, 2)
+        if torch.count_nonzero(mean) or scores["mse"] != scores["mean_predictor_mse"]:
+            raise AssertionError(f"Rank {rank} used input means for standardized scoring")
     finally:
         dist.destroy_process_group()
 

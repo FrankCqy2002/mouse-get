@@ -31,6 +31,8 @@ class ExperimentTests(unittest.TestCase):
             self.assertEqual((cfg.training.epochs, cfg.training.accumulate_grad_batches), (3, 4))
             self.assertEqual(spec["effective_batch_size"], 256)
             self.assertTrue(spec["training"]["fixed_eval_masks"])
+            self.assertTrue(spec["training"]["normalize_target"])
+            self.assertEqual(spec["training"]["mask_sampling"], "fixed_count")
             saved, = Path(temp).rglob("get.yaml")
             self.assertEqual(OmegaConf.load(saved).model.cfg.head_mask.out_features, 283)
 
@@ -46,7 +48,10 @@ class ExperimentTests(unittest.TestCase):
         train = get_dataset(args, cfg, "train")
         val = get_dataset(args, cfg, "val")
         self.assertIsNone(train.mask_seed)
+        self.assertEqual(train[0]["mask"].sum(), 100)
+        self.assertFalse(np.array_equal(train[0]["mask"], train[0]["mask"]))
         before = val[0]["mask"]
+        self.assertEqual(before.sum(), 100)
         self.assertFalse(np.array_equal(before, val[1]["mask"]))
         np.testing.assert_array_equal(before, val[0]["mask"])
         args.score_splits = True
@@ -91,6 +96,10 @@ class ConfigTests(unittest.TestCase):
         self.assertFalse(any(r.fit or r.evaluate_checkpoint for r in runs))
         self.assertTrue(runs[-1].fixed_eval_masks)
         self.assertFalse(runs[1].fixed_eval_masks)
+        self.assertTrue(all(r.normalize_target and r.mask_sampling == "fixed_count" for r in runs))
+        ft = options(compose_experiment(["experiment=finetune"]))
+        self.assertIsNone(ft.normalize_target)
+        self.assertIsNone(ft.mask_sampling)
 
     def test_preserve_outer_context_and_reject_unsafe_choices(self):
         from hydra import compose, initialize_config_module
@@ -101,6 +110,7 @@ class ConfigTests(unittest.TestCase):
             self.assertEqual(compose_experiment(["machine=distributed"]).machine.devices, 4)
             self.assertEqual(compose(config_name="config").machine.devices, 1)
         for changes in (["action=score_splits"], ["action=fit", "checkpoint=best.ckpt"],
+                        ["experiment.mask_sampling=random"], ["experiment.normalize_target=1"],
                         ["machine.devices=0"], ["name=../escape"], ["data.contexts=[]"]):
             with self.subTest(overrides=changes), self.assertRaises(ValueError):
                 options(compose_experiment(changes))

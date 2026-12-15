@@ -69,6 +69,9 @@ def score_dataset(model, ds, device, batch_size, workers, rank, world, mean=None
             totals[4] += n * values.size(1)
             masked_sums += y.sum(dim=0, dtype=torch.float64)
             if mean is None:
+                # Fit the constant predictor in the same units as the reconstruction targets.
+                if hasattr(model, "target_values"):
+                    values = model.target_values(values)
                 feature_sums += values.sum(dim=(0, 1), dtype=torch.float64)
     if world > 1:
         for tensor in (totals, masked_sums, feature_sums):

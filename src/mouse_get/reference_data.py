@@ -1,5 +1,6 @@
 """Validate prepared inputs and construct chromosome-disjoint GET datasets."""
 from collections import Counter
+from functools import partial
 import hashlib
 import json
 import warnings
@@ -9,6 +10,7 @@ import zarr
 
 from .aging_labels import LABELS, read_parents, roster_digest
 from .io import read_tsv
+from .masking import mask_transform
 from .prepare import MIN_ATAC_NUCLEI
 from .reference import ATAC_CUTOFF, ATLAS_ACCESSIBILITY, ORDER_SHA256, UNION_SUMMARY
 
@@ -29,7 +31,10 @@ def get_dataset(args, cfg, split):
     state = np.random.get_state()
     np.random.seed(args.seed)
     try:
-        ds = RegionMotifDataset(**cfg.dataset, is_train=split == "train")
+        settings = dict(cfg.dataset)
+        if args.stage == "pretrain" and cfg.training.mask_sampling == "fixed_count":
+            settings.update(mask_ratio=0, transform=partial(mask_transform, ratio=cfg.dataset.mask_ratio))
+        ds = RegionMotifDataset(**settings, is_train=split == "train")
     finally:
         np.random.set_state(state)
     allowed = {}

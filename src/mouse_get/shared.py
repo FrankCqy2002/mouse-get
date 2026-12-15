@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 
 from .io import MM10_CHROMS, read_tsv, staged_directory, write_json
+from .masking import fixed_count_mask
 from .prepare import file_hash
 from .reference import ATLAS_ACCESSIBILITY, ORDER_SHA256
 
@@ -129,6 +130,7 @@ class SharedPretrainDataset:
         self.num_region_per_sample = cfg.dataset.num_region_per_sample
         self.quantitative_atac = cfg.dataset.quantitative_atac
         self.mask_ratio = cfg.dataset.mask_ratio
+        self.mask_sampling = cfg.training.mask_sampling
         # Training remains stochastic. Each evaluation window has the same mask
         # regardless of worker scheduling, rank count or validation pass.
         self.mask_seed = None
@@ -175,10 +177,12 @@ class SharedPretrainDataset:
         values = np.empty((len(pos), motif.shape[1] + 1), dtype=np.float32)
         values[:, :-1] = motif
         values[:, -1] = signal / signal.max() if self.quantitative_atac else 1
-        if self.mask_seed is None:
+        rng = np.random if self.mask_seed is None else np.random.default_rng((*self.mask_seed, index))
+        if self.mask_sampling == "fixed_count":
+            mask = fixed_count_mask(len(pos), self.mask_ratio, rng)
+        elif self.mask_seed is None:
             mask = np.random.choice([0, 1], size=len(pos), p=[1 - self.mask_ratio, self.mask_ratio])
         else:
-            rng = np.random.default_rng((*self.mask_seed, index))
             mask = (rng.random(len(pos)) < self.mask_ratio).astype(np.int64)
         return {
             "region_motif": values, "mask": mask, "atpm": signal[:, None],

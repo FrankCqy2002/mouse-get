@@ -2,5 +2,5 @@ defaults:
   - pretrain
   - _self_
 
-name: mouse-265-pilot
+name: mouse-265-standardized-pilot
 epochs: 10

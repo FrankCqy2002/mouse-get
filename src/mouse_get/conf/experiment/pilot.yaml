@@ -1,4 +1,7 @@
-stage: pretrain
+defaults:
+  - pretrain
+  - _self_
+
 name: mouse-265-ddp
 epochs: 3
 fixed_eval_masks: true

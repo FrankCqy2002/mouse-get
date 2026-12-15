@@ -8,6 +8,7 @@ Use the [installation guide](docs/genome-pretraining.md#install-and-check-the-in
 | --- | --- |
 | Published labels, peak coordinates, features and RNA export | `aging_labels.py`, `reference.py`, `reference_rna.py` and preprocessing scripts in `scripts/` |
 | Machine and experiment choices | `src/mouse_get/conf/` and `configuration.py` |
+| Historical target normalization and exact-count masks | `historical.py` and `masking.py` |
 | Atlas validation, chromosome splits and memory-mapped input arrays | `reference_data.py` and `shared.py` |
 | Optimizer, Lightning hooks and checkpoint recovery | `reference_run.py` |
 | Distributed consistency checks and aggregate scores | `distributed.py` |

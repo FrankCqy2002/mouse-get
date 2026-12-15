@@ -30,6 +30,8 @@ def compose_experiment(overrides):
     # Exit this Hydra context before GET composes its own typed model config.
     with isolated_hydra(), initialize_config_module(config_module="mouse_get.conf", version_base="1.3"):
         cfg = compose(config_name="config", overrides=list(overrides))
+    if cfg.experiment.stage == "pretrain" and cfg.experiment.normalize_target is None:
+        cfg.experiment.normalize_target = ATLAS_ARGS["pretrain"]["args"]["normlize_target"]
     OmegaConf.resolve(cfg)
     return cfg
 
@@ -47,6 +49,11 @@ def options(cfg):
         raise ValueError("Use pretrained only for fine-tuning")
     if cfg.experiment.stage not in {"pretrain", "finetune"}:
         raise ValueError("Unknown GET training stage")
+    if cfg.experiment.stage == "pretrain":
+        if type(cfg.experiment.normalize_target) is not bool:
+            raise ValueError("Use a boolean for experiment.normalize_target")
+        if cfg.experiment.mask_sampling not in MASK_SAMPLING:
+            raise ValueError("Choose fixed_count or bernoulli for experiment.mask_sampling")
     if cfg.data.loader not in {"auto", "shared", "upstream"}:
         raise ValueError("Unknown loader")
     if not cfg.name or Path(cfg.name).name != cfg.name or cfg.name in {".", ".."}:
@@ -71,6 +78,8 @@ def options(cfg):
         name=cfg.name, output=Path(cfg.output).resolve(),
         fit=action == "fit", forward=action == "forward", score_splits=action == "score_splits",
         fixed_eval_masks=cfg.experiment.fixed_eval_masks,
+        normalize_target=cfg.experiment.get("normalize_target"),
+        mask_sampling=cfg.experiment.get("mask_sampling"),
         evaluate_checkpoint=Path(cfg.checkpoint).resolve() if score else None,
         mouse_checkpoint=Path(cfg.pretrained).resolve() if cfg.pretrained else None,
         resume=Path(cfg.resume).resolve() if cfg.resume else None,
@@ -100,6 +109,24 @@ def snapshot(args, cfg, spec):
 
 UPSTREAM_REVISION = "fb05735325350d83c104b5020e50b8ae8ebf13cb"
 ATLAS_ARGS = json.loads((Path(__file__).with_name("resources") / "human-get-region-args.json").read_text())
+MASK_SAMPLING = ("fixed_count", "bernoulli")
+
+
+def objective_settings(spec):
+    """Mouse checkpoints before the objective change used scaled targets and Bernoulli masks."""
+    training = spec.get("training", {})
+    return dict(normalize_target=training.get("normalize_target", False),
+                mask_sampling=training.get("mask_sampling", "bernoulli"))
+
+
+def check_objective(previous, current):
+    if current.get("stage") != "pretrain":
+        return
+    expected = objective_settings(previous)
+    if expected != objective_settings(current):
+        raise ValueError("Pretraining objective differs from checkpoint. Replay with "
+                         f"experiment.normalize_target={str(expected['normalize_target']).lower()} "
+                         f"experiment.mask_sampling={expected['mask_sampling']}")
 
 
 def reference_config(args, keys):
@@ -116,6 +143,11 @@ def reference_config(args, keys):
     cfg.dataset.quantitative_atac = args.quantitative or not human["use_natac"]
     if pretrain:
         cfg.dataset.mask_ratio = human["mask_ratio"]
+        with open_dict(cfg.training):
+            cfg.training.normalize_target = getattr(args, "normalize_target", human["normlize_target"])
+            cfg.training.mask_sampling = getattr(args, "mask_sampling", "fixed_count")
+        if cfg.training.normalize_target:
+            cfg.model._target_ = "mouse_get.historical.StandardizedRegionPretrain"
     cfg.model.cfg.encoder.drop_path_rate = human["drop_path"]
     if args.seed is None:
         args.seed = human["seed"]

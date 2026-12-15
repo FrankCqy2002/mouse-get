@@ -5,8 +5,8 @@ from pathlib import Path
 
 import numpy as np
 
-from .configuration import (ATLAS_ARGS, UPSTREAM_REVISION, experiment_spec, primary_process,
-                            reference_config, snapshot)
+from .configuration import (ATLAS_ARGS, MASK_SAMPLING, UPSTREAM_REVISION, check_objective,
+                            experiment_spec, objective_settings, primary_process, reference_config, snapshot)
 from .reference_data import get_dataset, inspect, microbatches_per_rank, resolve_inputs, uses_collapsed_labels
 
 
@@ -41,6 +41,11 @@ def atlas_optimizer(model, cfg, n_windows):
 
 def check_resume_settings(previous, current, requested_epochs):
     """Permit an explicit later pretraining stop without changing the LR schedule."""
+    if previous and current["stage"] == "pretrain":
+        check_objective(previous, current)
+        # Fill only the two keys absent from the original mouse checkpoint schema.
+        if "training" in previous and "normalize_target" in current["training"]:
+            previous = {**previous, "training": {**previous["training"], **objective_settings(previous)}}
     if previous == current:
         return
     old = (previous or {}).get("training", {})
@@ -120,6 +125,7 @@ def run_model(args, cfg, spec):
         from .reference_eval import evaluate
         ckpt = torch.load(args.evaluate_checkpoint, weights_only=False, map_location="cpu")
         previous = ckpt.get("mouse_get_spec", {})
+        check_objective(previous, spec)
         fields = shared_settings + ("stage", "mask_ratio", "cohort_input", "seed")
         if any(previous.get(field) != spec[field] for field in fields):
             raise ValueError("Held-out evaluation settings differ from the mouse checkpoint")
@@ -128,7 +134,8 @@ def run_model(args, cfg, spec):
             from .distributed import score_splits
             if previous.get("contexts") != spec["contexts"] or previous.get("loader") != spec["loader"]:
                 raise ValueError("Split scoring must use the original profiles and loader")
-            details = {"epoch": ckpt["epoch"] + 1, "global_step": ckpt["global_step"]}
+            details = {"epoch": ckpt["epoch"] + 1, "global_step": ckpt["global_step"],
+                       "objective": objective_settings(spec)}
             del ckpt
             return score_splits(model.model, args, cfg, details)
         del ckpt
@@ -196,6 +203,9 @@ def main():
     p.add_argument("--loader", choices=["auto", "shared", "upstream"], default="auto",
                    help="Automatically use the shared cache for ATAC pretraining when present")
     p.add_argument("--quantitative", action="store_true")
+    p.add_argument("--normalize-target", action=argparse.BooleanOptionalAction,
+                   default=ATLAS_ARGS["pretrain"]["args"]["normlize_target"])
+    p.add_argument("--mask-sampling", choices=MASK_SAMPLING, default="fixed_count")
     # Accept old command lines. New runs infer annotation checks from the store.
     grouping = p.add_mutually_exclusive_group()
     grouping.add_argument("--collapsed-aging-pilot", action="store_true", help=argparse.SUPPRESS)

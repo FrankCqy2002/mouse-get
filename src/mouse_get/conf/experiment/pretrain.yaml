@@ -3,3 +3,6 @@ name: mouse-265
 # Null uses the released checkpoint milestone and its original LR schedule.
 epochs: null
 fixed_eval_masks: false
+# Inherit normlize_target (upstream spelling) from the archived pretraining arguments.
+normalize_target: null
+mask_sampling: fixed_count
