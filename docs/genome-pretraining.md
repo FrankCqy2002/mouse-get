@@ -185,13 +185,13 @@ For the Insomnia pilot, use [the one-GPU script above](#pilot-on-insomnia). The 
 python -m mouse_get.experiment "${ARGS[@]}" action=fit
 ```
 
-For Slurm, activate the installed environment, export the same store and output variables, and submit from the checkout. Set the account, partition and time limit for the allocation. The template uses one task per GPU on one node. Each task needs visibility of all four GPUs so Lightning can use its local rank.
+For Slurm, activate the installed environment, export the same store and output variables, and submit from the checkout. Set the account, partition and time limit for the allocation. The template uses one Slurm task on one node. Torchrun creates one rank per GPU with the allocation’s original device mask.
 
 ```bash
 sbatch --account="$ACCOUNT" --partition="$PARTITION" --time="$LIMIT" scripts/pretrain.sbatch
 ```
 
-The template reads the distributed machine preset and matches the device count to the Slurm tasks. Checkpoints go under `$MOUSE_GET_OUTPUT/mouse-get/mouse-265/checkpoints`. The trainer keeps the best validation checkpoint and `last.ckpt`. To resume, append `"resume=$MOUSE_GET_OUTPUT/mouse-get/mouse-265/checkpoints/last.ckpt"` to the original launch command with identical settings. Use a separate name for an independent run. The [earlier 40-profile pilot](atac-pilot.md) remains a regression fixture.
+The template reads the distributed machine preset and matches the device count to the GPUs allocated on the node. Checkpoints go under `$MOUSE_GET_OUTPUT/mouse-get/mouse-265/checkpoints`. The trainer keeps the best validation checkpoint and `last.ckpt`. To resume, append `"resume=$MOUSE_GET_OUTPUT/mouse-get/mouse-265/checkpoints/last.ckpt"` to the original launch command with identical settings. Use a separate name for an independent run. The [earlier 40-profile pilot](atac-pilot.md) remains a regression fixture.
 
 ## Rebuild from the two mouse atlases
 
