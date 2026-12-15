@@ -52,24 +52,36 @@ The pilot uses eight windows per microbatch and 32 accumulation steps per full u
 
 ### Measured single-GPU throughput
 
+The ten-epoch pilot completed on 14 December 2026. The two Slurm allocations lasted 4,409 and 18,576 seconds, both on a single RTX A6000. The total was **6 h 23 min 05 s** for 9,600 updates in the final training history. The first allocation is useful for timing uninterrupted training. The combined run includes a partial replay in epoch 2, so its effective rate counts those windows only once.
+
 The initial two epochs on Insomnia took **4,409 seconds** of Slurm allocation time on one RTX A6000. This includes startup, four chr10 validations and checkpoint writes. It excludes queue time and the subsequent restart. Of 245,543 training windows per epoch, the loader processed 245,536 in 30,692 batches of eight. After 959 full optimizer updates, four remaining microbatches supplied a final update of 32 windows. The throughput denominator includes validation time and the numerator counts training windows only.
 
-| Pretraining metric | Human GET, inferred from paper and checkpoint | Mouse GET, measured first two epochs |
-| --- | ---: | ---: |
-| Hardware | 16 V100s | 1 RTX A6000 |
-| Full update | 16 ranks × 16 windows | 1 rank × 8 windows × 32 batches |
-| Training windows per epoch | ~71,680 | 245,536 |
-| Updates per epoch | ~280 | 960 |
-| Minutes per epoch | ~12.6 | 36.7 |
-| Updates per second | ~0.370 | 0.435 |
-| Training windows per second, all GPUs | ~94.8 | 111.4 |
-| GPU-hours per million training windows | ~46.9 | 2.49 |
+| Pretraining metric | Human GET, inferred | Mouse, first two epochs | Mouse, ten epochs including recovery |
+| --- | ---: | ---: | ---: |
+| Hardware | 16 V100s | 1 RTX A6000 | 1 RTX A6000 |
+| Ranks × windows per rank × accumulation | 16 × 16 × 1 | 1 × 8 × 32 | 1 × 8 × 32 |
+| Training windows per epoch | ~71,680 | 245,536 | 245,536 |
+| Updates per epoch | ~280 | 960 | 960 |
+| Minutes per epoch | ~12.6 | 36.7 | 38.3 |
+| Updates per second | ~0.370 | 0.435 | 0.418 |
+| Training windows per second, all GPUs | ~94.8 | 111.4 | 106.8 |
+| GPU-hours per million training windows | ~46.9 | 2.49 | 2.60 |
 
-The pilot averaged **1.17× the estimated aggregate human throughput**. Dividing by allocated GPUs yields a nominal 18.8× difference per GPU. That ratio combines different systems, historical timing and a checkpoint-based estimate. It cannot establish a hardware speedup or relative utilization. The [target normalization and mask sampling](reference-workflow.md#which-reconstruction-loss-and-sampler-run), software, distributed overhead and evaluation schedules also differ. The human release contains no comparable utilization trace.
+Across both jobs the pilot averaged **1.13× the estimated aggregate human throughput** (2,455,360 training windows divided by 22,985 seconds). Dividing by allocated GPUs yields a nominal 18× difference per GPU. That ratio combines different systems, historical timing and a checkpoint-based estimate. It cannot establish a hardware speedup or relative utilization. The [target normalization and mask sampling](reference-workflow.md#which-reconstruction-loss-and-sampler-run), software, distributed overhead and evaluation schedules also differ. The human release contains no comparable utilization trace.
 
-During a 15-second training sample, `nvidia-smi` on the assigned GPU reported 96–99% GPU utilization (mean 97.7%), 3,028 of 49,140 MiB device memory in use and mean power of 299 W. Slurm reported about 11.9 GiB peak host RSS for the training step. The GPU sample measures time running kernels during that interval. It cannot establish peak memory or the fraction of theoretical FLOPs achieved.
+During a 15-second training sample, `nvidia-smi` on the assigned GPU reported 96–99% GPU utilization (mean 97.7%), 3,028 of 49,140 MiB device memory in use and mean power of 299 W. Slurm reported 11.9 and 16.6 GiB peak host RSS for the two training steps. The GPU sample measures time running kernels during that interval. It cannot establish peak memory or the fraction of theoretical FLOPs achieved.
 
-At this pace, 224,000 updates take about **6 days** on one A6000. The 800-epoch mouse schedule calls for **768,000 updates**, about **490 GPU-hours or 20.4 days** on one A6000, before queueing or recovery. Finishing 800 mouse epochs in a week would require about 325 training windows/s. Four comparable devices would need about 73% parallel efficiency relative to this pilot. Benchmark distributed throughput before relying on that projection.
+At these two measured rates, 224,000 updates take about **6 days** on one A6000. The 800-epoch mouse schedule calls for **768,000 updates**, about **490–511 GPU-hours or 20–21 days** on one A6000, excluding queue time. Finishing 800 mouse epochs in a week would require about 325 training windows/s. Four comparable devices would need about 73% parallel efficiency relative to the uninterrupted measurement. Benchmark distributed throughput before relying on that projection.
+
+### Ten-epoch loss and checkpoint results
+
+[Loss figure (PDF)](insomnia-pilot.pdf) · [Per-epoch measurements (TSV)](insomnia-pilot.tsv)
+
+The first logged training loss was 1.324 at update 25. Across epochs 2–10 the mean of the logged samples in each epoch stayed between 0.002411 and 0.002450. The lowest chr10 masked MSE was **0.002472** at the midpoint of epoch 10. The final validation loss was **0.002647**, 3.8% higher than at the end of epoch 1. The midpoint check was better than the endpoint in each of epochs 2–10.
+
+As a simple baseline, predict the training mean of each of the 283 input features at every masked peak. Average the scaled inputs over all 245,543 training windows and all 200 positions per window, counting repeated appearances. The binary accessibility channel always equals one. Score those constant predictions over all positions in the 14,888 retained chr10 windows to estimate expected loss under uniform random masking. This gives MSE **0.002514**. The best check beat this baseline by 1.66%, while the last check was 5.28% worse. Random masks vary between validation passes. The ten epochs fall within warmup, and the pilot provides limited evidence of learning beyond the means. Check this pattern with fixed validation masks and inspect the final partial update before scaling up. Chr11 remained reserved.
+
+Both original jobs used the combined checkpoint callback described below. The best and last files both contain global step **9,119**. The last logged step is 9,599 (zero-based) and represents the 9,600th update. The weights after that update were not saved. The first epoch 2 endpoint (0.002706) appears separately in the figure. The table follows the resumed path (0.002666).
 
 ### Access the staged project
 
