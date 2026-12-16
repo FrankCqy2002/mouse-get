@@ -69,7 +69,7 @@ The equivalent compatibility flags are `--no-normalize-target --mask-sampling be
 
 ## Four-GPU pilot on Insomnia
 
-The [completed four-GPU pilot](ddp-pilot.md) used the earlier objective. The following launcher now uses the historical objective.
+The [standardized pilot](standardized-pilot.md) used the following launcher and the historical objective. The [first four-GPU pilot](ddp-pilot.md) used the earlier objective.
 
 Use `ssh -J pcssh "$USER@insomnia.rcs.columbia.edu"` to reach the submit host. With the staged environment and paths set, verify the request first. The second command submits three epochs from random weights on all 265 profiles and scores the selected checkpoint.
 
